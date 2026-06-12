@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pretty Room | Mi cuenta</title>
+  <link rel="stylesheet" href="Css/styles.css"/>
+  <link rel="stylesheet" href="Css/auth.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+</head>
+<body class="auth-body">
+
+  <!-- NAVBAR SIMPLE -->
+  <header class="navbar">
+    <div class="navbar-left"></div>
+    <a href="index.html" class="logo">Pretty<span>Room</span></a>
+    <div class="navbar-right">
+      <a href="index.html" class="icon-btn" aria-label="Volver"><i class="ti ti-arrow-left"></i></a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+
+    <!-- TABS -->
+    <div class="auth-container">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Iniciar sesión</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Crear cuenta</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form class="auth-form" id="loginForm">
+        <h2>Bienvenida de nuevo</h2>
+        <p class="auth-subtitle">Inicia sesión para acceder a tu cuenta</p>
+
+        <div class="form-group">
+          <label for="loginEmail">Correo electrónico</label>
+          <div class="input-wrapper">
+            <i class="ti ti-mail"></i>
+            <input type="email" id="loginEmail" placeholder="tuemail@ejemplo.com" required/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">
+            Contraseña
+            <a href="#" class="forgot-link" onclick="abrirRecuperar(event)">¿Olvidaste tu contraseña?</a>
+          </label>
+          <div class="input-wrapper">
+            <i class="ti ti-lock"></i>
+            <input type="password" id="loginPassword" placeholder="••••••••" required/>
+            <button type="button" class="toggle-pass" onclick="togglePassword('loginPassword')">
+              <i class="ti ti-eye" id="iconLoginPass"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="auth-error" style="display:none;"></div>
+        <div id="loginSuccess" class="auth-success" style="display:none;"></div>
+
+        <button type="button" class="btn-primary btn-full" onclick="loginUser()">
+          <i class="ti ti-login"></i> Iniciar sesión
+        </button>
+
+        <p class="auth-switch">
+          ¿No tienes cuenta?
+          <a href="#" onclick="switchTab('register')">Crear una ahora</a>
+        </p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form class="auth-form hidden" id="registerForm">
+        <h2>Únete a Pretty Room</h2>
+        <p class="auth-subtitle">Crea tu cuenta y disfruta de beneficios exclusivos</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regFirstName">Nombre</label>
+            <div class="input-wrapper">
+              <i class="ti ti-user"></i>
+              <input type="text" id="regFirstName" placeholder="María" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="regLastName">Apellido</label>
+            <div class="input-wrapper">
+              <i class="ti ti-user"></i>
+              <input type="text" id="regLastName" placeholder="García" required/>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">Correo electrónico</label>
+          <div class="input-wrapper">
+            <i class="ti ti-mail"></i>
+            <input type="email" id="regEmail" placeholder="tuemail@ejemplo.com" required/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regPhone">Teléfono (opcional)</label>
+          <div class="input-wrapper">
+            <i class="ti ti-phone"></i>
+            <input type="tel" id="regPhone" placeholder="809-555-0000"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">Contraseña</label>
+          <div class="input-wrapper">
+            <i class="ti ti-lock"></i>
+            <input type="password" id="regPassword" placeholder="Mínimo 6 caracteres" required/>
+            <button type="button" class="toggle-pass" onclick="togglePassword('regPassword')">
+              <i class="ti ti-eye" id="iconRegPass"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword2">Confirmar contraseña</label>
+          <div class="input-wrapper">
+            <i class="ti ti-lock-check"></i>
+            <input type="password" id="regPassword2" placeholder="Repite tu contraseña" required/>
+          </div>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="acceptMarketing" checked/>
+          <label for="acceptMarketing">Quiero recibir ofertas y novedades por correo</label>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="acceptTerms" required/>
+          <label for="acceptTerms">Acepto los <a href="#">términos y condiciones</a></label>
+        </div>
+
+        <div id="registerError" class="auth-error" style="display:none;"></div>
+        <div id="registerSuccess" class="auth-success" style="display:none;"></div>
+
+        <button type="button" class="btn-primary btn-full" onclick="registerUser()">
+          <i class="ti ti-user-plus"></i> Crear mi cuenta
+        </button>
+
+        <p class="auth-switch">
+          ¿Ya tienes cuenta?
+          <a href="#" onclick="switchTab('login')">Inicia sesión</a>
+        </p>
+      </form>
+
+    </div>
+
+    <!-- LATERAL DECORATIVO -->
+    <div class="auth-deco">
+      <div class="auth-deco-inner">
+        <div class="deco-blob"></div>
+        <div class="auth-deco-content">
+          <i class="ti ti-sparkles deco-icon"></i>
+          <h3>Beneficios de tu cuenta</h3>
+          <ul class="deco-benefits">
+            <li><i class="ti ti-check"></i> Historial de pedidos</li>
+            <li><i class="ti ti-check"></i> Guarda tus favoritos</li>
+            <li><i class="ti ti-check"></i> Ofertas exclusivas por email</li>
+            <li><i class="ti ti-check"></i> Seguimiento en tiempo real</li>
+            <li><i class="ti ti-check"></i> Puntos de recompensa</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Firebase SDK -->
+  <script type="module" src="Js/firebase.js"></script>
+  <script type="module" src="Js/auth.js"></script>
+
+  <!-- MODAL RECUPERAR CONTRASEÑA -->
+  <div class="recuperar-modal" id="recuperarModal">
+    <div class="recuperar-box">
+      <button class="recuperar-close" onclick="cerrarRecuperar()" aria-label="Cerrar">
+        <i class="ti ti-x"></i>
+      </button>
+      <div class="recuperar-icono"><i class="ti ti-mail-forward"></i></div>
+      <h2>Recuperar contraseña</h2>
+      <p class="recuperar-sub">Ingresa tu correo y te enviaremos un enlace para restablecerla.</p>
+
+      <div class="form-group">
+        <label for="recEmail">Correo electrónico</label>
+        <div class="input-wrapper">
+          <i class="ti ti-mail"></i>
+          <input type="email" id="recEmail" placeholder="tuemail@ejemplo.com"/>
+        </div>
+      </div>
+
+      <div id="recError" class="auth-error" style="display:none;"></div>
+      <div id="recSuccess" class="auth-success" style="display:none;"></div>
+
+      <button type="button" class="btn-primary btn-full" id="btnEnviarRec" onclick="enviarRecuperar()">
+        <i class="ti ti-send"></i> Enviar enlace
+      </button>
+    </div>
+  </div>
+
+</body>
+</html>

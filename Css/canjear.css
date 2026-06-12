@@ -1,0 +1,33 @@
+/* ===========================
+   PRETTY ROOM - CANJEAR.CSS
+   =========================== */
+
+.canjear-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+  width: 100%;
+}
+
+.canjeable-card .canjeable-costo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--pink-50);
+  color: var(--pink-600);
+  font-weight: 600;
+  font-size: 15px;
+  padding: 6px 14px;
+  border-radius: var(--radius-xl);
+  margin: 8px 0 12px;
+}
+
+.canjeable-card .canjeable-costo i { font-size: 16px; }
+
+.canjeable-card h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--gray-800);
+  line-height: 1.35;
+  min-height: 40px;
+}

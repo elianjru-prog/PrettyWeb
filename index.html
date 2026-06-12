@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pretty Room | Skincare Store</title>
+  <link rel="stylesheet" href="Css/styles.css" />
+  <link rel="stylesheet" href="Css/cart.css" />
+  <link rel="stylesheet" href="Css/product-img.css" />
+  <link rel="stylesheet" href="Css/favoritos.css" />
+  <link rel="stylesheet" href="Css/buscar.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+</head>
+<body>
+
+  <div class="topbar">
+    <span>🌸 Envío disponible en La Vega, Rep. Dom. &nbsp;|&nbsp; Pedidos por WhatsApp y web</span>
+  </div>
+
+  <header class="navbar">
+    <div class="navbar-left">
+      <nav class="nav-links" id="navLinks">
+        <a href="catalogo.html?categoria=solar">Protección Solar</a>
+        <a href="catalogo.html?categoria=acne">Anti-acné</a>
+        <a href="catalogo.html?categoria=hidratacion">Hidratación</a>
+        <a href="catalogo.html?categoria=serums">Sérums</a>
+        <a href="catalogo.html?categoria=limpieza">Limpieza</a>
+      </nav>
+    </div>
+
+    <a href="index.html" class="logo">Pretty<span>Room</span></a>
+
+    <div class="navbar-right">
+      <div class="buscar-wrapper" id="buscarWrapper">
+        <button class="icon-btn" aria-label="Buscar" onclick="toggleBuscar()"><i class="ti ti-search"></i></button>
+        <div class="buscar-panel" id="buscarPanel">
+          <div class="buscar-input-wrap">
+            <i class="ti ti-search"></i>
+            <input type="text" class="buscar-input" id="buscarInput" placeholder="Buscar productos..." autocomplete="off"/>
+          </div>
+          <div class="buscar-resultados" id="buscarResultados"></div>
+        </div>
+      </div>
+      <a href="auth.html" class="icon-btn" id="btnCuenta" aria-label="Mi cuenta"><i class="ti ti-user"></i></a>
+      <button class="icon-btn cart-btn" aria-label="Carrito">
+        <i class="ti ti-shopping-bag"></i>
+        <span class="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-tag">Skincare Store · La Vega, Rep. Dom.</p>
+      <h1>Tu piel merece<br/>lo <em>mejor</em></h1>
+      <p class="hero-sub">Productos dermatológicos y de skincare de las mejores marcas del mundo. Cuida tu piel con lo que realmente funciona.</p>
+      <div class="hero-btns">
+        <a href="#productos" class="btn-primary">Ver productos</a>
+        <a href="auth.html" class="btn-outline" id="btnHeroCuenta">Crear cuenta</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-circle"></div>
+      <div class="hero-img-placeholder">
+        <i class="ti ti-droplet"></i>
+        <p>Pretty Room Skincare</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARCAS DESTACADAS -->
+  <section class="brands-showcase">
+    <div class="section-header">
+      <h2>Nuestras marcas</h2>
+    </div>
+    <div class="brand-grid">
+      <a href="catalogo.html?marca=La%20Roche-Posay" class="brand-card">
+        <div class="brand-circle"><span>LRP</span></div>
+        <span class="brand-name">La Roche-Posay</span>
+      </a>
+      <a href="catalogo.html?marca=Eucerin" class="brand-card">
+        <div class="brand-circle"><span>EU</span></div>
+        <span class="brand-name">Eucerin</span>
+      </a>
+      <a href="catalogo.html?marca=CeraVe" class="brand-card">
+        <div class="brand-circle"><span>CV</span></div>
+        <span class="brand-name">CeraVe</span>
+      </a>
+      <a href="catalogo.html?marca=Bioderma" class="brand-card">
+        <div class="brand-circle"><span>BD</span></div>
+        <span class="brand-name">Bioderma</span>
+      </a>
+      <a href="catalogo.html?marca=Avène" class="brand-card">
+        <div class="brand-circle"><span>AV</span></div>
+        <span class="brand-name">Avène</span>
+      </a>
+      <a href="catalogo.html?marca=Martiderm" class="brand-card">
+        <div class="brand-circle"><span>MD</span></div>
+        <span class="brand-name">Martiderm</span>
+      </a>
+      <a href="catalogo.html?marca=Heliocare" class="brand-card">
+        <div class="brand-circle"><span>HC</span></div>
+        <span class="brand-name">Heliocare</span>
+      </a>
+      <a href="catalogo.html?marca=Uriage" class="brand-card">
+        <div class="brand-circle"><span>UR</span></div>
+        <span class="brand-name">Uriage</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- PROMO -->
+  <section class="promo-banner">
+    <div class="promo-text">
+      <span class="promo-tag">Productos disponibles ahora</span>
+      <h2>Protectores solares<br/>desde RD$1,500</h2>
+      <a href="catalogo.html?categoria=solar" class="btn-primary">Ver protectores</a>
+    </div>
+    <div class="promo-deco">
+      <div class="deco-circle c1"></div>
+      <div class="deco-circle c2"></div>
+      <div class="deco-circle c3"></div>
+    </div>
+  </section>
+
+  <!-- PRODUCTOS -->
+  <section class="products-section" id="productos">
+    <div class="section-header">
+      <h2>Productos destacados</h2>
+    </div>
+    <div class="products-grid" id="indexProductosGrid">
+      <!-- Se llena dinámicamente desde index-destacados.js -->
+    </div>
+    <div class="section-footer-cta">
+      <a href="catalogo.html" class="btn-outline">Ver catálogo completo <i class="ti ti-arrow-right"></i></a>
+    </div>
+  </section>
+
+  <!-- BENEFICIOS -->
+  <section class="benefits">
+    <div class="benefit-item">
+      <i class="ti ti-truck-delivery"></i>
+      <h4>Envío a domicilio</h4>
+      <p>Disponible en La Vega y zonas cercanas</p>
+    </div>
+    <div class="benefit-item">
+      <i class="ti ti-shield-check"></i>
+      <h4>Las mejores marcas dermatológicas</h4>
+      <p>Curaduría de skincare con respaldo profesional</p>
+    </div>
+    <div class="benefit-item">
+      <i class="ti ti-brand-whatsapp"></i>
+      <h4>Pedidos por WhatsApp</h4>
+      <p>Atención rápida y personalizada</p>
+    </div>
+    <div class="benefit-item">
+      <i class="ti ti-lock"></i>
+      <h4>Pago seguro</h4>
+      <p>Tus datos siempre protegidos</p>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="newsletter">
+    <div class="newsletter-inner">
+      <div class="newsletter-text">
+        <h2>Únete a la comunidad Pretty Room</h2>
+        <p>Recibe ofertas exclusivas, tips de skincare y novedades directo en tu correo.</p>
+      </div>
+      <form class="newsletter-form" id="newsletterForm">
+        <input type="email" placeholder="Tu correo electrónico" required id="newsletterEmail"/>
+        <button type="submit" class="btn-primary">Suscribirme</button>
+      </form>
+      <p class="newsletter-note">Sin spam. Cancela cuando quieras.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">Pretty<span>Room</span></a>
+        <p>Tu tienda de skincare en La Vega, República Dominicana. Productos dermatológicos de las mejores marcas.</p>
+        <div class="social-links">
+          <a href="https://www.instagram.com/prettyroom.rd?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="ti ti-brand-instagram"></i></a>
+          <a href="https://www.facebook.com/share/1AHqhsvQpC/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="ti ti-brand-facebook"></i></a>
+          <a href="#" aria-label="TikTok"><i class="ti ti-brand-tiktok"></i></a>
+          <a href="https://wa.me/18096305624?text=Hola%20Pretty%20Room%2C%20me%20interesa%20uno%20de%20sus%20productos%20%F0%9F%8C%B8" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="ti ti-brand-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h4>Productos</h4>
+        <ul>
+          <li><a href="catalogo.html?categoria=solar">Protección Solar</a></li>
+          <li><a href="catalogo.html?categoria=acne">Anti-acné</a></li>
+          <li><a href="catalogo.html?categoria=hidratacion">Hidratación</a></li>
+          <li><a href="catalogo.html?categoria=serums">Sérums</a></li>
+          <li><a href="catalogo.html?categoria=limpieza">Limpieza Facial</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Marcas</h4>
+        <ul>
+          <li><a href="catalogo.html?marca=La%20Roche-Posay">La Roche-Posay</a></li>
+          <li><a href="catalogo.html?marca=PanOxyl">PanOxyl</a></li>
+          <li><a href="catalogo.html?marca=Rilastil">Rilastil</a></li>
+          <li><a href="catalogo.html?marca=Martiderm">Martiderm</a></li>
+          <li><a href="catalogo.html?marca=CeraVe">CeraVe</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Mi cuenta</h4>
+        <ul id="footerCuentaLinks">
+          <li><a href="auth.html">Iniciar sesión</a></li>
+          <li><a href="auth.html">Crear cuenta</a></li>
+          <li><a href="pedidos.html">Mis pedidos</a></li>
+          <li><a href="favoritos.html">Favoritos</a></li>
+          <li><a href="perfil.html">Mi perfil</a></li>
+          </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Pretty Room Skincare Store · La Vega, Rep. Dom.</p>
+      <div class="footer-legal">
+        <a href="politica-privacidad.html">Política de privacidad</a>
+        <a href="terminos.html">Términos y condiciones</a>
+      </div>
+    </div>
+    </div>
+  </footer>
+
+  <!-- ===== PANEL DEL CARRITO ===== -->
+  <div class="cart-overlay" id="cartOverlay" onclick="cerrarCarrito()"></div>
+  <aside class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <h3>
+        <i class="ti ti-shopping-bag"></i> Tu carrito
+        <span class="cart-count-label" id="cartCountLabel">0 artículos</span>
+      </h3>
+      <button class="cart-close" onclick="cerrarCarrito()" aria-label="Cerrar">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <!-- Los productos se generan desde cart.js -->
+    </div>
+
+    <div class="cart-footer hidden" id="cartFooter">
+      <div class="cart-subtotal">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">RD$0</span>
+      </div>
+      <p class="cart-note">Envío e impuestos calculados al finalizar.</p>
+      <button class="btn-primary cart-checkout" onclick="finalizarCompra()">
+        Finalizar compra
+      </button>
+    </div>
+  </aside>
+
+  
+  <script>window.PRODUCTOS_DESTACADOS_IDS = ["anthelios-uvmune-400","panoxyl-foaming-wash","rilastil-acnestil-mousse","martiderm-acniover-nocturno","martiderm-active-body-spf50","martiderm-active-d-hydra","martiderm-acniover-spray","panoxyl-treatment-bar"];</script>
+  <script type="module" src="Js/firebase.js"></script>
+  <script src="Js/catalogo.js"></script>
+  <script src="Js/cart.js"></script>
+  <script src="Js/index-destacados.js"></script>
+  <script src="Js/favoritos.js"></script>
+  <script src="Js/buscar.js"></script>
+  <script src="Js/main.js"></script>
+  <script src="Js/menu-movil.js"></script>
+</body>
+</html>

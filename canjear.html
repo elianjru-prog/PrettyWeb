@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pretty Room | Canjear Pretty Puntos</title>
+  <link rel="stylesheet" href="Css/styles.css"/>
+  <link rel="stylesheet" href="Css/cart.css"/>
+  <link rel="stylesheet" href="Css/product-img.css"/>
+  <link rel="stylesheet" href="Css/buscar.css"/>
+  <link rel="stylesheet" href="Css/catalogo.css"/>
+  <link rel="stylesheet" href="Css/favoritos.css"/>
+  <link rel="stylesheet" href="Css/perfil.css"/>
+  <link rel="stylesheet" href="Css/canjear.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+</head>
+<body>
+
+  <div class="topbar">
+    <span>🌸 Envío disponible en La Vega, Rep. Dom. &nbsp;|&nbsp; Pedidos por WhatsApp y web</span>
+  </div>
+
+  <header class="navbar">
+    <div class="navbar-left">
+      <nav class="nav-links" id="navLinks">
+        <a href="catalogo.html?categoria=solar">Protección Solar</a>
+        <a href="catalogo.html?categoria=acne">Anti-acné</a>
+        <a href="catalogo.html?categoria=hidratacion">Hidratación</a>
+        <a href="catalogo.html?categoria=serums">Sérums</a>
+        <a href="catalogo.html?categoria=limpieza">Limpieza</a>
+      </nav>
+    </div>
+    <a href="index.html" class="logo">Pretty<span>Room</span></a>
+    <div class="navbar-right">
+      <div class="buscar-wrapper" id="buscarWrapper">
+        <button class="icon-btn" aria-label="Buscar" onclick="toggleBuscar()"><i class="ti ti-search"></i></button>
+        <div class="buscar-panel" id="buscarPanel">
+          <div class="buscar-input-wrap">
+            <i class="ti ti-search"></i>
+            <input type="text" class="buscar-input" id="buscarInput" placeholder="Buscar productos..." autocomplete="off"/>
+          </div>
+          <div class="buscar-resultados" id="buscarResultados"></div>
+        </div>
+      </div>
+      <a href="auth.html" class="icon-btn" id="btnCuenta" aria-label="Mi cuenta"><i class="ti ti-user"></i></a>
+      <button class="icon-btn cart-btn" aria-label="Carrito">
+        <i class="ti ti-shopping-bag"></i>
+        <span class="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="catalogo-header">
+    <p class="catalogo-breadcrumb"><a href="index.html">Inicio</a> / <a href="perfil.html">Mi perfil</a> / Canjear</p>
+    <h1>Canjea tus Pretty Puntos</h1>
+    <p class="catalogo-sub">Usa tus puntos para llevarte productos y regalos exclusivos</p>
+  </section>
+
+  <main class="canjear-main">
+
+    <div class="fav-cargando" id="canjearCargando">
+      <i class="ti ti-loader-2"></i>
+      <p>Cargando...</p>
+    </div>
+
+    <div class="fav-mensaje" id="canjearNoLogin" style="display:none;">
+      <i class="ti ti-sparkles"></i>
+      <h2>Inicia sesión para canjear</h2>
+      <a href="auth.html" class="btn-primary">Iniciar sesión</a>
+    </div>
+
+    <div id="canjearContenido" style="display:none;">
+      <div class="puntos-banner" style="margin-bottom:32px;">
+        <div class="puntos-banner-icono"><i class="ti ti-sparkles"></i></div>
+        <div class="puntos-banner-info">
+          <span class="puntos-banner-label">Tienes disponible</span>
+          <span class="puntos-banner-valor" id="canjearSaldo">0</span>
+        </div>
+      </div>
+
+      <div class="products-grid" id="canjeablesClientes"></div>
+
+      <div class="fav-mensaje" id="canjearVacio" style="display:none;">
+        <i class="ti ti-gift"></i>
+        <h2>Aún no hay productos para canjear</h2>
+        <p>Pronto agregaremos productos y regalos que puedes obtener con tus Pretty Puntos.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">Pretty<span>Room</span></a>
+        <p>Tu tienda de skincare en La Vega, República Dominicana.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Mi cuenta</h4>
+        <ul>
+          <li><a href="perfil.html">Mi perfil</a></li>
+          <li><a href="pedidos.html">Mis pedidos</a></li>
+          <li><a href="favoritos.html">Favoritos</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Pretty Room Skincare Store · La Vega, Rep. Dom.</p>
+      <div class="footer-legal">
+        <a href="politica-privacidad.html">Política de privacidad</a>
+        <a href="terminos.html">Términos y condiciones</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CARRITO -->
+  <div class="cart-overlay" id="cartOverlay" onclick="cerrarCarrito()"></div>
+  <aside class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <h3><i class="ti ti-shopping-bag"></i> Tu carrito <span class="cart-count-label" id="cartCountLabel">0 artículos</span></h3>
+      <button class="cart-close" onclick="cerrarCarrito()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer hidden" id="cartFooter">
+      <div class="cart-subtotal"><span>Subtotal</span><span id="cartSubtotal">RD$0</span></div>
+      <p class="cart-note">Envío e impuestos calculados al finalizar.</p>
+      <button class="btn-primary cart-checkout" onclick="finalizarCompra()">Finalizar compra</button>
+    </div>
+  </aside>
+
+  <script type="module" src="Js/firebase.js"></script>
+  <script src="Js/catalogo.js"></script>
+  <script src="Js/cart.js"></script>
+  <script src="Js/buscar.js"></script>
+  <script src="Js/canjear.js"></script>
+  <script src="Js/main.js"></script>
+  <script src="Js/menu-movil.js"></script>
+</body>
+</html>

@@ -1,0 +1,707 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyBty98BeyVjkFkrPNWKyaHiYYB7oZ-1K1E",
+  authDomain:        "pretty-room.firebaseapp.com",
+  projectId:         "pretty-room",
+  storageBucket:     "pretty-room.firebasestorage.app",
+  messagingSenderId: "91792957902",
+  appId:             "1:91792957902:web:3dd9745bd79cafc2360b9f",
+  measurementId:     "G-R6VFBWYK5B"
+};
+
+// --- EMAIL DEL ADMINISTRADOR ---
+const ADMIN_EMAIL = "prettyroomrd@gmail.com";
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// --- REGISTRO ---
+window.firebaseRegister = async function(email, password, userData) {
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+
+    await setDoc(doc(db, "usuarios", user.uid), {
+      uid:       user.uid,
+      nombre:    userData.firstName,
+      apellido:  userData.lastName,
+      email:     userData.email,
+      telefono:  userData.phone || "",
+      marketing: userData.marketing,
+      creadoEn:  new Date().toISOString(),
+      rol:       "cliente"
+    });
+
+    // Si aceptó marketing, guardar también en suscriptores
+    if (userData.marketing) {
+      await guardarSuscriptor(userData.email, userData.firstName, "registro");
+    }
+
+    window.showSuccess('registerSuccess', '¡Cuenta creada exitosamente! Bienvenida a Pretty Room 🌸');
+    setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+
+  } catch (error) {
+    let msg = 'Ocurrió un error. Intenta de nuevo.';
+    if (error.code === 'auth/email-already-in-use') msg = 'Este correo ya tiene una cuenta registrada.';
+    if (error.code === 'auth/weak-password')        msg = 'La contraseña debe tener al menos 6 caracteres.';
+    if (error.code === 'auth/invalid-email')        msg = 'El correo electrónico no es válido.';
+    window.showError('registerError', msg);
+  }
+};
+
+// --- LOGIN ---
+window.firebaseLogin = async function(email, password) {
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    window.showSuccess('loginSuccess', '¡Bienvenida de nuevo! Redirigiendo...');
+    setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+
+  } catch (error) {
+    let msg = 'Ocurrió un error. Intenta de nuevo.';
+    if (error.code === 'auth/user-not-found')     msg = 'No existe una cuenta con este correo.';
+    if (error.code === 'auth/wrong-password')     msg = 'Contraseña incorrecta.';
+    if (error.code === 'auth/invalid-credential') msg = 'Correo o contraseña incorrectos.';
+    if (error.code === 'auth/too-many-requests')  msg = 'Demasiados intentos. Espera unos minutos.';
+    window.showError('loginError', msg);
+  }
+};
+
+// --- CERRAR SESIÓN ---
+window.cerrarSesion = async function() {
+  await signOut(auth);
+  window.location.href = 'index.html';
+};
+
+// --- GUARDAR SUSCRIPTOR ---
+async function guardarSuscriptor(email, nombre, origen) {
+  if (!email) return false;
+  try {
+    const id = email.toLowerCase().replace(/[^a-z0-9]/g, "_");
+    await setDoc(doc(db, "suscriptores", id), {
+      email: email.toLowerCase(),
+      nombre: nombre || "",
+      origen: origen || "newsletter",
+      fecha: new Date().toISOString()
+    }, { merge: true });
+    return true;
+  } catch (e) {
+    console.error("Error guardando suscriptor:", e);
+    return false;
+  }
+}
+
+window.suscribirNewsletter = async function(email) {
+  return await guardarSuscriptor(email, "", "newsletter");
+};
+
+// --- ADMIN: OBTENER SUSCRIPTORES ---
+window.obtenerSuscriptores = async function() {
+  try {
+    const q = query(collection(db, "suscriptores"), orderBy("fecha", "desc"));
+    const snap = await getDocs(q);
+    let lista = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+
+    // Obtener todos los usuarios registrados (tienen uid, email y puntos)
+    const usuariosSnap = await getDocs(collection(db, "usuarios"));
+    const porUid = {};
+    const porEmail = {};
+    usuariosSnap.docs.forEach(u => {
+      const data = u.data();
+      const puntos = (typeof data.puntos === 'number') ? data.puntos : 0;
+      const info = { uid: u.id, puntos, email: (data.email || '').toLowerCase() };
+      porUid[u.id] = info;
+      if (data.email) porEmail[data.email.toLowerCase()] = info;
+    });
+
+    // Vincular cada suscriptor con su usuario (por docId=uid o por email)
+    lista.forEach(s => {
+      let match = porUid[s.docId];
+      if (!match && s.email) match = porEmail[s.email.toLowerCase()];
+      if (match) {
+        s.uid = match.uid;
+        s.puntos = match.puntos;
+      } else {
+        s.puntos = 0;
+        s.uid = null;
+      }
+    });
+
+    // Deduplicar por email: si hay 2 documentos con el mismo email,
+    // quedarse con el que tiene uid vinculado (el que tiene puntos reales)
+    const vistos = {};
+    const final = [];
+    lista.forEach(s => {
+      const clave = (s.email || s.docId).toLowerCase();
+      if (!vistos[clave]) {
+        vistos[clave] = final.length;
+        final.push(s);
+      } else {
+        // Ya existe: reemplazar si este tiene uid y el otro no
+        const idx = vistos[clave];
+        if (s.uid && !final[idx].uid) {
+          final[idx] = s;
+        } else if (s.uid && final[idx].uid && s.puntos > final[idx].puntos) {
+          final[idx] = s;
+        }
+      }
+    });
+
+    return final;
+  } catch (e) {
+    console.error("Error obteniendo suscriptores:", e);
+    return [];
+  }
+};
+
+// --- PRODUCTOS EN FIREBASE ---
+window.guardarProducto = async function(producto) {
+  try {
+    if (!producto.id) {
+      // Generar ID basado en marca y nombre
+      producto.id = (producto.marca + "-" + producto.nombre)
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+    producto.actualizado = new Date().toISOString();
+    await setDoc(doc(db, "productos", producto.id), producto);
+    return producto.id;
+  } catch (e) {
+    console.error("Error guardando producto:", e);
+    return null;
+  }
+};
+
+window.eliminarProducto = async function(productoId) {
+  try {
+    await deleteDoc(doc(db, "productos", productoId));
+    return true;
+  } catch (e) {
+    console.error("Error eliminando producto:", e);
+    return false;
+  }
+};
+
+window.obtenerProductos = async function() {
+  try {
+    const snap = await getDocs(collection(db, "productos"));
+    return snap.docs.map(d => d.data());
+  } catch (e) {
+    console.error("Error obteniendo productos:", e);
+    return [];
+  }
+};
+
+// --- IMÁGENES VIEJAS (de la colección anterior, para no perderlas) ---
+window.obtenerImagenesViejas = async function() {
+  try {
+    const snap = await getDocs(collection(db, "imagenesProductos"));
+    const mapa = {};
+    snap.docs.forEach(d => {
+      const data = d.data();
+      mapa[data.productoId] = data.imagen;
+    });
+    return mapa;
+  } catch (e) {
+    console.error("Error obteniendo imágenes viejas:", e);
+    return {};
+  }
+};
+
+// --- PEDIDOS ---
+window.usuarioActual = function() {
+  return auth.currentUser;
+};
+
+window.guardarPedido = async function(pedido) {
+  const user = auth.currentUser;
+  if (!user) return null;
+  try {
+    // ID = timestamp para orden cronológico
+    const pedidoId = "P" + Date.now();
+    const dataPedido = {
+      id: pedidoId,
+      uid: user.uid,
+      email: user.email,
+      productos: pedido.productos,  // [{id, nombre, marca, precio, cantidad, imagen}]
+      total: pedido.total,
+      estado: "pendiente",  // pendiente | confirmado | enviado | entregado | cancelado
+      fecha: new Date().toISOString()
+    };
+    await setDoc(doc(db, "usuarios", user.uid, "pedidos", pedidoId), dataPedido);
+    // También en una colección global para que el admin los vea todos
+    await setDoc(doc(db, "pedidos", pedidoId), dataPedido);
+    return pedidoId;
+  } catch (e) {
+    console.error("Error guardando pedido:", e);
+    return null;
+  }
+};
+
+window.obtenerMisPedidos = async function() {
+  const user = auth.currentUser;
+  if (!user) return [];
+  try {
+    const q = query(collection(db, "usuarios", user.uid, "pedidos"), orderBy("fecha", "desc"));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => d.data());
+  } catch (e) {
+    console.error("Error obteniendo pedidos:", e);
+    return [];
+  }
+};
+
+// --- PERFIL DEL USUARIO ---
+window.obtenerPerfil = async function() {
+  const user = auth.currentUser;
+  if (!user) return null;
+  try {
+    const snap = await getDoc(doc(db, "usuarios", user.uid));
+    if (snap.exists()) {
+      return { ...snap.data(), email: user.email };
+    }
+    return { email: user.email };
+  } catch (e) {
+    console.error("Error obteniendo perfil:", e);
+    return null;
+  }
+};
+
+window.actualizarPerfil = async function(datos) {
+  const user = auth.currentUser;
+  if (!user) return false;
+  try {
+    // Actualizar el documento del usuario
+    await setDoc(doc(db, "usuarios", user.uid), {
+      ...datos,
+      email: user.email,
+      actualizado: new Date().toISOString()
+    }, { merge: true });
+
+    // Si tiene teléfono, también actualizar el suscriptor para que el admin lo vea
+    if (datos.telefono || datos.nombre) {
+      await setDoc(doc(db, "suscriptores", user.uid), {
+        email: user.email,
+        nombre: datos.nombre || "",
+        telefono: datos.telefono || "",
+        origen: "registro",
+        actualizado: new Date().toISOString()
+      }, { merge: true });
+    }
+    return true;
+  } catch (e) {
+    console.error("Error actualizando perfil:", e);
+    return false;
+  }
+};
+
+window.actualizarEstadoPedido = async function(pedidoId, nuevoEstado) {
+  const user = auth.currentUser;
+  if (!user) return false;
+  try {
+    await setDoc(doc(db, "usuarios", user.uid, "pedidos", pedidoId),
+      { estado: nuevoEstado, actualizado: new Date().toISOString() }, { merge: true });
+    await setDoc(doc(db, "pedidos", pedidoId),
+      { estado: nuevoEstado, actualizado: new Date().toISOString() }, { merge: true });
+    return true;
+  } catch (e) {
+    console.error("Error actualizando estado:", e);
+    return false;
+  }
+};
+
+// --- ADMIN: TODOS LOS PEDIDOS ---
+window.obtenerTodosPedidos = async function() {
+  try {
+    const q = query(collection(db, "pedidos"), orderBy("fecha", "desc"));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => d.data());
+  } catch (e) {
+    console.error("Error obteniendo todos los pedidos:", e);
+    return [];
+  }
+};
+
+window.adminActualizarEstadoPedido = async function(pedidoId, uid, nuevoEstado) {
+  try {
+    // Leer el pedido actual para saber su estado y total
+    let pedidoData = null;
+    try {
+      const snap = await getDoc(doc(db, "pedidos", pedidoId));
+      if (snap.exists()) pedidoData = snap.data();
+    } catch (e) {}
+
+    await setDoc(doc(db, "pedidos", pedidoId),
+      { estado: nuevoEstado, actualizado: new Date().toISOString() }, { merge: true });
+    if (uid) {
+      await setDoc(doc(db, "usuarios", uid, "pedidos", pedidoId),
+        { estado: nuevoEstado, actualizado: new Date().toISOString() }, { merge: true });
+    }
+
+    // --- PRETTY PUNTOS: acreditar al confirmar (1 punto por cada RD$100) ---
+    if (nuevoEstado === 'confirmado' && uid && pedidoData) {
+      // Solo dar puntos si no se han dado ya por este pedido
+      if (!pedidoData.puntosOtorgados) {
+        const puntos = Math.floor((pedidoData.total || 0) / 500);
+        if (puntos > 0) {
+          await sumarPuntos(uid, puntos, `Pedido ${pedidoId}`);
+        }
+        // Marcar que ya se dieron los puntos
+        await setDoc(doc(db, "pedidos", pedidoId), { puntosOtorgados: true }, { merge: true });
+        await setDoc(doc(db, "usuarios", uid, "pedidos", pedidoId), { puntosOtorgados: true }, { merge: true });
+      }
+    }
+    return true;
+  } catch (e) {
+    console.error("Error admin actualizar pedido:", e);
+    return false;
+  }
+};
+
+// --- PRETTY PUNTOS ---
+// Suma (o resta si es negativo) puntos a un usuario
+async function sumarPuntos(uid, cantidad, motivo) {
+  try {
+    const ref = doc(db, "usuarios", uid);
+    const snap = await getDoc(ref);
+    const actual = (snap.exists() && typeof snap.data().puntos === 'number') ? snap.data().puntos : 0;
+    const nuevo = Math.max(0, actual + cantidad);
+    await setDoc(ref, { puntos: nuevo }, { merge: true });
+    // Guardar en historial de puntos
+    const movId = "M" + Date.now();
+    await setDoc(doc(db, "usuarios", uid, "puntos", movId), {
+      id: movId,
+      cantidad: cantidad,
+      motivo: motivo || "",
+      fecha: new Date().toISOString()
+    });
+    return nuevo;
+  } catch (e) {
+    console.error("Error sumando puntos:", e);
+    return null;
+  }
+}
+
+window.obtenerPuntos = async function() {
+  const user = auth.currentUser;
+  if (!user) return 0;
+  try {
+    const snap = await getDoc(doc(db, "usuarios", user.uid));
+    return (snap.exists() && typeof snap.data().puntos === 'number') ? snap.data().puntos : 0;
+  } catch (e) {
+    console.error("Error obteniendo puntos:", e);
+    return 0;
+  }
+};
+
+window.obtenerHistorialPuntos = async function() {
+  const user = auth.currentUser;
+  if (!user) return [];
+  try {
+    const q = query(collection(db, "usuarios", user.uid, "puntos"), orderBy("fecha", "desc"));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => d.data());
+  } catch (e) {
+    return [];
+  }
+};
+
+// Admin: ajustar puntos manualmente a un usuario por su uid
+window.adminAjustarPuntos = async function(uid, cantidad, motivo) {
+  if (!uid) return null;
+  return await sumarPuntos(uid, cantidad, motivo || "Ajuste manual");
+};
+
+// Canjear: descuenta puntos (devuelve true si tenía suficientes)
+window.canjearPuntos = async function(costo, motivo) {
+  const user = auth.currentUser;
+  if (!user) return false;
+  try {
+    const snap = await getDoc(doc(db, "usuarios", user.uid));
+    const actual = (snap.exists() && typeof snap.data().puntos === 'number') ? snap.data().puntos : 0;
+    if (actual < costo) return false;
+    await sumarPuntos(user.uid, -costo, motivo || "Canje");
+    return true;
+  } catch (e) {
+    console.error("Error canjeando:", e);
+    return false;
+  }
+};
+
+// --- PRODUCTOS CANJEABLES ---
+window.guardarCanjeable = async function(item) {
+  try {
+    if (!item.id) item.id = "C" + Date.now();
+    item.actualizado = new Date().toISOString();
+    await setDoc(doc(db, "canjeables", item.id), item);
+    return item.id;
+  } catch (e) {
+    console.error("Error guardando canjeable:", e);
+    return null;
+  }
+};
+
+window.obtenerCanjeables = async function() {
+  try {
+    const snap = await getDocs(collection(db, "canjeables"));
+    return snap.docs.map(d => d.data());
+  } catch (e) {
+    console.error("Error obteniendo canjeables:", e);
+    return [];
+  }
+};
+
+window.eliminarCanjeable = async function(id) {
+  try {
+    await deleteDoc(doc(db, "canjeables", id));
+    return true;
+  } catch (e) {
+    console.error("Error eliminando canjeable:", e);
+    return false;
+  }
+};
+
+// Registrar un canje hecho por un cliente (para que el admin lo vea)
+window.registrarCanje = async function(canje) {
+  const user = auth.currentUser;
+  if (!user) return null;
+  try {
+    const canjeId = "CJ" + Date.now();
+    const data = {
+      id: canjeId,
+      uid: user.uid,
+      email: user.email,
+      producto: canje.producto,
+      costoPuntos: canje.costoPuntos,
+      estado: "pendiente",
+      fecha: new Date().toISOString()
+    };
+    await setDoc(doc(db, "canjes", canjeId), data);
+    await setDoc(doc(db, "usuarios", user.uid, "canjes", canjeId), data);
+    return canjeId;
+  } catch (e) {
+    console.error("Error registrando canje:", e);
+    return null;
+  }
+};
+
+window.obtenerTodosCanjes = async function() {
+  try {
+    const q = query(collection(db, "canjes"), orderBy("fecha", "desc"));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => d.data());
+  } catch (e) {
+    console.error("Error obteniendo canjes:", e);
+    return [];
+  }
+};
+
+window.actualizarEstadoCanje = async function(canjeId, uid, nuevoEstado) {
+  try {
+    await setDoc(doc(db, "canjes", canjeId), { estado: nuevoEstado }, { merge: true });
+    if (uid) {
+      await setDoc(doc(db, "usuarios", uid, "canjes", canjeId), { estado: nuevoEstado }, { merge: true });
+    }
+    return true;
+  } catch (e) {
+    console.error("Error actualizando canje:", e);
+    return false;
+  }
+};
+
+window.adminEliminarPedido = async function(pedidoId, uid) {
+  try {
+    await deleteDoc(doc(db, "pedidos", pedidoId));
+    if (uid) {
+      await deleteDoc(doc(db, "usuarios", uid, "pedidos", pedidoId));
+    }
+    return true;
+  } catch (e) {
+    console.error("Error eliminando pedido:", e);
+    return false;
+  }
+};
+
+// --- FAVORITOS ---
+// Caché local del usuario actual para que los corazones funcionen rápido
+let usuarioActualUid = null;
+window.favoritosCache = new Set();
+
+window.estaEnFavoritos = function(productoId) {
+  return window.favoritosCache.has(productoId);
+};
+
+window.toggleFavorito = async function(productoId) {
+  if (!usuarioActualUid) {
+    // No logueado: redirigir a auth
+    window.location.href = "auth.html";
+    return false;
+  }
+  try {
+    if (window.favoritosCache.has(productoId)) {
+      // Quitar
+      await deleteDoc(doc(db, "usuarios", usuarioActualUid, "favoritos", productoId));
+      window.favoritosCache.delete(productoId);
+      return false;
+    } else {
+      // Agregar
+      await setDoc(doc(db, "usuarios", usuarioActualUid, "favoritos", productoId), {
+        productoId: productoId,
+        fecha: new Date().toISOString()
+      });
+      window.favoritosCache.add(productoId);
+      return true;
+    }
+  } catch (e) {
+    console.error("Error toggle favorito:", e);
+    return window.favoritosCache.has(productoId);
+  }
+};
+
+window.obtenerFavoritos = async function() {
+  if (!usuarioActualUid) return [];
+  try {
+    const snap = await getDocs(collection(db, "usuarios", usuarioActualUid, "favoritos"));
+    return snap.docs.map(d => d.data().productoId);
+  } catch (e) {
+    console.error("Error obteniendo favoritos:", e);
+    return [];
+  }
+};
+
+async function cargarFavoritosUsuario(uid) {
+  try {
+    const snap = await getDocs(collection(db, "usuarios", uid, "favoritos"));
+    window.favoritosCache = new Set(snap.docs.map(d => d.data().productoId));
+    // Disparar evento para que las tarjetas se actualicen
+    document.dispatchEvent(new Event("favoritos-cargados"));
+  } catch (e) {
+    console.error("Error cargando favoritos:", e);
+  }
+}
+
+// --- RECUPERAR CONTRASEÑA ---
+window.firebaseRecuperarPass = async function(email) {
+  try {
+    await sendPasswordResetEmail(auth, email);
+    return { ok: true };
+  } catch (error) {
+    let msg = 'Ocurrió un error. Intenta de nuevo.';
+    if (error.code === 'auth/user-not-found')  msg = 'No existe una cuenta con este correo.';
+    if (error.code === 'auth/invalid-email')   msg = 'El correo electrónico no es válido.';
+    if (error.code === 'auth/too-many-requests') msg = 'Demasiados intentos. Espera unos minutos.';
+    return { ok: false, msg };
+  }
+};
+
+// --- DETECTAR SESIÓN ---
+onAuthStateChanged(auth, async (user) => {
+  const btnCuenta     = document.getElementById('btnCuenta');
+  const btnHeroCuenta = document.getElementById('btnHeroCuenta');
+  const footerCuenta  = document.getElementById('footerCuentaLinks');
+
+  // Marcar que ya se verificó la sesión
+  document.body.classList.add('auth-checked');
+
+  // Estado global confiable de sesión (lo usan favoritos.js, pedidos.js, perfil.js)
+  window._authChecked = true;
+  window._loggedIn = !!user;
+  document.dispatchEvent(new Event('sesion-verificada'));
+
+  if (user) {
+    usuarioActualUid = user.uid;
+    cargarFavoritosUsuario(user.uid);
+    let nombre = 'Mi cuenta';
+    try {
+      const docSnap = await getDoc(doc(db, "usuarios", user.uid));
+      if (docSnap.exists()) nombre = docSnap.data().nombre;
+    } catch(e) { console.error(e); }
+
+    const esAdmin = user.email === ADMIN_EMAIL;
+    const linkAdmin = esAdmin
+      ? '<a href="admin.html"><i class="ti ti-shield-lock"></i> Panel admin</a><hr/>'
+      : '';
+
+    if (btnCuenta) {
+      btnCuenta.outerHTML = `
+        <div class="cuenta-menu" id="cuentaMenu">
+          <button class="icon-btn cuenta-btn" onclick="toggleCuentaMenu()">
+            <i class="ti ti-user-check"></i>
+          </button>
+          <div class="cuenta-dropdown" id="cuentaDropdown">
+            <p class="cuenta-nombre">Hola, <strong>${nombre}</strong> 👋</p>
+            <hr/>
+            ${linkAdmin}
+            <a href="perfil.html"><i class="ti ti-user-circle"></i> Mi perfil</a>
+          <a href="pedidos.html"><i class="ti ti-package"></i> Mis pedidos</a>
+            <a href="favoritos.html"><i class="ti ti-heart"></i> Favoritos</a>
+            <hr/>
+            <button onclick="cerrarSesion()" class="btn-logout">
+              <i class="ti ti-logout"></i> Cerrar sesión
+            </button>
+          </div>
+        </div>`;
+    }
+
+    if (btnHeroCuenta) btnHeroCuenta.style.display = 'none';
+
+    if (footerCuenta) {
+      footerCuenta.innerHTML = `
+        <li><a href="perfil.html">Mi perfil</a></li>
+        <li><a href="pedidos.html">Mis pedidos</a></li>
+        <li><a href="favoritos.html">Favoritos</a></li>
+        <li><a href="#" onclick="cerrarSesion(); return false;">Cerrar sesión</a></li>
+      `;
+    }
+
+    // Acceso a admin.html
+    if (window.location.pathname.endsWith('admin.html')) {
+      if (esAdmin && typeof window.adminAcceso === 'function') {
+        window.adminAcceso(user.email);
+      } else if (typeof window.adminDenegado === 'function') {
+        window.adminDenegado();
+      }
+    }
+
+  } else {
+    usuarioActualUid = null;
+    window.favoritosCache = new Set();
+    if (btnCuenta) {
+      btnCuenta.href = 'auth.html';
+      btnCuenta.title = 'Iniciar sesión';
+      btnCuenta.innerHTML = `<i class="ti ti-user"></i>`;
+    }
+    if (btnHeroCuenta) btnHeroCuenta.style.display = '';
+    if (footerCuenta) {
+      footerCuenta.innerHTML = `
+        <li><a href="auth.html">Iniciar sesión</a></li>
+        <li><a href="auth.html">Crear cuenta</a></li>
+        <li><a href="pedidos.html">Mis pedidos</a></li>
+        <li><a href="favoritos.html">Favoritos</a></li>
+        <li><a href="perfil.html">Mi perfil</a></li>
+      `;
+    }
+
+    if (window.location.pathname.endsWith('admin.html') && typeof window.adminDenegado === 'function') {
+      window.adminDenegado();
+    }
+  }
+});
+
+window.toggleCuentaMenu = function() {
+  const dropdown = document.getElementById('cuentaDropdown');
+  if (dropdown) dropdown.classList.toggle('open');
+}
+
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('cuentaMenu');
+  if (menu && !menu.contains(e.target)) {
+    const dropdown = document.getElementById('cuentaDropdown');
+    if (dropdown) dropdown.classList.remove('open');
+  }
+});

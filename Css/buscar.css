@@ -1,0 +1,162 @@
+/* ===========================
+   PRETTY ROOM - BUSCAR.CSS
+   Buscador desplegable
+   =========================== */
+
+.buscar-wrapper {
+  position: relative;
+}
+
+.buscar-panel {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  width: 380px;
+  max-width: 90vw;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 32px rgba(214, 51, 132, 0.15);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+  z-index: 200;
+  overflow: hidden;
+}
+
+.buscar-panel.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.buscar-input-wrap {
+  position: relative;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.buscar-input-wrap i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: var(--gray-400);
+  pointer-events: none;
+}
+
+.buscar-input {
+  width: 100%;
+  padding: 14px 14px 14px 42px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--gray-800);
+  outline: none;
+}
+
+.buscar-input::placeholder { color: var(--gray-400); }
+
+.buscar-resultados {
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.buscar-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  color: inherit;
+}
+
+.buscar-item:hover { background: var(--pink-50); }
+
+.buscar-item-img {
+  width: 52px;
+  height: 52px;
+  background: var(--pink-50);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.buscar-item-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
+
+.buscar-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.buscar-item-brand {
+  font-size: 11px;
+  color: var(--gray-400);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.buscar-item-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-800);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.buscar-item-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pink-600);
+  margin-top: 2px;
+}
+
+.buscar-vacio,
+.buscar-sin-resultados {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--gray-400);
+  font-size: 14px;
+}
+
+.buscar-vacio i,
+.buscar-sin-resultados i {
+  font-size: 32px;
+  color: var(--pink-200);
+  display: block;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 768px) {
+  /* El panel se ancla a la pantalla, no al icono, para no desbordar */
+  .buscar-wrapper { position: static; }
+  .buscar-panel {
+    position: fixed;
+    top: 120px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: none;
+  }
+}

@@ -1,0 +1,61 @@
+/* ===========================
+   PRETTY ROOM - LEGAL.CSS
+   =========================== */
+
+.legal-main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.legal-main h1 {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin: 12px 0 6px;
+}
+
+.legal-fecha {
+  font-size: 13px;
+  color: var(--gray-400);
+  margin-bottom: 36px;
+}
+
+.legal-main section {
+  margin-bottom: 28px;
+}
+
+.legal-main h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: 10px;
+}
+
+.legal-main p {
+  color: var(--gray-600);
+  line-height: 1.65;
+  font-size: 15px;
+}
+
+.legal-main p a {
+  color: var(--pink-600);
+  text-decoration: underline;
+}
+
+.legal-aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--pink-50);
+  border-left: 3px solid var(--pink-400);
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--gray-600);
+  margin-top: 32px;
+}
+
+.legal-aviso i { color: var(--pink-600); font-size: 18px; }

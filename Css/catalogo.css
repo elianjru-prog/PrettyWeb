@@ -1,0 +1,182 @@
+/* ===========================
+   PRETTY ROOM - CATALOGO.CSS
+   =========================== */
+
+/* --- CABECERA DEL CATÁLOGO --- */
+.catalogo-header {
+  padding: 48px 80px 24px;
+  background: linear-gradient(135deg, var(--pink-50) 0%, var(--white) 70%);
+}
+
+.catalogo-breadcrumb {
+  font-size: 13px;
+  color: var(--gray-400);
+  margin-bottom: 12px;
+}
+
+.catalogo-breadcrumb a {
+  color: var(--pink-600);
+  transition: var(--transition);
+}
+
+.catalogo-breadcrumb a:hover { color: var(--pink-800); }
+
+.catalogo-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: 8px;
+}
+
+.catalogo-sub {
+  font-size: 15px;
+  color: var(--gray-600);
+}
+
+/* --- BARRA DE FILTROS --- */
+.catalogo-filtros {
+  padding: 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.filtro-grupo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.filtro-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-400);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  min-width: 80px;
+  flex-shrink: 0;
+}
+
+.filtro-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-600);
+  background: var(--white);
+  border: 1.5px solid var(--gray-200);
+  padding: 7px 16px;
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--pink-400);
+  color: var(--pink-600);
+  background: var(--pink-50);
+}
+
+.chip.active {
+  background: var(--pink-600);
+  border-color: var(--pink-600);
+  color: var(--white);
+}
+
+/* --- CONTADOR --- */
+.catalogo-contador {
+  padding: 20px 80px 0;
+  background: var(--gray-50);
+}
+
+.catalogo-contador span {
+  font-size: 14px;
+  color: var(--gray-600);
+  font-weight: 500;
+}
+
+/* --- GRID --- */
+.catalogo-grid-section {
+  padding-top: 20px;
+}
+
+/* --- PRODUCTOS AGOTADOS --- */
+.card-agotada {
+  opacity: 0.75;
+}
+
+.card-agotada .product-img img {
+  filter: grayscale(0.6);
+}
+
+.agotado-badge {
+  background: var(--gray-600) !important;
+}
+
+.price-agotado {
+  color: var(--gray-400);
+  font-weight: 500;
+}
+
+.btn-agotado {
+  border-color: var(--gray-200) !important;
+  color: var(--gray-400) !important;
+  cursor: not-allowed !important;
+}
+
+.btn-agotado:hover {
+  background: transparent !important;
+  border-color: var(--gray-200) !important;
+  color: var(--gray-400) !important;
+}
+
+/* --- SIN RESULTADOS --- */
+.sin-resultados {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 80px 24px;
+  text-align: center;
+  color: var(--gray-400);
+  grid-column: 1 / -1;
+}
+
+.sin-resultados i {
+  font-size: 56px;
+  color: var(--pink-200);
+}
+
+.sin-resultados p {
+  font-size: 16px;
+  color: var(--gray-600);
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+  .catalogo-header { padding: 32px 24px 20px; }
+  .catalogo-filtros { padding: 20px 24px; }
+  .catalogo-contador { padding: 16px 24px 0; }
+  .filtro-label { min-width: 100%; margin-bottom: 4px; }
+  .filtro-grupo { gap: 10px; }
+}
+
+/* --- ENLACES EN TARJETAS DE PRODUCTO --- */
+.product-img-link,
+.product-name-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-name-link:hover { color: var(--pink-600); }

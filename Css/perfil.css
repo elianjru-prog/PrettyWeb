@@ -1,0 +1,222 @@
+/* ===========================
+   PRETTY ROOM - PERFIL.CSS
+   =========================== */
+
+.perfil-main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+  width: 100%;
+}
+
+.perfil-form-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.perfil-card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: 28px 28px 24px;
+}
+
+.perfil-card h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.perfil-card h2 i { color: var(--pink-600); font-size: 24px; }
+
+.perfil-card h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: 16px;
+}
+
+.perfil-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.perfil-form .form-group {
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.perfil-form label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-600);
+  margin-bottom: 6px;
+}
+
+.perfil-form input,
+.perfil-form textarea {
+  padding: 10px 14px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--gray-800);
+  background: var(--white);
+  outline: none;
+  transition: var(--transition);
+}
+
+.perfil-form textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.perfil-form input:focus,
+.perfil-form textarea:focus {
+  border-color: var(--pink-400);
+  box-shadow: 0 0 0 3px rgba(244, 114, 168, 0.12);
+}
+
+.perfil-form input:disabled {
+  background: var(--gray-50);
+  color: var(--gray-400);
+  cursor: not-allowed;
+}
+
+.perfil-form small {
+  font-size: 11px;
+  color: var(--gray-400);
+  margin-top: 4px;
+}
+
+.perfil-form .btn-primary {
+  margin-top: 8px;
+  align-self: flex-start;
+}
+
+/* Atajos */
+.perfil-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--gray-800);
+  margin-bottom: 8px;
+  transition: var(--transition);
+}
+
+.perfil-shortcut:last-child { margin-bottom: 0; }
+
+.perfil-shortcut > i:first-child {
+  color: var(--pink-600);
+  font-size: 20px;
+}
+
+.perfil-shortcut span { flex: 1; font-size: 14px; font-weight: 500; }
+
+.perfil-shortcut > i:last-child {
+  color: var(--gray-400);
+  font-size: 16px;
+}
+
+.perfil-shortcut:hover {
+  border-color: var(--pink-200);
+  background: var(--pink-50);
+}
+
+/* Header del perfil dentro del main */
+.perfil-titulo {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin: 12px 0 6px;
+}
+
+.perfil-sub {
+  font-size: 15px;
+  color: var(--gray-600);
+  margin-bottom: 32px;
+}
+
+/* ===========================
+   PRETTY PUNTOS - BANNER
+   =========================== */
+.puntos-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(135deg, var(--pink-600) 0%, var(--pink-400) 100%);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  color: var(--white);
+  box-shadow: 0 8px 24px rgba(214, 51, 132, 0.22);
+}
+
+.puntos-banner-icono {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.puntos-banner-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.puntos-banner-label {
+  font-size: 13px;
+  opacity: 0.9;
+  letter-spacing: 0.3px;
+}
+
+.puntos-banner-valor {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.btn-canjear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--white);
+  color: var(--pink-600);
+  padding: 10px 18px;
+  border-radius: var(--radius-xl);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn-canjear:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+}
+
+@media (max-width: 480px) {
+  .puntos-banner { flex-wrap: wrap; }
+  .puntos-banner-valor { font-size: 30px; }
+}

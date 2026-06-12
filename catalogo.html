@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pretty Room | Catálogo</title>
+  <link rel="stylesheet" href="Css/styles.css" />
+  <link rel="stylesheet" href="Css/cart.css" />
+  <link rel="stylesheet" href="Css/product-img.css" />
+  <link rel="stylesheet" href="Css/favoritos.css" />
+  <link rel="stylesheet" href="Css/buscar.css" />
+  <link rel="stylesheet" href="Css/catalogo.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+</head>
+<body>
+
+  <div class="topbar">
+    <span>🌸 Envío disponible en La Vega, Rep. Dom. &nbsp;|&nbsp; Pedidos por WhatsApp y web</span>
+  </div>
+
+  <header class="navbar">
+    <div class="navbar-left">
+      <nav class="nav-links" id="navLinks">
+        <a href="catalogo.html?categoria=solar">Protección Solar</a>
+        <a href="catalogo.html?categoria=acne">Anti-acné</a>
+        <a href="catalogo.html?categoria=hidratacion">Hidratación</a>
+        <a href="catalogo.html?categoria=serums">Sérums</a>
+        <a href="catalogo.html?categoria=limpieza">Limpieza</a>
+      </nav>
+    </div>
+
+    <a href="index.html" class="logo">Pretty<span>Room</span></a>
+
+    <div class="navbar-right">
+      <div class="buscar-wrapper" id="buscarWrapper">
+        <button class="icon-btn" aria-label="Buscar" onclick="toggleBuscar()"><i class="ti ti-search"></i></button>
+        <div class="buscar-panel" id="buscarPanel">
+          <div class="buscar-input-wrap">
+            <i class="ti ti-search"></i>
+            <input type="text" class="buscar-input" id="buscarInput" placeholder="Buscar productos..." autocomplete="off"/>
+          </div>
+          <div class="buscar-resultados" id="buscarResultados"></div>
+        </div>
+      </div>
+      <a href="auth.html" class="icon-btn" id="btnCuenta" aria-label="Mi cuenta"><i class="ti ti-user"></i></a>
+      <button class="icon-btn cart-btn" aria-label="Carrito">
+        <i class="ti ti-shopping-bag"></i>
+        <span class="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CABECERA DEL CATÁLOGO -->
+  <section class="catalogo-header">
+    <p class="catalogo-breadcrumb"><a href="index.html">Inicio</a> / Catálogo</p>
+    <h1>Todos los productos</h1>
+    <p class="catalogo-sub">Explora nuestra colección completa de skincare dermatológico</p>
+  </section>
+
+  <!-- BARRA DE FILTROS -->
+  <section class="catalogo-filtros">
+    <div class="filtro-grupo">
+      <span class="filtro-label">Categoría:</span>
+      <div class="filtro-chips" id="filtrosCategoria">
+        <button class="chip active" data-filtro="categoria" data-valor="todos">Todas</button>
+        <button class="chip" data-filtro="categoria" data-valor="solar">Protección Solar</button>
+        <button class="chip" data-filtro="categoria" data-valor="acne">Anti-acné</button>
+        <button class="chip" data-filtro="categoria" data-valor="hidratacion">Hidratación</button>
+        <button class="chip" data-filtro="categoria" data-valor="limpieza">Limpieza</button>
+        <button class="chip" data-filtro="categoria" data-valor="serums">Sérums</button>
+      </div>
+    </div>
+
+    <div class="filtro-grupo">
+      <span class="filtro-label">Marca:</span>
+      <div class="filtro-chips" id="filtrosMarca">
+        <button class="chip active" data-filtro="marca" data-valor="todos">Todas</button>
+        <button class="chip" data-filtro="marca" data-valor="La Roche-Posay">La Roche-Posay</button>
+        <button class="chip" data-filtro="marca" data-valor="PanOxyl">PanOxyl</button>
+        <button class="chip" data-filtro="marca" data-valor="Rilastil">Rilastil</button>
+        <button class="chip" data-filtro="marca" data-valor="Martiderm">Martiderm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTADOR DE RESULTADOS -->
+  <div class="catalogo-contador">
+    <span id="contadorProductos">12 productos</span>
+  </div>
+
+  <!-- GRID DE PRODUCTOS -->
+  <section class="products-section catalogo-grid-section">
+    <div class="products-grid" id="catalogoGrid">
+      <!-- Los productos se generan automáticamente desde catalogo.js -->
+    </div>
+
+    <!-- Mensaje cuando no hay resultados -->
+    <div class="sin-resultados" id="sinResultados" style="display:none;">
+      <i class="ti ti-mood-empty"></i>
+      <p>No encontramos productos con esos filtros.</p>
+      <button class="btn-outline" onclick="resetFiltros()">Ver todos los productos</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">Pretty<span>Room</span></a>
+        <p>Tu tienda de skincare en La Vega, República Dominicana. Productos dermatológicos de las mejores marcas.</p>
+        <div class="social-links">
+          <a href="https://www.instagram.com/prettyroom.rd?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="ti ti-brand-instagram"></i></a>
+          <a href="https://www.facebook.com/share/1AHqhsvQpC/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="ti ti-brand-facebook"></i></a>
+          <a href="#" aria-label="TikTok"><i class="ti ti-brand-tiktok"></i></a>
+          <a href="https://wa.me/18096305624?text=Hola%20Pretty%20Room%2C%20me%20interesa%20uno%20de%20sus%20productos%20%F0%9F%8C%B8" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="ti ti-brand-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h4>Productos</h4>
+        <ul>
+          <li><a href="catalogo.html?categoria=solar">Protección Solar</a></li>
+          <li><a href="catalogo.html?categoria=acne">Anti-acné</a></li>
+          <li><a href="catalogo.html?categoria=hidratacion">Hidratación</a></li>
+          <li><a href="catalogo.html?categoria=serums">Sérums</a></li>
+          <li><a href="catalogo.html?categoria=limpieza">Limpieza Facial</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Marcas</h4>
+        <ul>
+          <li><a href="catalogo.html?marca=La%20Roche-Posay">La Roche-Posay</a></li>
+          <li><a href="catalogo.html?marca=PanOxyl">PanOxyl</a></li>
+          <li><a href="catalogo.html?marca=Rilastil">Rilastil</a></li>
+          <li><a href="catalogo.html?marca=Martiderm">Martiderm</a></li>
+          <li><a href="catalogo.html?marca=CeraVe">CeraVe</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Mi cuenta</h4>
+        <ul id="footerCuentaLinks">
+          <li><a href="auth.html">Iniciar sesión</a></li>
+          <li><a href="auth.html">Crear cuenta</a></li>
+          <li><a href="pedidos.html">Mis pedidos</a></li>
+          <li><a href="favoritos.html">Favoritos</a></li>
+          <li><a href="perfil.html">Mi perfil</a></li>
+          </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Pretty Room Skincare Store · La Vega, Rep. Dom.</p>
+      <div class="footer-legal">
+        <a href="politica-privacidad.html">Política de privacidad</a>
+        <a href="terminos.html">Términos y condiciones</a>
+      </div>
+    </div>
+    </div>
+  </footer>
+
+  <!-- ===== PANEL DEL CARRITO ===== -->
+  <div class="cart-overlay" id="cartOverlay" onclick="cerrarCarrito()"></div>
+  <aside class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <h3>
+        <i class="ti ti-shopping-bag"></i> Tu carrito
+        <span class="cart-count-label" id="cartCountLabel">0 artículos</span>
+      </h3>
+      <button class="cart-close" onclick="cerrarCarrito()" aria-label="Cerrar">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <!-- Los productos se generan desde cart.js -->
+    </div>
+
+    <div class="cart-footer hidden" id="cartFooter">
+      <div class="cart-subtotal">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">RD$0</span>
+      </div>
+      <p class="cart-note">Envío e impuestos calculados al finalizar.</p>
+      <button class="btn-primary cart-checkout" onclick="finalizarCompra()">
+        Finalizar compra
+      </button>
+    </div>
+  </aside>
+
+  <script type="module" src="Js/firebase.js"></script>
+  <script src="Js/cart.js"></script>
+  <script src="Js/favoritos.js"></script>
+  <script src="Js/buscar.js"></script>
+  <script src="Js/catalogo.js"></script>
+  <script src="Js/main.js"></script>
+  <script src="Js/menu-movil.js"></script>
+</body>
+</html>

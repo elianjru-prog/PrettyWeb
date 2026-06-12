@@ -1,0 +1,90 @@
+/* ===========================
+   PRETTY ROOM - FAVORITOS.CSS
+   =========================== */
+
+/* --- CORAZÓN EN TARJETAS --- */
+.fav-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--gray-400);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  z-index: 2;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.fav-btn:hover {
+  color: var(--pink-600);
+  transform: scale(1.1);
+}
+
+.fav-btn.activo {
+  color: var(--pink-600);
+}
+
+.fav-btn.activo i {
+  animation: heartPop 0.4s ease;
+}
+
+@keyframes heartPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* --- PÁGINA FAVORITOS --- */
+.fav-cargando,
+.fav-mensaje {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 80px 24px;
+  text-align: center;
+  color: var(--gray-600);
+}
+
+.fav-cargando i {
+  font-size: 40px;
+  color: var(--pink-400);
+  animation: spin 1s linear infinite;
+}
+
+.fav-mensaje i {
+  font-size: 64px;
+  color: var(--pink-200);
+}
+
+.fav-mensaje h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.fav-mensaje p {
+  font-size: 15px;
+  color: var(--gray-600);
+  max-width: 400px;
+}
+
+.fav-mensaje .btn-primary {
+  margin-top: 8px;
+}
+
+/* --- ÍCONO ACTIVO EN NAVBAR --- */
+.icon-active {
+  color: var(--pink-600) !important;
+  background: var(--pink-50) !important;
+}

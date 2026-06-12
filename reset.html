@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pretty Room | Restablecer contraseña</title>
+  <link rel="stylesheet" href="Css/styles.css"/>
+  <link rel="stylesheet" href="Css/auth.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+</head>
+<body class="auth-body">
+
+  <header class="navbar">
+    <div class="navbar-left"></div>
+    <a href="index.html" class="logo">Pretty<span>Room</span></a>
+    <div class="navbar-right">
+      <a href="index.html" class="icon-btn" aria-label="Volver"><i class="ti ti-arrow-left"></i></a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-container reset-container">
+
+      <!-- Cargando -->
+      <div class="reset-cargando" id="resetCargando">
+        <i class="ti ti-loader-2"></i>
+        <p>Verificando enlace...</p>
+      </div>
+
+      <!-- Formulario -->
+      <form class="auth-form hidden" id="resetForm">
+        <div class="reset-icono"><i class="ti ti-lock-cog"></i></div>
+        <h2>Restablecer contraseña</h2>
+        <p class="auth-subtitle" id="resetUserEmail">Define una nueva contraseña para tu cuenta</p>
+
+        <div class="form-group">
+          <label for="newPass">Nueva contraseña</label>
+          <div class="input-wrapper">
+            <i class="ti ti-lock"></i>
+            <input type="password" id="newPass" placeholder="Mínimo 6 caracteres" required/>
+            <button type="button" class="toggle-pass" onclick="togglePassReset('newPass','iconNewPass')">
+              <i class="ti ti-eye" id="iconNewPass"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newPass2">Confirmar contraseña</label>
+          <div class="input-wrapper">
+            <i class="ti ti-lock-check"></i>
+            <input type="password" id="newPass2" placeholder="Repite tu contraseña" required/>
+            <button type="button" class="toggle-pass" onclick="togglePassReset('newPass2','iconNewPass2')">
+              <i class="ti ti-eye" id="iconNewPass2"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="resetError" class="auth-error" style="display:none;"></div>
+        <div id="resetSuccess" class="auth-success" style="display:none;"></div>
+
+        <button type="button" class="btn-primary btn-full" id="btnGuardarPass" onclick="guardarNuevaPass()">
+          <i class="ti ti-device-floppy"></i> Guardar contraseña
+        </button>
+
+        <p class="auth-switch">
+          <a href="auth.html">Volver al inicio de sesión</a>
+        </p>
+      </form>
+
+      <!-- Enlace inválido -->
+      <div class="reset-invalido hidden" id="resetInvalido">
+        <i class="ti ti-link-off"></i>
+        <h2>Enlace inválido</h2>
+        <p>Este enlace no es válido o ya expiró.</p>
+        <a href="auth.html" class="btn-primary">Solicitar uno nuevo</a>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module" src="Js/reset.js"></script>
+</body>
+</html>
