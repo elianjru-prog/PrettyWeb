@@ -42,6 +42,13 @@ if (_origConectar) {
 }
 
 // --- PÁGINA FAVORITOS ---
+// No disponible = agotado por flag, o sin precio válido (ver catalogo.js).
+function _noDisp(p) {
+  return typeof window.noDisponible === 'function'
+    ? window.noDisponible(p)
+    : !!p.agotado;
+}
+
 function fmtPrecioFav(n) {
   return "RD$" + n.toLocaleString("es-DO");
 }
@@ -80,6 +87,9 @@ async function renderFavoritos() {
 
   if (!window._loggedIn) {
     document.getElementById("favoritosCargando").style.display = "none";
+    grid.innerHTML = "";
+    grid.style.display = "none";
+    delete grid.dataset.skeleton;
     noLogin.style.display = "flex";
     return;
   }
@@ -98,7 +108,9 @@ async function renderFavoritos() {
 
   if (lista.length === 0) {
     vacio.style.display = "flex";
+    grid.innerHTML = "";
     grid.style.display = "none";
+    delete grid.dataset.skeleton;
     contador.textContent = "0 productos";
     return;
   }
@@ -107,15 +119,18 @@ async function renderFavoritos() {
   grid.style.display = "";
   contador.textContent = lista.length + (lista.length === 1 ? " producto" : " productos");
 
+  delete grid.dataset.skeleton;
   grid.innerHTML = lista.map(p => `
-    <div class="product-card ${p.agotado ? "card-agotada" : ""}"
+    <div class="product-card ${_noDisp(p) ? "card-agotada" : ""}"
          data-id="${p.id}"
          data-nombre="${p.nombre}"
          data-marca="${p.marca}"
-         data-precio="${p.precio}"
+         data-precio="${typeof window.precioFinal === 'function' ? window.precioFinal(p) : p.precio}"
          data-imagen="${p.imagen}">
-      ${p.badge && !p.agotado ? `<div class="product-badge">${p.badge}</div>` : ""}
-      ${p.agotado ? `<div class="product-badge agotado-badge">Agotado</div>` : ""}
+      ${typeof window.tieneOferta === 'function' && window.tieneOferta(p) && !_noDisp(p)
+        ? `<div class="product-badge oferta-badge">Oferta</div>`
+        : (p.badge && !_noDisp(p) ? `<div class="product-badge">${p.badge}</div>` : "")}
+      ${_noDisp(p) ? `<div class="product-badge agotado-badge">Agotado</div>` : ""}
       <button class="fav-btn activo" data-fav-id="${p.id}" onclick="manejarFavorito(event, '${p.id}')" aria-label="Quitar de favoritos">
         <i class="ti ti-heart-filled"></i>
       </button>
@@ -131,11 +146,13 @@ async function renderFavoritos() {
           ${estrellasFav(p.estrellas)}<span>(${p.reviews})</span>
         </div>
         <div class="product-price">
-          ${p.agotado
-            ? '<span class="price price-agotado">Agotado</span>'
-            : `<span class="price">${fmtPrecioFav(p.precio)}</span>`}
+          ${typeof window.precioHTML === 'function'
+            ? window.precioHTML(p)
+            : (_noDisp(p)
+                ? '<span class="price price-agotado">Agotado</span>'
+                : `<span class="price">${fmtPrecioFav(p.precio)}</span>`)}
         </div>
-        ${p.agotado
+        ${_noDisp(p)
           ? '<button class="btn-add-cart btn-agotado" disabled>No disponible</button>'
           : '<button class="btn-add-cart">Agregar al carrito</button>'}
       </div>
@@ -146,6 +163,19 @@ async function renderFavoritos() {
     window.conectarBotonesCarrito();
   }
 }
+
+// Mostrar skeletons apenas carga la página: hay espera real mientras
+// se verifica la sesión y se traen los favoritos de Firestore.
+document.addEventListener("DOMContentLoaded", () => {
+  const grid = document.getElementById("favoritosGrid");
+  if (!grid || window._authChecked) return;
+  const cargando = document.getElementById("favoritosCargando");
+  if (cargando) cargando.style.display = "none";
+  grid.style.display = "";
+  if (typeof window.mostrarSkeletons === "function") {
+    window.mostrarSkeletons("favoritosGrid", 4);
+  }
+});
 
 // Detectar sesión con el evento confiable de firebase.js
 document.addEventListener("sesion-verificada", () => {

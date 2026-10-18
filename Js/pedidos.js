@@ -6,7 +6,7 @@ const ESTADOS = {
   pendiente:  { label: "Pendiente",  color: "#f59e0b", bg: "#fff7ed", icono: "ti-clock" },
   confirmado: { label: "Confirmado", color: "#3b82f6", bg: "#eff6ff", icono: "ti-check" },
   enviado:    { label: "En camino",  color: "#8b5cf6", bg: "#f5f3ff", icono: "ti-truck" },
-  entregado:  { label: "Entregado",  color: "#15803d", bg: "#f0fdf4", icono: "ti-package-check" },
+  entregado:  { label: "Entregado",  color: "#15803d", bg: "#f0fdf4", icono: "ti-circle-check" },
   cancelado:  { label: "Cancelado",  color: "#dc2626", bg: "#fff0f0", icono: "ti-x" }
 };
 

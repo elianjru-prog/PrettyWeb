@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Pretty Room | Panel Admin</title>
-  <link rel="stylesheet" href="Css/styles.css" />
-  <link rel="stylesheet" href="Css/admin.css" />
+  <link rel="stylesheet" href="Css/styles.css?v=20261020" />
+  <link rel="stylesheet" href="Css/admin.css?v=20261020" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261020"/>
 </head>
 <body>
 
@@ -214,7 +214,7 @@
             </div>
           </div>
           <div class="stat-card">
-            <i class="ti ti-package-check" style="color:#15803d;"></i>
+            <i class="ti ti-circle-check" style="color:#15803d;"></i>
             <div>
               <span class="stat-num" id="statPedEntregados">0</span>
               <span class="stat-label">Entregados</span>
@@ -386,6 +386,14 @@
                 <input type="number" id="prodPrecio" placeholder="1500" min="0"/>
               </div>
               <div class="form-group">
+                <label>Precio de oferta (RD$)</label>
+                <input type="number" id="prodPrecioOferta" placeholder="Vacío = sin oferta" min="0"/>
+                <small style="color:var(--gray-400);font-size:11px;">Debe ser menor al precio normal. Déjalo vacío para quitar la oferta.</small>
+              </div>
+            </div>
+
+            <div class="prod-form-row">
+              <div class="form-group">
                 <label>Categoría *</label>
                 <select id="prodCategoria" class="select-admin" style="width:100%;">
                   <option value="solar">Protección Solar</option>
@@ -441,8 +449,10 @@
 
   </main>
 
-  <script type="module" src="Js/firebase.js"></script>
-  <script src="Js/catalogo.js"></script>
-  <script src="Js/admin.js"></script>
+  <script type="module" src="Js/firebase.js?v=20261020"></script>
+  <script src="Js/sesion-navbar.js?v=20261020"></script>
+  <script src="Js/productos-data.js?v=20261020"></script>
+  <script src="Js/catalogo.js?v=20261020"></script>
+  <script src="Js/admin.js?v=20261020"></script>
 </body>
 </html>

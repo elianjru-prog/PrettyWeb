@@ -601,63 +601,30 @@ window.firebaseRecuperarPass = async function(email) {
 
 // --- DETECTAR SESIÓN ---
 onAuthStateChanged(auth, async (user) => {
-  const btnCuenta     = document.getElementById('btnCuenta');
-  const btnHeroCuenta = document.getElementById('btnHeroCuenta');
-  const footerCuenta  = document.getElementById('footerCuentaLinks');
-
   // Marcar que ya se verificó la sesión
   document.body.classList.add('auth-checked');
 
   // Estado global confiable de sesión (lo usan favoritos.js, pedidos.js, perfil.js)
   window._authChecked = true;
   window._loggedIn = !!user;
-  document.dispatchEvent(new Event('sesion-verificada'));
+  window._currentUser = user || null;
 
   if (user) {
     usuarioActualUid = user.uid;
     cargarFavoritosUsuario(user.uid);
-    let nombre = 'Mi cuenta';
-    try {
-      const docSnap = await getDoc(doc(db, "usuarios", user.uid));
-      if (docSnap.exists()) nombre = docSnap.data().nombre;
-    } catch(e) { console.error(e); }
 
     const esAdmin = user.email === ADMIN_EMAIL;
-    const linkAdmin = esAdmin
-      ? '<a href="admin.html"><i class="ti ti-shield-lock"></i> Panel admin</a><hr/>'
-      : '';
+    window._esAdmin = esAdmin;
 
-    if (btnCuenta) {
-      btnCuenta.outerHTML = `
-        <div class="cuenta-menu" id="cuentaMenu">
-          <button class="icon-btn cuenta-btn" onclick="toggleCuentaMenu()">
-            <i class="ti ti-user-check"></i>
-          </button>
-          <div class="cuenta-dropdown" id="cuentaDropdown">
-            <p class="cuenta-nombre">Hola, <strong>${nombre}</strong> 👋</p>
-            <hr/>
-            ${linkAdmin}
-            <a href="perfil.html"><i class="ti ti-user-circle"></i> Mi perfil</a>
-          <a href="pedidos.html"><i class="ti ti-package"></i> Mis pedidos</a>
-            <a href="favoritos.html"><i class="ti ti-heart"></i> Favoritos</a>
-            <hr/>
-            <button onclick="cerrarSesion()" class="btn-logout">
-              <i class="ti ti-logout"></i> Cerrar sesión
-            </button>
-          </div>
-        </div>`;
-    }
+    // Nombre provisional: se dispara YA para no retrasar a los demás
+    // scripts que esperan 'sesion-verificada' (favoritos, pedidos, perfil).
+    const nombreProvisional = (user.displayName || '').split(' ')[0] || 'Mi cuenta';
+    window._nombreUsuario = nombreProvisional;
 
-    if (btnHeroCuenta) btnHeroCuenta.style.display = 'none';
-
-    if (footerCuenta) {
-      footerCuenta.innerHTML = `
-        <li><a href="perfil.html">Mi perfil</a></li>
-        <li><a href="pedidos.html">Mis pedidos</a></li>
-        <li><a href="favoritos.html">Favoritos</a></li>
-        <li><a href="#" onclick="cerrarSesion(); return false;">Cerrar sesión</a></li>
-      `;
-    }
+    // La UI del navbar/footer la pinta sesion-navbar.js con este detalle
+    document.dispatchEvent(new CustomEvent('sesion-verificada', {
+      detail: { loggedIn: true, user, nombre: nombreProvisional, esAdmin }
+    }));
 
     // Acceso a admin.html
     if (window.location.pathname.endsWith('admin.html')) {
@@ -668,40 +635,29 @@ onAuthStateChanged(auth, async (user) => {
       }
     }
 
+    // El nombre real vive en Firestore; cuando llega se actualiza el menú.
+    try {
+      const docSnap = await getDoc(doc(db, "usuarios", user.uid));
+      if (docSnap.exists() && docSnap.data().nombre) {
+        window._nombreUsuario = docSnap.data().nombre;
+        document.dispatchEvent(new CustomEvent('nombre-usuario', {
+          detail: { nombre: window._nombreUsuario }
+        }));
+      }
+    } catch(e) { console.error(e); }
+
   } else {
     usuarioActualUid = null;
     window.favoritosCache = new Set();
-    if (btnCuenta) {
-      btnCuenta.href = 'auth.html';
-      btnCuenta.title = 'Iniciar sesión';
-      btnCuenta.innerHTML = `<i class="ti ti-user"></i>`;
-    }
-    if (btnHeroCuenta) btnHeroCuenta.style.display = '';
-    if (footerCuenta) {
-      footerCuenta.innerHTML = `
-        <li><a href="auth.html">Iniciar sesión</a></li>
-        <li><a href="auth.html">Crear cuenta</a></li>
-        <li><a href="pedidos.html">Mis pedidos</a></li>
-        <li><a href="favoritos.html">Favoritos</a></li>
-        <li><a href="perfil.html">Mi perfil</a></li>
-      `;
-    }
+    window._esAdmin = false;
+    window._nombreUsuario = null;
+
+    document.dispatchEvent(new CustomEvent('sesion-verificada', {
+      detail: { loggedIn: false, user: null, nombre: null, esAdmin: false }
+    }));
 
     if (window.location.pathname.endsWith('admin.html') && typeof window.adminDenegado === 'function') {
       window.adminDenegado();
     }
-  }
-});
-
-window.toggleCuentaMenu = function() {
-  const dropdown = document.getElementById('cuentaDropdown');
-  if (dropdown) dropdown.classList.toggle('open');
-}
-
-document.addEventListener('click', (e) => {
-  const menu = document.getElementById('cuentaMenu');
-  if (menu && !menu.contains(e.target)) {
-    const dropdown = document.getElementById('cuentaDropdown');
-    if (dropdown) dropdown.classList.remove('open');
   }
 });

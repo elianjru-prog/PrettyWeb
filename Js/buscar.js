@@ -66,7 +66,11 @@ function renderResultados(productos, query) {
         <span class="buscar-item-brand">${p.marca}</span>
         <span class="buscar-item-name">${p.nombre}</span>
         <span class="buscar-item-price">
-          ${p.agotado ? "Agotado" : fmtPrecioBuscar(p.precio)}
+          ${(typeof window.noDisponible === 'function' ? window.noDisponible(p) : p.agotado)
+            ? "Agotado"
+            : (typeof window.tieneOferta === 'function' && window.tieneOferta(p)
+                ? `<span class="price-old">${fmtPrecioBuscar(p.precio)}</span> <span class="price-oferta">${fmtPrecioBuscar(p.precioOferta)}</span>`
+                : fmtPrecioBuscar(p.precio))}
         </span>
       </div>
     </a>

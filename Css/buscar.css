@@ -148,14 +148,16 @@
   margin-bottom: 8px;
 }
 
-@media (max-width: 768px) {
-  /* El panel se ancla a la pantalla, no al icono, para no desbordar */
+/* En celular el panel se cortaba por la izquierda: estaba anclado al
+   borde derecho de la lupa, pero a su derecha todavia estan la cuenta y
+   el carrito. Quitandole el "position: relative" al wrapper, el panel se
+   ancla a la barra de navegacion (que es sticky) y ocupa todo el ancho. */
+@media (max-width: 600px) {
   .buscar-wrapper { position: static; }
   .buscar-panel {
-    position: fixed;
-    top: 120px;
-    left: 16px;
-    right: 16px;
+    top: calc(100% + 6px);
+    left: 12px;
+    right: 12px;
     width: auto;
     max-width: none;
   }

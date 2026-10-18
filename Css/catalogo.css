@@ -40,7 +40,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: var(--white);
+  background: var(--crema);
   border-bottom: 1px solid var(--gray-200);
 }
 
@@ -165,10 +165,31 @@
 /* --- RESPONSIVE --- */
 @media (max-width: 768px) {
   .catalogo-header { padding: 32px 24px 20px; }
-  .catalogo-filtros { padding: 20px 24px; }
-  .catalogo-contador { padding: 16px 24px 0; }
-  .filtro-label { min-width: 100%; margin-bottom: 4px; }
-  .filtro-grupo { gap: 10px; }
+  .catalogo-filtros { padding: 16px 0 14px; gap: 12px; }
+  .catalogo-contador { padding: 14px 16px 0; }
+  .filtro-label { min-width: 100%; margin-bottom: 2px; padding: 0 16px; }
+  .filtro-grupo { gap: 8px; }
+
+  /* En celular las 21 marcas se apilaban en 6 filas y empujaban los
+     productos fuera de la pantalla. Ahora es una sola fila que se
+     desliza de lado, como en las tiendas. */
+  .filtro-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    /* Sin esto, el ajuste magnetico alinea el primer ovalo con el borde
+       del contenedor y se "come" el margen: "Todas" quedaba pegado al
+       borde de la pantalla. Asi se alinea a 16px, igual que las etiquetas. */
+    scroll-padding-inline: 16px;
+    padding: 2px 16px 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filtro-chips::-webkit-scrollbar { display: none; }
+  .filtro-chips .chip {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
 }
 
 /* --- ENLACES EN TARJETAS DE PRODUCTO --- */

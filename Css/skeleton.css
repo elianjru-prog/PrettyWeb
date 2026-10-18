@@ -1,0 +1,94 @@
+/* ===========================
+   PRETTY ROOM - SKELETON.CSS
+   Tarjetas "fantasma" que se muestran mientras cargan los
+   productos desde Firestore, en vez de un texto de carga.
+   =========================== */
+
+.skel-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.skel-img {
+  height: 200px;
+  background: var(--pink-50);
+  border-bottom: 1px solid var(--pink-100);
+}
+
+.skel-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skel-line {
+  height: 11px;
+  border-radius: 6px;
+  background: var(--gray-100);
+}
+
+.skel-line.corta { width: 38%; }
+.skel-line.media { width: 75%; }
+.skel-line.larga { width: 92%; }
+
+.skel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.skel-precio {
+  width: 72px;
+  height: 16px;
+  border-radius: 6px;
+  background: var(--gray-100);
+}
+
+.skel-btn {
+  flex: 1;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--gray-100);
+}
+
+/* Brillo que recorre las piezas */
+.skel-img,
+.skel-line,
+.skel-precio,
+.skel-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.skel-img::after,
+.skel-line::after,
+.skel-precio::after,
+.skel-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%);
+  animation: skelBrillo 1.4s ease-in-out infinite;
+}
+
+@keyframes skelBrillo {
+  100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel-img::after,
+  .skel-line::after,
+  .skel-precio::after,
+  .skel-btn::after {
+    animation: none;
+  }
+}

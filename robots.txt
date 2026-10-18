@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Páginas privadas o de cuenta: no tiene sentido indexarlas
+Disallow: /admin.html
+Disallow: /perfil.html
+Disallow: /pedidos.html
+Disallow: /favoritos.html
+Disallow: /canjear.html
+Disallow: /reset.html
+Disallow: /auth.html
+
+Sitemap: https://pretty-room.web.app/sitemap.xml

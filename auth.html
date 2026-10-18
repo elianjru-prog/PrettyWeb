@@ -4,10 +4,31 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Pretty Room | Mi cuenta</title>
-  <link rel="stylesheet" href="Css/styles.css"/>
-  <link rel="stylesheet" href="Css/auth.css"/>
+  <meta name="description" content="Inicia sesión o crea tu cuenta en Pretty Room para gestionar tus pedidos, favoritos y Pretty Puntos." />
+  <link rel="canonical" href="https://pretty-room.web.app/auth.html" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="Css/styles.css?v=20261020"/>
+  <link rel="stylesheet" href="Css/auth.css?v=20261020"/>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261020"/>
+
+  <!-- Vista previa al compartir el enlace (Open Graph) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Pretty Room" />
+  <meta property="og:title" content="Pretty Room | Mi cuenta" />
+  <meta property="og:description" content="Inicia sesión o crea tu cuenta para gestionar pedidos, favoritos y Pretty Puntos." />
+  <meta property="og:image" content="https://pretty-room.web.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://pretty-room.web.app/auth.html" />
+  <meta property="og:locale" content="es_DO" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pretty Room | Mi cuenta" />
+  <meta name="twitter:description" content="Inicia sesión o crea tu cuenta para gestionar pedidos, favoritos y Pretty Puntos." />
+  <meta name="twitter:image" content="https://pretty-room.web.app/og-image.png" />
 </head>
 <body class="auth-body">
 
@@ -133,7 +154,7 @@
 
         <div class="form-check">
           <input type="checkbox" id="acceptTerms" required/>
-          <label for="acceptTerms">Acepto los <a href="#">términos y condiciones</a></label>
+          <label for="acceptTerms">Acepto los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a></label>
         </div>
 
         <div id="registerError" class="auth-error" style="display:none;"></div>
@@ -172,8 +193,8 @@
   </main>
 
   <!-- Firebase SDK -->
-  <script type="module" src="Js/firebase.js"></script>
-  <script type="module" src="Js/auth.js"></script>
+  <script type="module" src="Js/firebase.js?v=20261020"></script>
+  <script type="module" src="Js/auth.js?v=20261020"></script>
 
   <!-- MODAL RECUPERAR CONTRASEÑA -->
   <div class="recuperar-modal" id="recuperarModal">
