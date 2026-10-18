@@ -268,6 +268,34 @@
   border-bottom-color: var(--pink-600);
 }
 
+/* En celular las pestañas no cabian y empujaban TODO el panel a 554px de
+   ancho, asi que la pagina quedaba corrida hacia un lado. Ahora la barra
+   se desliza de lado y el resto del panel respeta el ancho de la pantalla. */
+@media (max-width: 768px) {
+  .admin-main { padding: 24px 16px 48px; }
+  .admin-header h1 { font-size: 28px; }
+
+  .admin-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-bottom: 24px;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 0 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-tabs::-webkit-scrollbar { display: none; }
+
+  .admin-tab-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 12px 14px;
+    font-size: 13.5px;
+  }
+}
+
 .admin-tab-header {
   display: flex;
   align-items: center;
@@ -923,56 +951,4 @@
 .btn-ajustar-puntos:hover {
   background: var(--pink-50);
   border-color: var(--pink-300);
-}
-/* ===========================
-   RESPONSIVE MÓVIL DEL ADMIN
-   =========================== */
-@media (max-width: 768px) {
-  .admin-main {
-    padding: 24px 16px 48px;
-  }
-
-  /* Pestañas deslizables horizontalmente sin salirse */
-  .admin-tabs {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .admin-tabs::-webkit-scrollbar { display: none; }
-
-  .admin-tab-btn {
-    padding: 12px 14px;
-    font-size: 13px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  /* Header de cada pestaña en columna */
-  .admin-tab-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .admin-tab-header h2 { font-size: 24px; }
-  .admin-tab-header .btn-primary,
-  .admin-tab-header .btn-outline { width: 100%; justify-content: center; }
-
-  /* Filtros de imágenes apilados */
-  .admin-filtros-img { flex-direction: column; }
-  .admin-filtros-img .select-admin,
-  .admin-filtros-img .tabla-buscar { width: 100%; }
-
-  /* Header general */
-  .admin-header h1 { font-size: 28px; }
-
-  /* Tabla con scroll horizontal propio */
-  .tabla-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .admin-tabla { min-width: 600px; }
-}
-
-@media (max-width: 480px) {
-  .admin-main { padding: 20px 12px 40px; }
-  .stat-card { padding: 18px; }
-  .stat-card i { font-size: 28px; padding: 10px; }
-  .stat-num { font-size: 24px; }
 }

@@ -67,3 +67,14 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# --- Pretty Room: archivos locales que no van al repositorio ---
+# Copias de seguridad sueltas (el historial de git ya cumple esa funcion)
+_backups/
+# Exportes temporales de inventario
+*.csv
+# Configuracion local del editor y de herramientas
+.vscode/
+.claude/
+# Fragmento suelto de una sesion anterior
+HEAD-para-index.html

@@ -70,8 +70,33 @@
   color: var(--white);
 }
 
+/* --- OFERTA --- */
+.product-badge.oferta-badge,
+.producto-badge.oferta-badge {
+  background: var(--pink-800) !important;
+  color: var(--white);
+}
+
+/* Precio anterior tachado + precio rebajado */
+.price-old {
+  font-size: 13px;
+  color: var(--gray-400);
+  text-decoration: line-through;
+  margin-right: 6px;
+}
+
+.price.price-oferta,
+.price-oferta {
+  color: var(--pink-800);
+  font-weight: 600;
+}
+
+.buscar-item-price .price-old {
+  font-size: 11px;
+  margin-right: 4px;
+}
+
 /* --- OCULTAR ELEMENTOS DE SESIÓN HASTA QUE FIREBASE CONFIRME --- */
-/* Mientras body no tenga .auth-checked, ocultamos botones que dependen de sesión */
 body:not(.auth-checked) #btnHeroCuenta,
 body:not(.auth-checked) #btnCuenta,
 body:not(.auth-checked) #footerCuentaLinks {
@@ -82,7 +107,6 @@ body:not(.auth-checked) #footerCuentaLinks {
    AJUSTES INDEX
    =========================== */
 
-/* Más espacio entre nav-links y el logo */
 .navbar-left {
   display: flex;
   align-items: center;
@@ -98,13 +122,11 @@ body:not(.auth-checked) #footerCuentaLinks {
   .nav-links { padding-right: 20px; }
 }
 
-/* En móvil/tablet: ocultar el menú de texto, solo queda el hamburguesa */
 @media (max-width: 1024px) {
   .nav-links { display: none !important; }
   .nav-toggle { display: flex !important; }
 }
 
-/* Marcas del index ahora son links */
 .brands-bar a {
   color: var(--gray-600);
   text-decoration: none;
@@ -118,7 +140,6 @@ body:not(.auth-checked) #footerCuentaLinks {
   color: var(--pink-600);
 }
 
-/* CTA bajo productos destacados */
 .section-footer-cta {
   display: flex;
   justify-content: center;
@@ -126,10 +147,50 @@ body:not(.auth-checked) #footerCuentaLinks {
 }
 
 /* ===========================
+   LOGO EN EL HERO
+   (reemplaza el placeholder de ícono/gotita)
+   =========================== */
+.hero-img-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hero-img-placeholder .hero-logo {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 600;
+  color: var(--gray-800);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.hero-img-placeholder .hero-logo span {
+  color: var(--pink-600);
+}
+
+.hero-img-placeholder .hero-logo-sub {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--pink-400);
+  margin-top: 10px;
+}
+
+/* ===========================
    MARCAS — CARDS CIRCULARES
+   Nombre completo dentro del círculo (no iniciales)
    =========================== */
 .brands-showcase {
-  padding: 56px 80px 32px;
+  padding-top: 56px;
+  padding-bottom: 32px;
+  padding-left: max(80px, calc((100% - var(--container-max)) / 2));
+  padding-right: max(80px, calc((100% - var(--container-max)) / 2));
 }
 
 .brand-grid {
@@ -159,20 +220,23 @@ body:not(.auth-checked) #footerCuentaLinks {
   justify-content: center;
   transition: var(--transition);
   box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  padding: 10px;
 }
 
 .brand-circle span {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--pink-600);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.2px;
+  text-align: center;
+  line-height: 1.15;
 }
 
 .brand-card:hover .brand-circle {
   border-color: var(--pink-400);
   transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(214, 51, 132, 0.15);
+  box-shadow: 0 8px 20px rgba(168, 111, 106, 0.18);
 }
 
 .brand-name {
@@ -188,13 +252,13 @@ body:not(.auth-checked) #footerCuentaLinks {
 
 @media (max-width: 1024px) {
   .brand-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }
-  .brands-showcase { padding: 40px 32px; }
+  .brands-showcase { padding-left: 32px; padding-right: 32px; padding-top: 40px; }
 }
 
 @media (max-width: 480px) {
   .brand-grid { grid-template-columns: repeat(3, 1fr); }
   .brand-circle { width: 72px; height: 72px; }
-  .brand-circle span { font-size: 18px; }
+  .brand-circle span { font-size: 12px; }
 }
 
 /* --- FADE SUAVE AL CARGAR IMÁGENES --- */

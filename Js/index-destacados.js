@@ -37,31 +37,37 @@ function renderDestacados() {
   const lista = ids.map(id => productos.find(p => p.id === id)).filter(Boolean);
 
   grid.innerHTML = lista.map(p => {
+    const noDisp = typeof window.noDisponible === 'function'
+      ? window.noDisponible(p)
+      : !!p.agotado;
     const badgeHtml = p.badge ? `<div class="product-badge">${p.badge}</div>` : "";
-    const agotadoHtml = p.agotado ? `<div class="product-badge agotado-badge">Agotado</div>` : "";
-    const casiAgotadoHtml = (!p.agotado && typeof p.stock === 'number' && p.stock > 0 && p.stock <= 1)
+    const agotadoHtml = noDisp ? `<div class="product-badge agotado-badge">Agotado</div>` : "";
+    const casiAgotadoHtml = (!noDisp && typeof p.stock === 'number' && p.stock > 0 && p.stock <= 1)
       ? `<div class="product-badge casi-agotado-badge">¡Último!</div>` : "";
 
-    const botonHtml = p.agotado
+    const botonHtml = noDisp
       ? `<button class="btn-add-cart btn-agotado" disabled>No disponible</button>`
       : `<button class="btn-add-cart">Agregar al carrito</button>`;
 
-    const precioHtml = p.agotado
-      ? `<span class="price price-agotado">Agotado</span>`
+    const enOferta = typeof window.tieneOferta === 'function' && window.tieneOferta(p);
+    const precioHtml = (typeof window.precioHTML === 'function')
+      ? window.precioHTML(p)
       : `<span class="price">${fmtPrecioIndex(p.precio)}</span>`;
+    const ofertaHtml = enOferta
+      ? `<div class="product-badge oferta-badge">Oferta</div>` : "";
 
     const imgHtml = p.imagen
       ? `<img src="${p.imagen}" alt="${p.marca} ${p.nombre}" loading="lazy" />`
       : `<div class="img-placeholder"><i class="ti ti-photo"></i><span>${p.marca}</span></div>`;
 
     return `
-      <div class="product-card ${p.agotado ? "card-agotada" : ""}"
+      <div class="product-card ${noDisp ? "card-agotada" : ""}"
            data-id="${p.id}"
            data-nombre="${p.nombre}"
            data-marca="${p.marca}"
-           data-precio="${p.precio}"
+           data-precio="${typeof window.precioFinal === 'function' ? window.precioFinal(p) : p.precio}"
            data-imagen="${p.imagen || ''}">
-        ${p.agotado ? agotadoHtml : (casiAgotadoHtml || badgeHtml)}
+        ${noDisp ? agotadoHtml : (ofertaHtml || casiAgotadoHtml || badgeHtml)}
         <button class="fav-btn" data-fav-id="${p.id}" onclick="manejarFavorito(event, '${p.id}')" aria-label="Favorito">
           <i class="ti ti-heart"></i>
         </button>
@@ -85,11 +91,78 @@ function renderDestacados() {
   if (typeof window.conectarBotonesCarrito === 'function') {
     window.conectarBotonesCarrito();
   }
+
+  activarRevealDestacados();
+}
+
+// --- APARICIÓN AL SCROLL DE LAS CARDS DESTACADAS ---
+let observerDestacados = null;
+function activarRevealDestacados() {
+  const grid = document.getElementById('indexProductosGrid');
+  if (!grid || typeof IntersectionObserver === 'undefined') return;
+
+  const cards = grid.querySelectorAll('.product-card');
+  cards.forEach(c => c.classList.add('reveal-init'));
+
+  if (observerDestacados) observerDestacados.disconnect();
+  observerDestacados = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        observerDestacados.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  cards.forEach(c => observerDestacados.observe(c));
+}
+
+// --- PARALLAX 3D DEL HERO (sigue el mouse) ---
+// Cada capa se mueve a distinta intensidad según su data-parallax,
+// dando sensación de profundidad sin librerías 3D.
+function activarParallaxHero() {
+  const escena = document.getElementById('heroVisual');
+  if (!escena) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.matchMedia('(hover: hover)').matches) return;
+
+  const capas = escena.querySelectorAll('[data-parallax]');
+  let pendiente = false;
+
+  const limitar = v => Math.max(-1, Math.min(1, v));
+
+  function mover(e) {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(() => {
+      const r = escena.getBoundingClientRect();
+      // Se limita a [-1, 1]: si el mouse está lejos del hero el
+      // desplazamiento no se dispara.
+      const dx = limitar((e.clientX - (r.left + r.width / 2)) / r.width);
+      const dy = limitar((e.clientY - (r.top + r.height / 2)) / r.height);
+
+      capas.forEach(capa => {
+        const f = parseFloat(capa.dataset.parallax) || 1;
+        capa.style.transform =
+          `translate3d(${dx * f * -14}px, ${dy * f * -14}px, 0)` +
+          ` rotateY(${dx * 5}deg) rotateX(${dy * -5}deg)`;
+      });
+      pendiente = false;
+    });
+  }
+
+  function reset() {
+    capas.forEach(capa => { capa.style.transform = ''; });
+  }
+
+  window.addEventListener('mousemove', mover);
+  document.addEventListener('mouseleave', reset);
 }
 
 // Render inicial
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(renderDestacados, 100);
+  activarParallaxHero();
 });
 
 // Re-render cuando Firebase carga productos

@@ -9,6 +9,13 @@ function obtenerIdDeURL() {
   return params.get("id");
 }
 
+// No disponible = agotado por flag, o sin precio válido (ver catalogo.js).
+function _noDisp(p) {
+  return typeof window.noDisponible === 'function'
+    ? window.noDisponible(p)
+    : !!p.agotado;
+}
+
 // --- Formatear precio ---
 function fmtPrecioProd(n) {
   return "RD$" + n.toLocaleString("es-DO");
@@ -69,7 +76,7 @@ function renderProducto() {
   const descripcion = limpiarDescripcion(p.descripcion) || "Sin descripción disponible.";
 
   // Botón según disponibilidad
-  const accionHtml = p.agotado
+  const accionHtml = _noDisp(p)
     ? `<button class="btn-primary btn-full btn-agotado" disabled>Producto agotado</button>`
     : `
       <div class="producto-compra">
@@ -83,9 +90,12 @@ function renderProducto() {
         </button>
       </div>`;
 
-  const precioHtml = p.agotado
+  const enOfertaProd = typeof window.tieneOferta === 'function' && window.tieneOferta(p);
+  const precioHtml = _noDisp(p)
     ? `<span class="producto-precio agotado">Agotado</span>`
-    : `<span class="producto-precio">${fmtPrecioProd(p.precio)}</span>`;
+    : (enOfertaProd
+        ? `<span class="producto-precio"><span class="price-old">${fmtPrecioProd(p.precio)}</span> <span class="price-oferta">${fmtPrecioProd(p.precioOferta)}</span></span>`
+        : `<span class="producto-precio">${fmtPrecioProd(p.precio)}</span>`);
 
   main.innerHTML = `
     <nav class="producto-breadcrumb">
@@ -97,9 +107,11 @@ function renderProducto() {
     <div class="producto-contenido">
       <!-- Imagen -->
       <div class="producto-galeria">
-        <div class="producto-img-principal ${p.agotado ? "agotado-img" : ""}">
-          ${p.badge && !p.agotado ? `<span class="producto-badge">${p.badge}</span>` : ""}
-          ${p.agotado ? `<span class="producto-badge agotado-badge">Agotado</span>` : ""}
+        <div class="producto-img-principal ${_noDisp(p) ? "agotado-img" : ""}">
+          ${enOfertaProd && !_noDisp(p)
+            ? `<span class="producto-badge oferta-badge">Oferta</span>`
+            : (p.badge && !_noDisp(p) ? `<span class="producto-badge">${p.badge}</span>` : "")}
+          ${_noDisp(p) ? `<span class="producto-badge agotado-badge">Agotado</span>` : ""}
           <img src="${p.imagen}" alt="${p.marca} ${p.nombre}" />
         </div>
       </div>
@@ -146,7 +158,7 @@ function renderProducto() {
   `;
 
   // Conectar el botón de agregar (si no está agotado)
-  if (!p.agotado) {
+  if (!_noDisp(p)) {
     const btn = document.getElementById("btnAgregarProducto");
     if (btn) {
       btn.addEventListener("click", () => {
@@ -158,7 +170,8 @@ function renderProducto() {
               id: p.id,
               nombre: p.nombre,
               marca: p.marca,
-              precio: p.precio,
+              // Si está en oferta se cobra el precio rebajado
+              precio: typeof window.precioFinal === 'function' ? window.precioFinal(p) : p.precio,
               imagen: p.imagen
             });
           }
@@ -194,13 +207,13 @@ function renderRelacionados(producto, lista) {
 
   // Misma categoría, que no sea el mismo producto, y no agotados
   let relacionados = lista.filter(p =>
-    p.categoria === producto.categoria && p.id !== producto.id && !p.agotado
+    p.categoria === producto.categoria && p.id !== producto.id && !_noDisp(p)
   );
 
   // Si hay menos de 2, completar con otros productos disponibles
   if (relacionados.length < 4) {
     const otros = lista.filter(p =>
-      p.id !== producto.id && !p.agotado && !relacionados.includes(p)
+      p.id !== producto.id && !_noDisp(p) && !relacionados.includes(p)
     );
     relacionados = relacionados.concat(otros);
   }
@@ -217,9 +230,11 @@ function renderRelacionados(producto, lista) {
          data-id="${p.id}"
          data-nombre="${p.nombre}"
          data-marca="${p.marca}"
-         data-precio="${p.precio}"
+         data-precio="${typeof window.precioFinal === 'function' ? window.precioFinal(p) : p.precio}"
          data-imagen="${p.imagen}">
-      ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ""}
+      ${typeof window.tieneOferta === 'function' && window.tieneOferta(p)
+        ? `<div class="product-badge oferta-badge">Oferta</div>`
+        : (p.badge ? `<div class="product-badge">${p.badge}</div>` : "")}
       <a href="producto.html?id=${p.id}" class="product-img-link">
         <div class="product-img">
           <img src="${p.imagen}" alt="${p.marca} ${p.nombre}" loading="lazy" />
@@ -231,7 +246,11 @@ function renderRelacionados(producto, lista) {
         <div class="product-stars">
           ${estrellasProd(p.estrellas)}<span>(${p.reviews})</span>
         </div>
-        <div class="product-price"><span class="price">${fmtPrecioProd(p.precio)}</span></div>
+        <div class="product-price">${
+          typeof window.precioHTML === 'function'
+            ? window.precioHTML(p)
+            : `<span class="price">${fmtPrecioProd(p.precio)}</span>`
+        }</div>
         <button class="btn-add-cart">Agregar al carrito</button>
       </div>
     </div>

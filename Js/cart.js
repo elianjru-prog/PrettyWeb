@@ -31,9 +31,51 @@ function fmtPrecio(n) {
   return "RD$" + n.toLocaleString("es-DO");
 }
 
+// --- TOAST (notificación no bloqueante) ---
+function mostrarToast(mensaje, opciones = {}) {
+  const { tipo = 'info', accionTexto, accionFn, duracion = 6000 } = opciones;
+
+  let cont = document.getElementById('toastContainer');
+  if (!cont) {
+    cont = document.createElement('div');
+    cont.id = 'toastContainer';
+    cont.className = 'toast-container';
+    document.body.appendChild(cont);
+  }
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${tipo}`;
+  toast.innerHTML = `
+    <span class="toast-msg">${mensaje}</span>
+    ${accionTexto ? `<button class="toast-action">${accionTexto}</button>` : ''}
+    <button class="toast-close" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+  `;
+  cont.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add('show'));
+
+  const cerrar = () => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 250);
+  };
+
+  toast.querySelector('.toast-close').addEventListener('click', cerrar);
+  if (accionTexto && accionFn) {
+    toast.querySelector('.toast-action').addEventListener('click', () => { accionFn(); cerrar(); });
+  }
+  if (duracion) setTimeout(cerrar, duracion);
+}
+window.mostrarToast = mostrarToast;
+
 // --- AGREGAR PRODUCTO ---
 window.agregarAlCarrito = function(producto) {
   // producto = { id, nombre, marca, precio, imagen }
+  // Red de seguridad: nunca aceptar un producto sin precio válido,
+  // aunque la tarjeta se haya renderizado mal.
+  if (!(Number(producto.precio) > 0)) {
+    mostrarToast('Ese producto no está disponible por ahora.', { tipo: 'info' });
+    return;
+  }
+
   const existente = carrito.find(item => item.id === producto.id);
   if (existente) {
     existente.cantidad++;
@@ -164,9 +206,12 @@ window.finalizarCompra = async function() {
   // Verificar sesión
   const user = (typeof window.usuarioActual === 'function') ? window.usuarioActual() : null;
   if (!user) {
-    if (confirm('Debes iniciar sesión para finalizar tu compra. ¿Ir a iniciar sesión?')) {
-      window.location.href = 'auth.html';
-    }
+    mostrarToast('Debes iniciar sesión para finalizar tu compra.', {
+      tipo: 'info',
+      accionTexto: 'Iniciar sesión',
+      accionFn: () => { window.location.href = 'auth.html'; },
+      duracion: 8000
+    });
     return;
   }
 
@@ -214,7 +259,7 @@ window.finalizarCompra = async function() {
   window.open(whatsappURL, '_blank');
 
   // 5) Mensaje de confirmación
-  alert(`🌸 Pedido registrado${pedidoId ? ' (' + pedidoId + ')' : ''}.\n\nSe abrirá WhatsApp para que confirmemos tu pedido. ¡Gracias!`);
+  mostrarToast(`🌸 Pedido registrado${pedidoId ? ' (' + pedidoId + ')' : ''}. Se abrirá WhatsApp para confirmar tu pedido. ¡Gracias!`, { tipo: 'success' });
 };
 
 // --- CONECTAR ÍCONO DE LA BOLSITA ---

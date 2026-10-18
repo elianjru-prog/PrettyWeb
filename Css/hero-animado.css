@@ -1,0 +1,247 @@
+/* ===========================
+   PRETTY ROOM - HERO-ANIMADO.CSS
+   Hero de index.html: mascota de marca con parallax 3D al mover
+   el mouse, blob orgánico y pétalos flotantes.
+   Además: aparición al scroll + hover sutil en destacados.
+   =========================== */
+
+/* --- ESCENA CON PROFUNDIDAD --- */
+.hero-visual {
+  perspective: 1000px;
+}
+
+.hero-visual > * {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* --- BLOB ORGÁNICO DE FONDO --- */
+.hero-blob-spin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 380px;
+  height: 380px;
+  margin: -190px 0 0 -190px;
+  z-index: 0;
+}
+
+.hero-blob-shape {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--pink-200) 0%, var(--pink-50) 70%);
+  animation: heroBlobMorph 13s ease-in-out infinite,
+             heroBlobSpin 60s linear infinite;
+}
+
+@keyframes heroBlobSpin {
+  from { rotate: 0deg; }
+  to   { rotate: 360deg; }
+}
+
+@keyframes heroBlobMorph {
+  0%, 100% { border-radius: 42% 58% 65% 35% / 45% 40% 60% 55%; }
+  33%      { border-radius: 60% 40% 45% 55% / 55% 65% 35% 45%; }
+  66%      { border-radius: 48% 52% 38% 62% / 62% 45% 55% 38%; }
+}
+
+/* --- MASCOTA DE MARCA --- */
+.hero-mascota-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  z-index: 2;
+  animation: heroMascotaFloat 6s ease-in-out infinite;
+}
+
+/* Anillo decorativo detrás del retrato */
+.hero-mascota-ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--pink-200);
+  animation: heroRingSpin 40s linear infinite;
+}
+
+.hero-mascota {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  /* Encuadre en el rostro y la taza, no en el centro geométrico */
+  object-position: 50% 18%;
+  border: 5px solid var(--white);
+  box-shadow: 0 20px 44px rgba(168, 111, 106, 0.30);
+  background: var(--pink-50);
+}
+
+@keyframes heroMascotaFloat {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -14px; }
+}
+
+@keyframes heroRingSpin {
+  from { rotate: 0deg; }
+  to   { rotate: 360deg; }
+}
+
+/* --- FIRMA DE LA FUNDADORA --- */
+.hero-firma {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  margin-left: -96px;
+  width: 192px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--white);
+  padding: 10px 18px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.hero-firma-nombre {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--gray-800);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.hero-firma-rol {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--pink-600);
+}
+
+/* --- PÉTALOS FLOTANTES --- */
+.hero-petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.petal {
+  position: absolute;
+  width: 20px;
+  height: 32px;
+  border-radius: 0% 100% 0% 100%;
+  opacity: 0.9;
+  animation: heroPetalFloat 6s ease-in-out infinite;
+}
+
+.petal.p1 {
+  top: 8%;
+  left: 4%;
+  background: linear-gradient(160deg, var(--pink-400), var(--pink-600));
+  animation-duration: 7s;
+}
+
+.petal.p2 {
+  top: 70%;
+  left: 0%;
+  width: 14px;
+  height: 22px;
+  background: linear-gradient(160deg, var(--pink-200), var(--pink-400));
+  animation-duration: 5.5s;
+  animation-delay: 1.2s;
+}
+
+.petal.p3 {
+  top: 4%;
+  right: 8%;
+  width: 16px;
+  height: 26px;
+  background: linear-gradient(160deg, var(--pink-200), var(--pink-400));
+  animation-duration: 6.5s;
+  animation-delay: 0.6s;
+}
+
+.petal.p4 {
+  bottom: 16%;
+  right: 2%;
+  background: linear-gradient(160deg, var(--pink-400), var(--pink-800));
+  animation-duration: 8s;
+  animation-delay: 2s;
+}
+
+@keyframes heroPetalFloat {
+  0%, 100% { translate: 0 0; rotate: -8deg; }
+  50%      { translate: 0 -18px; rotate: 8deg; }
+}
+
+/* --- APARICIÓN AL SCROLL: PRODUCTOS DESTACADOS --- */
+#indexProductosGrid .product-card.reveal-init {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#indexProductosGrid .product-card.reveal-init.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#indexProductosGrid .product-card.reveal-init:nth-child(1) { transition-delay: 0s; }
+#indexProductosGrid .product-card.reveal-init:nth-child(2) { transition-delay: 0.06s; }
+#indexProductosGrid .product-card.reveal-init:nth-child(3) { transition-delay: 0.12s; }
+#indexProductosGrid .product-card.reveal-init:nth-child(4) { transition-delay: 0.18s; }
+#indexProductosGrid .product-card.reveal-init:nth-child(5) { transition-delay: 0.24s; }
+#indexProductosGrid .product-card.reveal-init:nth-child(6) { transition-delay: 0.3s; }
+#indexProductosGrid .product-card.reveal-init:nth-child(7) { transition-delay: 0.36s; }
+#indexProductosGrid .product-card.reveal-init:nth-child(8) { transition-delay: 0.42s; }
+
+/* --- HOVER SUTIL EN CARDS DESTACADAS --- */
+#indexProductosGrid .product-card:hover {
+  transform: translateY(-6px) rotate(-0.4deg);
+}
+
+/* --- ACCESIBILIDAD: RESPETAR "REDUCIR MOVIMIENTO" --- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-blob-shape,
+  .hero-mascota-ring,
+  .hero-mascota-wrap,
+  .petal {
+    animation: none !important;
+  }
+
+  .hero-visual > * {
+    transform: none !important;
+    transition: none;
+  }
+
+  #indexProductosGrid .product-card.reveal-init {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* --- RESPONSIVE --- */
+/* En móvil styles.css oculta .hero-visual; acá la mostramos otra vez
+   (más chica, debajo del texto) porque ahora tiene contenido de marca. */
+@media (max-width: 768px) {
+  .hero-visual {
+    display: block !important;
+    width: 290px;
+    height: 290px;
+    margin: 8px auto 0;
+  }
+  .hero-blob-spin { width: 250px; height: 250px; margin: -125px 0 0 -125px; }
+  .hero-mascota-wrap { width: 196px; height: 196px; margin: -108px 0 0 -98px; }
+  .hero-firma { bottom: 0; margin-left: -84px; width: 168px; padding: 8px 14px; }
+  .hero-firma-nombre { font-size: 15px; }
+  .petal { transform: scale(0.8); }
+}

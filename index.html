@@ -3,14 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Pretty Room | Skincare Store</title>
-  <link rel="stylesheet" href="Css/styles.css" />
-  <link rel="stylesheet" href="Css/cart.css" />
-  <link rel="stylesheet" href="Css/product-img.css" />
-  <link rel="stylesheet" href="Css/favoritos.css" />
-  <link rel="stylesheet" href="Css/buscar.css" />
+
+  <!-- SEO básico -->
+  <title>Pretty Room | Skincare Store en La Vega, Rep. Dom.</title>
+  <meta name="description" content="Tienda de skincare en La Vega, República Dominicana. Productos dermatológicos de La Roche-Posay, CeraVe, Eucerin y más. Envío a domicilio y pedidos por WhatsApp." />
+  <meta name="keywords" content="skincare, La Vega, República Dominicana, La Roche-Posay, CeraVe, protector solar, dermatológico, Pretty Room" />
+  <link rel="canonical" href="https://pretty-room.web.app/" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+<!-- Preconnect (carga más rápida de fuentes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="Css/styles.css?v=20261020" />
+  <link rel="stylesheet" href="Css/cart.css?v=20261020" />
+  <link rel="stylesheet" href="Css/product-img.css?v=20261020" />
+  <link rel="stylesheet" href="Css/favoritos.css?v=20261020" />
+  <link rel="stylesheet" href="Css/skeleton.css?v=20261020"/>
+  <link rel="stylesheet" href="Css/buscar.css?v=20261020" />
+  <link rel="stylesheet" href="Css/hero-animado.css?v=20261020" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261020"/>
+
+  <!-- Vista previa al compartir el enlace (Open Graph) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Pretty Room" />
+  <meta property="og:title" content="Pretty Room | Skincare Store" />
+  <meta property="og:description" content="Tu piel merece lo mejor. Productos dermatológicos de las mejores marcas. Envío en La Vega, Rep. Dom." />
+  <meta property="og:image" content="https://pretty-room.web.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://pretty-room.web.app/" />
+  <meta property="og:locale" content="es_DO" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pretty Room | Skincare Store" />
+  <meta name="twitter:description" content="Tu piel merece lo mejor. Productos dermatológicos de las mejores marcas. Envío en La Vega, Rep. Dom." />
+  <meta name="twitter:image" content="https://pretty-room.web.app/og-image.png" />
 </head>
 <body>
 
@@ -61,11 +93,26 @@
         <a href="auth.html" class="btn-outline" id="btnHeroCuenta">Crear cuenta</a>
       </div>
     </div>
-    <div class="hero-visual">
-      <div class="hero-circle"></div>
-      <div class="hero-img-placeholder">
-        <i class="ti ti-droplet"></i>
-        <p>Pretty Room Skincare</p>
+    <div class="hero-visual" id="heroVisual">
+      <div class="hero-blob-spin" data-parallax="0.9"><div class="hero-blob-shape"></div></div>
+
+      <div class="hero-mascota-wrap" data-parallax="1.6">
+        <div class="hero-mascota-ring"></div>
+        <img src="Img/hero-mascota.webp"
+             alt="Eliana Reinoso, fundadora de Pretty Room"
+             class="hero-mascota" width="760" height="949" />
+      </div>
+
+      <div class="hero-petals" aria-hidden="true" data-parallax="2.6">
+        <span class="petal p1"></span>
+        <span class="petal p2"></span>
+        <span class="petal p3"></span>
+        <span class="petal p4"></span>
+      </div>
+
+      <div class="hero-firma" data-parallax="2.2">
+        <span class="hero-firma-nombre">Eliana Reinoso</span>
+        <span class="hero-firma-rol">Fundadora</span>
       </div>
     </div>
   </section>
@@ -77,36 +124,28 @@
     </div>
     <div class="brand-grid">
       <a href="catalogo.html?marca=La%20Roche-Posay" class="brand-card">
-        <div class="brand-circle"><span>LRP</span></div>
-        <span class="brand-name">La Roche-Posay</span>
+        <div class="brand-circle"><span>La Roche-Posay</span></div>
       </a>
       <a href="catalogo.html?marca=Eucerin" class="brand-card">
-        <div class="brand-circle"><span>EU</span></div>
-        <span class="brand-name">Eucerin</span>
+        <div class="brand-circle"><span>Eucerin</span></div>
       </a>
       <a href="catalogo.html?marca=CeraVe" class="brand-card">
-        <div class="brand-circle"><span>CV</span></div>
-        <span class="brand-name">CeraVe</span>
+        <div class="brand-circle"><span>CeraVe</span></div>
       </a>
       <a href="catalogo.html?marca=Bioderma" class="brand-card">
-        <div class="brand-circle"><span>BD</span></div>
-        <span class="brand-name">Bioderma</span>
+        <div class="brand-circle"><span>Bioderma</span></div>
       </a>
       <a href="catalogo.html?marca=Avène" class="brand-card">
-        <div class="brand-circle"><span>AV</span></div>
-        <span class="brand-name">Avène</span>
+        <div class="brand-circle"><span>Avène</span></div>
       </a>
       <a href="catalogo.html?marca=Martiderm" class="brand-card">
-        <div class="brand-circle"><span>MD</span></div>
-        <span class="brand-name">Martiderm</span>
+        <div class="brand-circle"><span>Martiderm</span></div>
       </a>
       <a href="catalogo.html?marca=Heliocare" class="brand-card">
-        <div class="brand-circle"><span>HC</span></div>
-        <span class="brand-name">Heliocare</span>
+        <div class="brand-circle"><span>Heliocare</span></div>
       </a>
       <a href="catalogo.html?marca=Uriage" class="brand-card">
-        <div class="brand-circle"><span>UR</span></div>
-        <span class="brand-name">Uriage</span>
+        <div class="brand-circle"><span>Uriage</span></div>
       </a>
     </div>
   </section>
@@ -186,7 +225,7 @@
         <div class="social-links">
           <a href="https://www.instagram.com/prettyroom.rd?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="ti ti-brand-instagram"></i></a>
           <a href="https://www.facebook.com/share/1AHqhsvQpC/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="ti ti-brand-facebook"></i></a>
-          <a href="#" aria-label="TikTok"><i class="ti ti-brand-tiktok"></i></a>
+          <a href="https://www.tiktok.com/@eliana.reinosoo?_r=1&_t=ZS-98MgWiy1IEj" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="ti ti-brand-tiktok"></i></a>
           <a href="https://wa.me/18096305624?text=Hola%20Pretty%20Room%2C%20me%20interesa%20uno%20de%20sus%20productos%20%F0%9F%8C%B8" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="ti ti-brand-whatsapp"></i></a>
         </div>
       </div>
@@ -222,7 +261,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2025 Pretty Room Skincare Store · La Vega, Rep. Dom.</p>
+      <p>© 2026 Pretty Room Skincare Store · La Vega, Rep. Dom.</p>
       <div class="footer-legal">
         <a href="politica-privacidad.html">Política de privacidad</a>
         <a href="terminos.html">Términos y condiciones</a>
@@ -262,13 +301,17 @@
 
   
   <script>window.PRODUCTOS_DESTACADOS_IDS = ["anthelios-uvmune-400","panoxyl-foaming-wash","rilastil-acnestil-mousse","martiderm-acniover-nocturno","martiderm-active-body-spf50","martiderm-active-d-hydra","martiderm-acniover-spray","panoxyl-treatment-bar"];</script>
-  <script type="module" src="Js/firebase.js"></script>
-  <script src="Js/catalogo.js"></script>
-  <script src="Js/cart.js"></script>
-  <script src="Js/index-destacados.js"></script>
-  <script src="Js/favoritos.js"></script>
-  <script src="Js/buscar.js"></script>
-  <script src="Js/main.js"></script>
-  <script src="Js/menu-movil.js"></script>
+  <script type="module" src="Js/firebase.js?v=20261020"></script>
+  <script src="Js/sesion-navbar.js?v=20261020"></script>
+  <script src="Js/productos-data.js?v=20261020"></script>
+  <script src="Js/catalogo.js?v=20261020"></script>
+  <script src="Js/cart.js?v=20261020"></script>
+  <script src="Js/index-destacados.js?v=20261020"></script>
+  <script src="Js/favoritos.js?v=20261020"></script>
+  <script src="Js/buscar.js?v=20261020"></script>
+  <script src="Js/main.js?v=20261020"></script>
+  <script src="Js/menu-movil.js?v=20261020"></script>
+  <script src="Js/carrito-vuelo.js?v=20261020"></script>
+  <script src="Js/whatsapp-flotante.js?v=20261020"></script>
 </body>
 </html>

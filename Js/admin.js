@@ -138,19 +138,26 @@ async function inicializarPanelProductos() {
     } catch (e) { console.error(e); }
   }
 
-  // Cargar productos de Firebase si están disponibles (los fusiona en PRODUCTOS)
+  // Cargar productos de Firebase. Igual que en catalogo.js, FIRESTORE MANDA:
+  // el panel tiene que mostrar exactamente lo que hay en la base, para que un
+  // producto borrado no siga apareciendo acá.
   if (typeof window.obtenerProductos === 'function') {
     const fb = await window.obtenerProductos();
     if (fb.length > 0) {
-      const mapaFB = {};
-      fb.forEach(p => { mapaFB[p.id] = p; });
-      for (let i = 0; i < window.PRODUCTOS.length; i++) {
-        if (mapaFB[window.PRODUCTOS[i].id]) {
-          window.PRODUCTOS[i] = { ...window.PRODUCTOS[i], ...mapaFB[window.PRODUCTOS[i].id] };
-          delete mapaFB[window.PRODUCTOS[i].id];
-        }
-      }
-      Object.values(mapaFB).forEach(p => window.PRODUCTOS.push(p));
+      const semillaPorId = {};
+      window.PRODUCTOS.forEach(p => { semillaPorId[p.id] = p; });
+
+      const fusionados = fb.map(f => {
+        const semilla = semillaPorId[f.id];
+        if (!semilla) return { ...f };
+        const combinado = { ...semilla, ...f };
+        if (!combinado.imagen && semilla.imagen) combinado.imagen = semilla.imagen;
+        return combinado;
+      });
+
+      // Reemplazar el contenido sin cambiar la referencia del array
+      window.PRODUCTOS.length = 0;
+      fusionados.forEach(p => window.PRODUCTOS.push(p));
     }
   }
 
@@ -298,6 +305,7 @@ window.abrirFormProducto = function(productoId) {
   document.getElementById('prodMarcaNueva').value = '';
   document.getElementById('prodMarcaNueva').style.display = 'none';
   document.getElementById('prodPrecio').value = '';
+  document.getElementById('prodPrecioOferta').value = '';
   document.getElementById('prodCategoria').value = 'hidratacion';
   document.getElementById('prodImagen').value = '';
   document.getElementById('prodDescripcion').value = '';
@@ -324,6 +332,8 @@ window.abrirFormProducto = function(productoId) {
         selMarca.value = p.marca;
       }
       document.getElementById('prodPrecio').value = p.precio || 0;
+      document.getElementById('prodPrecioOferta').value =
+        (typeof p.precioOferta === 'number' && p.precioOferta > 0) ? p.precioOferta : '';
       document.getElementById('prodCategoria').value = p.categoria || 'hidratacion';
       document.getElementById('prodImagen').value = p.imagen || '';
       document.getElementById('prodDescripcion').value = p.descripcion || '';
@@ -367,6 +377,8 @@ window.guardarFormProducto = async function() {
     marca = document.getElementById('prodMarcaNueva').value.trim();
   }
   const precio = parseInt(document.getElementById('prodPrecio').value) || 0;
+  const ofertaRaw = document.getElementById('prodPrecioOferta').value.trim();
+  const precioOferta = ofertaRaw === '' ? 0 : (parseInt(ofertaRaw) || 0);
   const categoria = document.getElementById('prodCategoria').value;
   const imagen = document.getElementById('prodImagen').value.trim();
   const descripcion = document.getElementById('prodDescripcion').value.trim();
@@ -382,16 +394,29 @@ window.guardarFormProducto = async function() {
     return;
   }
 
+  if (precioOferta > 0 && precioOferta >= precio) {
+    msg.innerHTML = '<i class="ti ti-alert-circle"></i> El precio de oferta debe ser menor al precio normal.';
+    msg.className = 'auth-error';
+    msg.style.display = 'flex';
+    return;
+  }
+
   btn.disabled = true;
   btn.innerHTML = 'Guardando...';
 
+  // Si es una edición, conservar estrellas/reviews existentes en vez de
+  // pisarlos con el default (antes se perdían al editar un producto).
+  const existente = productoEditandoId ? window.PRODUCTOS.find(p => p.id === productoEditandoId) : null;
+  const estrellas = existente && typeof existente.estrellas === 'number' ? existente.estrellas : 4.5;
+  const reviews = existente && typeof existente.reviews === 'number' ? existente.reviews : 15;
+
   const producto = {
     id: productoEditandoId,
-    nombre, marca, precio, categoria, imagen, descripcion, badge,
+    nombre, marca, precio, precioOferta, categoria, imagen, descripcion, badge,
     stock: stockNum,
     agotado,
-    estrellas: 4.5,
-    reviews: 15
+    estrellas,
+    reviews
   };
 
   // Si es nuevo, no enviar id (lo genera firebase.js)
@@ -452,7 +477,7 @@ const ESTADOS_ADMIN = {
   pendiente:  { label: "Pendiente",  color: "#f59e0b", bg: "#fff7ed", icono: "ti-clock" },
   confirmado: { label: "Confirmado", color: "#3b82f6", bg: "#eff6ff", icono: "ti-check" },
   enviado:    { label: "En camino",  color: "#8b5cf6", bg: "#f5f3ff", icono: "ti-truck" },
-  entregado:  { label: "Entregado",  color: "#15803d", bg: "#f0fdf4", icono: "ti-package-check" },
+  entregado:  { label: "Entregado",  color: "#15803d", bg: "#f0fdf4", icono: "ti-circle-check" },
   cancelado:  { label: "Cancelado",  color: "#dc2626", bg: "#fff0f0", icono: "ti-x" }
 };
 
