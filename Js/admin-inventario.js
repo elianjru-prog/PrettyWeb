@@ -70,6 +70,7 @@ function renderProd() {
   if (filtroProd.estado === 'agotado') lista = lista.filter(p => p.agotado);
   if (filtroProd.estado === 'casi') lista = lista.filter(esCasiAgotado);
   if (filtroProd.estado === 'incompleto') lista = lista.filter(esProductoIncompleto);
+  if (filtroProd.estado === 'destacado') lista = lista.filter(p => p.destacado === true);
   if (filtroProd.buscar) lista = lista.filter(p =>
     (p.nombre || '').toLowerCase().includes(filtroProd.buscar) ||
     (p.marca || '').toLowerCase().includes(filtroProd.buscar)
@@ -87,6 +88,7 @@ function renderProd() {
     if (p.agotado) alertaStock = '<span class="stock-tag stock-agotado">AGOTADO</span>';
     else if (esCasiAgotado(p)) alertaStock = '<span class="stock-tag stock-casi">¡ÚLTIMO!</span>';
     else if (tieneStock) alertaStock = `<span class="stock-tag stock-ok">Stock: ${p.stock}</span>`;
+    const destacadoTag = p.destacado ? '<span class="stock-tag stock-destacado" title="Sale en Destacados de la página principal">⭐ Destacado</span>' : '';
     const incompletoTag = incompleto ? `<span class="stock-tag stock-incompleto" title="Falta: ${faltantes(p).join(', ')}">⚠ Incompleto</span>` : '';
 
     return `
@@ -102,6 +104,7 @@ function renderProd() {
         <div class="img-card-tags">
           <p class="img-card-precio">${p.agotado ? 'No disponible' : fmtRD(p.precio || 0)}</p>
           ${alertaStock}
+          ${destacadoTag}
           ${incompletoTag}
         </div>
         <div class="prod-card-actions">
@@ -130,6 +133,7 @@ window.abrirFormProducto = function(productoId) {
   campo('prodDescripcion').value = '';
   campo('prodBadge').value = '';
   campo('prodStock').value = '0';
+  campo('prodDestacado').checked = false;
   campo('prodFormMsg').style.display = 'none';
 
   if (productoId) {
@@ -149,6 +153,7 @@ window.abrirFormProducto = function(productoId) {
       campo('prodDescripcion').value = p.descripcion || '';
       campo('prodBadge').value = p.badge || '';
       campo('prodStock').value = (typeof p.stock === 'number') ? p.stock : 0;
+      campo('prodDestacado').checked = p.destacado === true;
     }
   } else {
     titulo.textContent = 'Nuevo producto';
@@ -205,6 +210,7 @@ window.guardarFormProducto = async function() {
     imagen: valor('prodImagen'),
     descripcion: valor('prodDescripcion'),
     badge: valor('prodBadge'),
+    destacado: document.getElementById('prodDestacado').checked,
     stock: stockNum,
     agotado: stockNum <= 0,
     estrellas: existente && typeof existente.estrellas === 'number' ? existente.estrellas : 4.5,

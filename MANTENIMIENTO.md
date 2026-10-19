@@ -16,9 +16,9 @@ repetidas carguen al instante, pero tiene una condición:
 > en los HTML, los visitantes van a seguir viendo la versión vieja por
 > hasta un año.
 
-El `?v=` es la fecha (ej. `?v=20261024`). Al cambiar algo, ponle la fecha
+El `?v=` es la fecha (ej. `?v=20261025`). Al cambiar algo, ponle la fecha
 del día a todos. En VS Code: Buscar y reemplazar en la carpeta (`Ctrl+Shift+H`)
-`?v=20261024` → `?v=<fecha de hoy>`.
+`?v=20261025` → `?v=<fecha de hoy>`.
 
 Los HTML no tienen este problema: se revisan en cada visita, así que un
 deploy se ve de inmediato.
@@ -68,6 +68,13 @@ clientes de Treinta se importaron una sola vez (marca en
   cambia si después se actualiza un costo.
 - **Factura:** número consecutivo `PR-0001` (`config/contadores.venta`).
   Las cotizaciones usan `COT-0001` (`config/contadores.cotizacion`).
+- **Agotados:** no se muestran en el catálogo, el buscador ni Destacados
+  (sí en su propia página `producto.html?id=...` y en Favoritos, marcados
+  como agotados). Vuelven solos cuando se les sube el stock.
+- **Destacados de la página principal:** primero los marcados en el panel
+  ("Mostrar en Destacados" al editar un producto); se completan hasta 8 con
+  los más vendidos (`PRODUCTOS_DESTACADOS_IDS` en `index.html`, ranking del
+  historial de Treinta). Ninguno agotado.
 - **Lector de código de barras:** en Vender, escanear con el cursor en el
   buscador agrega el producto (el lector "escribe" el código y da Enter).
 

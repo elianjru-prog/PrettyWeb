@@ -28,6 +28,8 @@ function buscarProductos(query) {
   const q = limpiarTexto(query);
 
   return lista.filter(p => {
+    // Los agotados no salen en el buscador (igual que en el catálogo)
+    if (typeof window.noDisponible === 'function' ? window.noDisponible(p) : p.agotado) return false;
     const texto = limpiarTexto(
       p.nombre + " " + p.marca + " " + (NOMBRES_CAT[p.categoria] || "") + " " + (p.descripcion || "")
     );
