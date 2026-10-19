@@ -16,9 +16,9 @@ repetidas carguen al instante, pero tiene una condición:
 > en los HTML, los visitantes van a seguir viendo la versión vieja por
 > hasta un año.
 
-El `?v=` es la fecha (ej. `?v=20261025`). Al cambiar algo, ponle la fecha
+El `?v=` es la fecha (ej. `?v=20261026`). Al cambiar algo, ponle la fecha
 del día a todos. En VS Code: Buscar y reemplazar en la carpeta (`Ctrl+Shift+H`)
-`?v=20261025` → `?v=<fecha de hoy>`.
+`?v=20261026` → `?v=<fecha de hoy>`.
 
 Los HTML no tienen este problema: se revisan en cada visita, así que un
 deploy se ve de inmediato.
@@ -68,6 +68,17 @@ clientes de Treinta se importaron una sola vez (marca en
   cambia si después se actualiza un costo.
 - **Factura:** número consecutivo `PR-0001` (`config/contadores.venta`).
   Las cotizaciones usan `COT-0001` (`config/contadores.cotizacion`).
+- **Historial de Treinta:** las 114 ventas del Excel (15 may – 4 sep 2026)
+  se copiarían una sola vez a `ventas` con id `treinta-<número>` y etiqueta
+  `T-238` (`config/importaciones.ventasTreinta`). No tocan el stock y no se
+  pueden anular. ⚠ Sus montos salen ~10% más altos que las estadísticas de
+  Treinta (junio: RD$104,918 vs RD$95,213): el Excel parece calcular con
+  precios actuales. Si se consigue el reporte de ventas real de Treinta, se
+  pueden reemplazar: al reimportar con los mismos ids se sobrescriben.
+  **Por ahora está DESACTIVADO** (comentado en `admin.html`) hasta confirmar
+  los montos o recibir el reporte real de Treinta.
+- **Deudas:** no tienen colección propia. "Me deben" = ventas a crédito con
+  saldo; "Debo" = gastos en deuda. Así nunca se desincronizan.
 - **Agotados:** no se muestran en el catálogo, el buscador ni Destacados
   (sí en su propia página `producto.html?id=...` y en Favoritos, marcados
   como agotados). Vuelven solos cuando se les sube el stock.

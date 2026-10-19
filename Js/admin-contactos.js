@@ -44,6 +44,10 @@ window.cargarContactos = function(seccion, forzar) {
       throw new Error('sin-permiso');
     }
     if (seccion === 'clientes') await sincronizarClientes(lista);
+    // Nunca mostrar un nombre en blanco (quedaría como un espacio vacío en las listas)
+    lista.forEach(c => {
+      if (!String(c.nombre || '').trim()) c.nombre = (c.email || '').split('@')[0] || c.telefono || 'Sin nombre';
+    });
     datosContactos[seccion] = lista.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
     return datosContactos[seccion];
   })();
@@ -86,9 +90,11 @@ async function sincronizarClientes(lista) {
     const uid = u.uid || u.id;
     const email = (u.email || '').toLowerCase();
     if (!uid || email === 'prettyroomrd@gmail.com') return;
-    const nombre = [u.nombre, u.apellido].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || email.split('@')[0];
+    // Nombre de respaldo para cuentas registradas sin nombre
+    const nombre = [u.nombre, u.apellido].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+      || email.split('@')[0] || (u.telefono || '').trim() || 'Cliente web';
     const existente = porUid.get(uid) || porNombre.get(normNombre(nombre));
-    const datos = { uid, telefono: (u.telefono || '').trim(), email };
+    const datos = { uid, telefono: (u.telefono || '').trim(), email, nombre };
     if (existente) completar(existente, datos);
     else agregar({ nombre, ...datos, origen: 'web', creado: u.creadoEn || new Date().toISOString() }, 'web-' + uid);
   });

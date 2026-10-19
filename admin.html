@@ -6,11 +6,11 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Pretty Room | Panel</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="Css/styles.css?v=20261025" />
-  <link rel="stylesheet" href="Css/admin.css?v=20261025" />
-  <link rel="stylesheet" href="Css/admin-panel.css?v=20261025" />
+  <link rel="stylesheet" href="Css/styles.css?v=20261026" />
+  <link rel="stylesheet" href="Css/admin.css?v=20261026" />
+  <link rel="stylesheet" href="Css/admin-panel.css?v=20261026" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="Css/iconos.css?v=20261025"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261026"/>
 </head>
 <body class="adm-body">
 
@@ -206,8 +206,15 @@
 
         <!-- ==== ESTADÍSTICAS ==== -->
         <section class="adm-vista" id="vista-estadisticas">
-          <div class="adm-head"><div><h1>Estadísticas</h1><p>Ventas, costos y ganancias por semana y por mes.</p></div></div>
-          <div class="adm-proximo"><i class="ti ti-chart-bar"></i><h3>Llega en la Fase 7</h3><p>Gráfico de barras, ganancia, margen, comparación con el período anterior y los productos y clientes top. Arranca con las 114 ventas reales de Treinta.</p></div>
+          <div class="adm-head">
+            <div><h1>Estadísticas</h1><p>Cuánto vendes, cuánto ganas y qué se vende más.</p></div>
+            <div class="adm-toggle est-modo" id="estModo">
+              <button type="button" data-modo="mes" class="activo">Por mes</button>
+              <button type="button" data-modo="semana">Por semana</button>
+            </div>
+          </div>
+          <div id="estPeriodos"></div>
+          <div id="estContenido"><p class="adm-vacio-mini">Cargando estadísticas...</p></div>
         </section>
 
         <!-- ==== INVENTARIO (productos) ==== -->
@@ -344,8 +351,32 @@
 
         <!-- ==== DEUDAS ==== -->
         <section class="adm-vista" id="vista-deudas">
-          <div class="adm-head"><div><h1>Deudas</h1><p>Lo que te deben tus clientes.</p></div></div>
-          <div class="adm-proximo"><i class="ti ti-report-money"></i><h3>Llega en la Fase 5</h3><p>Registra fiados, anota abonos y envía recordatorios por WhatsApp con el saldo.</p></div>
+          <div class="adm-head">
+            <div><h1>Deudas</h1><p>Lo que te deben tus clientes y lo que le debes a tus proveedores.</p></div>
+            <div class="adm-head-acciones">
+              <button class="adm-btn-verde" onclick="nuevaDeudaManual()"><i class="ti ti-plus"></i> Registrar fiado</button>
+            </div>
+          </div>
+
+          <div class="adm-kpis adm-kpis-2">
+            <div class="adm-kpi adm-kpi-icono"><i class="ti ti-arrow-down-left"></i><div><span class="adm-kpi-num est-verde" id="deudasCobrar">RD$0</span><span class="adm-kpi-label">Por cobrar · <span id="deudasCobrarN">0 clientes</span></span></div></div>
+            <div class="adm-kpi adm-kpi-icono"><i class="ti ti-arrow-up-right"></i><div><span class="adm-kpi-num est-rojo" id="deudasPagar">RD$0</span><span class="adm-kpi-label">Por pagar · <span id="deudasPagarN">0 proveedores</span></span></div></div>
+          </div>
+
+          <div class="adm-filtros">
+            <div class="adm-pestanas" id="deudasPestanas">
+              <button type="button" data-pestana="cobrar" class="activo">Me deben <span>0</span></button>
+              <button type="button" data-pestana="pagar">Debo <span>0</span></button>
+            </div>
+            <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="deudasBuscar" placeholder="Buscar cliente o proveedor..."/></div>
+          </div>
+
+          <div class="adm-card adm-card-tabla">
+            <table class="admin-tabla adm-tabla-resp">
+              <thead id="deudasCabecera"></thead>
+              <tbody id="deudasTabla"><tr><td colspan="6" class="tabla-vacia">Cargando...</td></tr></tbody>
+            </table>
+          </div>
         </section>
 
         <!-- ==== GASTOS ==== -->
@@ -621,6 +652,38 @@
         <div class="adm-hoja-pie">
           <button class="adm-btn-peligro" id="gastoEliminar" onclick="eliminarGasto()" hidden><i class="ti ti-trash"></i></button>
           <button class="adm-btn-crear adm-btn-crear-rojo" id="gastoCrear" onclick="guardarGasto()">Guardar gasto <span class="venta-crear-total">RD$0</span><i class="ti ti-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==== MODAL ABONO ==== -->
+    <div class="prod-modal" id="abonoModal">
+      <div class="prod-modal-box adm-hoja" style="max-width:460px;">
+        <button class="recuperar-close" onclick="cerrarAbono()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <div class="adm-hoja-titulo"><span class="adm-hoja-icono adm-hoja-icono-verde"><i class="ti ti-cash"></i></span><h2>Registrar abono</h2></div>
+        <div class="abono-resumen" id="abonoResumen"></div>
+        <div class="prod-form">
+          <div class="form-group">
+            <label>¿Cuánto abona? <span class="adm-req">*</span></label>
+            <input type="number" id="abonoMonto" min="0" step="any" class="adm-input-grande" oninput="actualizarAbono()"/>
+            <div class="adm-chips-opcion" style="margin-top:8px;">
+              <button type="button" onclick="abonoTodo()">Paga todo</button>
+            </div>
+          </div>
+          <div class="venta-total-caja"><span id="abonoQuedaTexto">Queda debiendo</span><strong id="abonoQueda">RD$0</strong></div>
+          <div class="form-group">
+            <label>Método de pago <span class="adm-req">*</span></label>
+            <div class="adm-pagos" id="abonoMetodos">
+              <button type="button" class="adm-pago" data-valor="efectivo" onclick="elegirMetodoAbono('efectivo')"><i class="ti ti-cash"></i>Efectivo</button>
+              <button type="button" class="adm-pago" data-valor="tarjeta" onclick="elegirMetodoAbono('tarjeta')"><i class="ti ti-credit-card"></i>Tarjeta</button>
+              <button type="button" class="adm-pago" data-valor="transferencia" onclick="elegirMetodoAbono('transferencia')"><i class="ti ti-building-bank"></i>Transferencia</button>
+              <button type="button" class="adm-pago" data-valor="otro" onclick="elegirMetodoAbono('otro')"><i class="ti ti-dots"></i>Otro</button>
+            </div>
+          </div>
+          <div id="abonoMsg" style="display:none;"></div>
+        </div>
+        <div class="adm-hoja-pie">
+          <button class="adm-btn-crear adm-btn-crear-verde" id="abonoGuardar" onclick="guardarAbono()">Registrar abono <span class="venta-crear-total" id="abonoBotonMonto">RD$0</span><i class="ti ti-chevron-right"></i></button>
         </div>
       </div>
     </div>
@@ -944,22 +1007,26 @@
 
   </div>
 
-  <script type="module" src="Js/firebase.js?v=20261025"></script>
-  <script src="Js/productos-data.js?v=20261025"></script>
-  <script src="Js/catalogo.js?v=20261025"></script>
-  <script src="Js/admin-ui.js?v=20261025"></script>
-  <script src="Js/admin-inicio.js?v=20261025"></script>
-  <script src="Js/admin-suscriptores.js?v=20261025"></script>
-  <script src="Js/admin-inventario.js?v=20261025"></script>
-  <script src="Js/admin-pedidos.js?v=20261025"></script>
-  <script src="Js/admin-prettypoints.js?v=20261025"></script>
-  <script type="module" src="Js/firebase-admin.js?v=20261025"></script>
-  <script src="Js/documento-pdf.js?v=20261025"></script>
-  <script src="Js/clientes-treinta.js?v=20261025"></script>
-  <script src="Js/admin-contactos.js?v=20261025"></script>
-  <script src="Js/admin-cotizaciones.js?v=20261025"></script>
-  <script src="Js/costos-treinta.js?v=20261025"></script>
-  <script src="Js/admin-ventas.js?v=20261025"></script>
-  <script src="Js/admin-gastos.js?v=20261025"></script>
+  <script type="module" src="Js/firebase.js?v=20261026"></script>
+  <script src="Js/productos-data.js?v=20261026"></script>
+  <script src="Js/catalogo.js?v=20261026"></script>
+  <script src="Js/admin-ui.js?v=20261026"></script>
+  <script src="Js/admin-inicio.js?v=20261026"></script>
+  <script src="Js/admin-suscriptores.js?v=20261026"></script>
+  <script src="Js/admin-inventario.js?v=20261026"></script>
+  <script src="Js/admin-pedidos.js?v=20261026"></script>
+  <script src="Js/admin-prettypoints.js?v=20261026"></script>
+  <script type="module" src="Js/firebase-admin.js?v=20261026"></script>
+  <script src="Js/documento-pdf.js?v=20261026"></script>
+  <script src="Js/clientes-treinta.js?v=20261026"></script>
+  <script src="Js/admin-contactos.js?v=20261026"></script>
+  <script src="Js/admin-cotizaciones.js?v=20261026"></script>
+  <script src="Js/costos-treinta.js?v=20261026"></script>
+  <script src="Js/admin-ventas.js?v=20261026"></script>
+  <script src="Js/admin-gastos.js?v=20261026"></script>
+  <!-- Historial de Treinta: desactivado hasta confirmar montos (ver MANTENIMIENTO.md). Para activarlo, descomentar:
+  <script src="Js/ventas-treinta.js?v=20261026"></script> -->
+  <script src="Js/admin-deudas.js?v=20261026"></script>
+  <script src="Js/admin-estadisticas.js?v=20261026"></script>
 </body>
 </html>

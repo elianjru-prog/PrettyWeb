@@ -14,6 +14,9 @@ window.METODOS_PAGO = METODOS_PAGO;
 
 const numeroVenta = n => 'PR-' + String(n || 0).padStart(4, '0');
 window.numeroVenta = numeroVenta;
+// Las ventas importadas de Treinta conservan su número de allá (T-238)
+const etiquetaVenta = v => v.numeroTreinta ? 'T-' + v.numeroTreinta : numeroVenta(v.numero);
+window.etiquetaVenta = etiquetaVenta;
 const hoyISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 
 // ===========================
@@ -53,11 +56,44 @@ window.cargarVentas = function(forzar) {
   _ventasListas = (async () => {
     const lista = await (await esperarFuncion('adminListar'))('ventas');
     if (lista === null) { _ventasListas = null; throw new Error('sin-permiso'); }
-    window.ventasData = lista.sort((a, b) => (b.numero || 0) - (a.numero || 0));
+    await importarVentasTreinta(lista);
+    window.ventasData = lista.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
     return ventasData;
   })();
   return _ventasListas;
 };
+
+// Historial de Treinta: se copia UNA sola vez (config/importaciones.ventasTreinta).
+// No toca el stock: esas ventas ya se descontaron en Treinta.
+async function importarVentasTreinta(lista) {
+  if (!Array.isArray(window.VENTAS_TREINTA)) return;
+  const config = await adminListar('config') || [];
+  if ((config.find(c => c.id === 'importaciones') || {}).ventasTreinta) return;
+  let clientes = [];
+  try { clientes = await cargarContactos('clientes'); } catch (e) { /* sin clientes: se guardan solo con el nombre */ }
+  const porNombre = new Map(clientes.map(c => [normNombre(c.nombre), c]));
+  const nuevas = {};
+  window.VENTAS_TREINTA.forEach(t => {
+    const id = 'treinta-' + t.t;
+    if (lista.some(v => v.id === id)) return;
+    const cli = t.c && t.c.toLowerCase() !== 'eliana reinoso' ? porNombre.get(normNombre(t.c.replace(/\s+Cliente$/, ''))) : null;
+    const items = t.i.map(([pid, nombre, marca, cantidad, precio, costo]) => ({ id: pid, nombre, marca, cantidad, precio, costo }));
+    const venta = {
+      tipo: 'productos', canal: 'treinta', importada: true, numeroTreinta: t.t,
+      fecha: new Date(t.f).toISOString(), concepto: '', items,
+      subtotal: t.tot, descuento: 0, total: t.tot, costoTotal: t.ct,
+      ganancia: Math.round((t.tot - t.ct) * 100) / 100,
+      metodoPago: 'otro', estadoPago: 'pagada', abonado: t.tot, saldo: 0, abonos: [],
+      clienteId: cli ? cli.id : '', clienteNombre: cli ? cli.nombre : (t.c && t.c.toLowerCase() !== 'eliana reinoso' ? t.c : 'Cliente general'),
+      clienteTelefono: cli ? (cli.telefono || '') : '', nota: 'Venta registrada en Treinta', anulada: false,
+      creado: new Date(t.f).toISOString()
+    };
+    nuevas[id] = venta;
+    lista.push({ ...venta, id });
+  });
+  if (Object.keys(nuevas).length) await adminGuardarLote('ventas', nuevas);
+  await adminGuardar('config', { ventasTreinta: true }, 'importaciones');
+}
 
 // Lo que debe un cliente (ventas a crédito no anuladas)
 window.saldoCliente = function(clienteId) {
@@ -369,7 +405,7 @@ window.crearVenta = async function() {
 function mostrarExitoVenta(v) {
   document.getElementById('ventaPaso1').hidden = true;
   document.getElementById('ventaExito').hidden = false;
-  document.getElementById('ventaExitoNumero').textContent = `Venta ${numeroVenta(v.numero)}`;
+  document.getElementById('ventaExitoNumero').textContent = `Venta ${etiquetaVenta(v)}`;
   document.getElementById('ventaExitoTotal').textContent = fmtRD(v.total);
   document.getElementById('ventaExitoDetalle').textContent = v.estadoPago === 'credito'
     ? `${v.clienteNombre} queda debiendo ${fmtRD(v.saldo)}`
@@ -390,7 +426,7 @@ function datosPDFVenta(v) {
   notas = `Método de pago: ${(METODOS_PAGO[v.metodoPago] || METODOS_PAGO.otro).label}. ` + notas;
   return {
     tipo: 'FACTURA',
-    numero: numeroVenta(v.numero),
+    numero: etiquetaVenta(v),
     fecha: v.fecha,
     cliente: { nombre: v.clienteNombre, telefono: v.clienteTelefono, documento: v.clienteDocumento },
     items, descuento: v.descuento, total: v.total, notas: notas.trim(),
@@ -410,7 +446,7 @@ window.enviarVentaWhatsApp = function() {
   const v = ventaVista;
   const wa = v && numeroWhatsApp(v.clienteTelefono);
   if (!wa) return;
-  let msg = `Hola ${v.clienteNombre.split(' ')[0]} 🌸 gracias por tu compra en Pretty Room.\n\nFactura ${numeroVenta(v.numero)}:\n`;
+  let msg = `Hola ${v.clienteNombre.split(' ')[0]} 🌸 gracias por tu compra en Pretty Room.\n\nFactura ${etiquetaVenta(v)}:\n`;
   (v.items && v.items.length ? v.items : [{ nombre: v.concepto, cantidad: 1, precio: v.total }])
     .forEach(it => { msg += `• ${it.nombre} x${it.cantidad} - ${fmtRD(it.precio * it.cantidad)}\n`; });
   if (v.descuento > 0) msg += `Descuento: -${fmtRD(v.descuento)}\n`;
@@ -473,7 +509,7 @@ function renderVentas() {
   if (estado === 'anulada') lista = lista.filter(v => v.anulada);
   else if (estado) lista = lista.filter(v => !v.anulada && v.estadoPago === estado);
   if (q) lista = lista.filter(v =>
-    numeroVenta(v.numero).toLowerCase().includes(q) ||
+    etiquetaVenta(v).toLowerCase().includes(q) ||
     (v.clienteNombre || '').toLowerCase().includes(q) ||
     (v.concepto || '').toLowerCase().includes(q) ||
     (v.items || []).some(it => (it.nombre || '').toLowerCase().includes(q)));
@@ -494,10 +530,10 @@ function renderVentas() {
       : (v.concepto || 'Venta libre');
     return `
     <tr class="${v.anulada ? 'adm-fila-anulada' : ''}">
-      <td data-label="Venta"><strong class="adm-tabla-nombre">${numeroVenta(v.numero)}</strong><span class="adm-tabla-sub">${fmtFecha(v.fecha, true)}</span></td>
+      <td data-label="Venta"><strong class="adm-tabla-nombre">${etiquetaVenta(v)}</strong><span class="adm-tabla-sub">${fmtFecha(v.fecha, true)}</span></td>
       <td data-label="Cliente">${escHTML(v.clienteNombre || 'Cliente general')}</td>
       <td data-label="Concepto" class="adm-td-concepto">${escHTML(concepto)}</td>
-      <td data-label="Método">${(METODOS_PAGO[v.metodoPago] || METODOS_PAGO.otro).label}</td>
+      <td data-label="Método">${v.importada ? '<span class="adm-tenue">Treinta</span>' : (METODOS_PAGO[v.metodoPago] || METODOS_PAGO.otro).label}</td>
       <td data-label="Total"><strong>${fmtRD(v.total)}</strong></td>
       <td data-label="Estado">${estadoChip}</td>
       <td data-label="" class="adm-td-accion"><button class="adm-link-btn" onclick="verVenta('${v.id}')"><i class="ti ti-eye"></i> Ver</button></td>
@@ -511,11 +547,12 @@ window.verVenta = function(id) {
   if (!v) return;
   ventaVista = v;
   const items = v.items && v.items.length ? v.items : [{ nombre: v.concepto || 'Venta libre', marca: '', cantidad: 1, precio: v.total }];
-  document.getElementById('ventaVerTitulo').textContent = `Venta ${numeroVenta(v.numero)}`;
+  document.getElementById('ventaVerTitulo').textContent = `Venta ${etiquetaVenta(v)}`;
   document.getElementById('ventaVerContenido').innerHTML = `
     <div class="cot-ver-cabecera">
       ${v.anulada ? '<span class="adm-chip adm-chip-alerta">Anulada</span>' : v.estadoPago === 'credito' ? `<span class="adm-chip adm-chip-aviso">Debe ${fmtRD(v.saldo)}</span>` : '<span class="adm-chip adm-chip-exito">Pagada</span>'}
-      <span class="adm-tenue">${fmtFecha(v.fecha, true)} · ${(METODOS_PAGO[v.metodoPago] || METODOS_PAGO.otro).label}</span>
+      <span class="adm-tenue">${fmtFecha(v.fecha, true)}${v.importada ? '' : ' · ' + (METODOS_PAGO[v.metodoPago] || METODOS_PAGO.otro).label}</span>
+      ${v.importada ? '<span class="adm-chip">Importada de Treinta</span>' : ''}
     </div>
     <div class="cot-ver-cliente"><i class="ti ti-user"></i><div><strong>${escHTML(v.clienteNombre || 'Cliente general')}</strong><span>${escHTML(v.clienteTelefono || 'Sin teléfono')}</span></div></div>
     <div class="cot-ver-items">
@@ -533,36 +570,74 @@ window.verVenta = function(id) {
     ${v.anulada ? `<p class="cot-ver-notas"><strong>Anulada el ${fmtFecha(v.anuladaEl)}</strong>${v.motivoAnulacion ? ': ' + escHTML(v.motivoAnulacion) : ''}. El stock se devolvió.</p>` : ''}`;
   document.getElementById('ventaVerWA').hidden = !numeroWhatsApp(v.clienteTelefono);
   document.getElementById('ventaVerAbono').hidden = v.anulada || v.estadoPago !== 'credito';
-  document.getElementById('ventaVerAnular').hidden = !!v.anulada;
+  document.getElementById('ventaVerAnular').hidden = !!v.anulada || !!v.importada;
   document.getElementById('ventaVerModal').classList.add('open');
 };
 
 window.cerrarVerVenta = function() { document.getElementById('ventaVerModal').classList.remove('open'); };
 
-window.registrarAbonoVenta = async function() {
-  const v = ventaVista;
-  const texto = prompt(`¿Cuánto abona ${v.clienteNombre}?\nPendiente: ${fmtRD(v.saldo)}`, v.saldo);
-  if (texto === null) return;
-  const monto = Math.min(v.saldo, Math.max(0, parseFloat(String(texto).replace(/[^\d.]/g, '')) || 0));
-  if (!monto) return alert('Escribe un monto válido.');
-  const metodoTexto = prompt('Método del abono: 1 = Efectivo, 2 = Tarjeta, 3 = Transferencia, 4 = Otro', '1');
-  if (metodoTexto === null) return;
-  const metodo = ['efectivo', 'tarjeta', 'transferencia', 'otro'][Math.min(3, Math.max(0, (parseInt(metodoTexto) || 1) - 1))];
-  const abonos = [...(v.abonos || []), { fecha: new Date().toISOString(), monto, metodo }];
+// ===========================
+// ABONOS (ventana propia; la usan Ventas y Deudas)
+// ===========================
+let abonoVenta = null, abonoMetodo = 'efectivo', alGuardarAbono = null;
+
+window.abrirAbono = function(ventaId, despues) {
+  const v = ventasData.find(x => x.id === ventaId);
+  if (!v) return;
+  abonoVenta = v;
+  alGuardarAbono = despues || null;
+  document.getElementById('abonoResumen').innerHTML = `
+    <div><span>Cliente</span><strong>${escHTML(v.clienteNombre)}</strong></div>
+    <div><span>Venta</span><strong>${etiquetaVenta(v)} · ${fmtRD(v.total)}</strong></div>
+    <div><span>Pendiente</span><strong class="abono-pendiente">${fmtRD(v.saldo)}</strong></div>`;
+  document.getElementById('abonoMonto').value = '';
+  document.getElementById('abonoMsg').style.display = 'none';
+  elegirMetodoAbono('efectivo');
+  actualizarAbono();
+  document.getElementById('abonoModal').classList.add('open');
+  setTimeout(() => document.getElementById('abonoMonto').focus(), 60);
+};
+window.cerrarAbono = function() { document.getElementById('abonoModal').classList.remove('open'); };
+window.elegirMetodoAbono = function(m) {
+  abonoMetodo = m;
+  document.querySelectorAll('#abonoMetodos .adm-pago').forEach(b => b.classList.toggle('activo', b.dataset.valor === m));
+};
+window.abonoTodo = function() { document.getElementById('abonoMonto').value = abonoVenta.saldo; actualizarAbono(); };
+window.actualizarAbono = function() {
+  const monto = Math.min(abonoVenta.saldo, Math.max(0, parseFloat(document.getElementById('abonoMonto').value) || 0));
+  const queda = Math.max(0, abonoVenta.saldo - monto);
+  document.getElementById('abonoQueda').textContent = fmtRD(queda);
+  document.getElementById('abonoQuedaTexto').textContent = queda > 0 ? 'Queda debiendo' : 'Deuda saldada';
+  document.getElementById('abonoBotonMonto').textContent = fmtRD(monto);
+};
+window.guardarAbono = async function() {
+  const v = abonoVenta;
+  const msg = document.getElementById('abonoMsg');
+  const monto = Math.min(v.saldo, Math.max(0, parseFloat(document.getElementById('abonoMonto').value) || 0));
+  if (!monto) { msg.innerHTML = '<i class="ti ti-alert-circle"></i> Escribe cuánto abona.'; msg.className = 'auth-error'; msg.style.display = 'flex'; return; }
+  const abonos = [...(v.abonos || []), { fecha: new Date().toISOString(), monto, metodo: abonoMetodo }];
   const abonado = Math.round(((v.abonado || 0) + monto) * 100) / 100;
   const saldo = Math.max(0, Math.round((v.total - abonado) * 100) / 100);
   const cambios = { abonos, abonado, saldo, estadoPago: saldo <= 0 ? 'pagada' : 'credito' };
+  const btn = document.getElementById('abonoGuardar');
+  btn.disabled = true;
   const ok = await adminGuardar('ventas', cambios, v.id);
-  if (!ok) return alert('No se pudo guardar el abono.');
+  btn.disabled = false;
+  if (!ok) { msg.innerHTML = '<i class="ti ti-alert-circle"></i> No se pudo guardar el abono.'; msg.className = 'auth-error'; msg.style.display = 'flex'; return; }
   Object.assign(v, cambios);
-  renderVentas();
-  verVenta(v.id);
-  admAviso(saldo <= 0 ? 'Deuda saldada' : `Abono registrado. Queda ${fmtRD(saldo)}`);
+  cerrarAbono();
+  admAviso(saldo <= 0 ? `${v.clienteNombre} saldó su deuda` : `Abono de ${fmtRD(monto)}. Queda ${fmtRD(saldo)}`);
+  if (document.getElementById('ventasTabla') && document.getElementById('vista-ventas').classList.contains('activa')) renderVentas();
+  if (typeof alGuardarAbono === 'function') alGuardarAbono(v);
+};
+
+window.registrarAbonoVenta = function() {
+  abrirAbono(ventaVista.id, v => verVenta(v.id));
 };
 
 window.anularVentaActual = async function() {
   const v = ventaVista;
-  const motivo = prompt(`¿Anular la venta ${numeroVenta(v.numero)} por ${fmtRD(v.total)}?\nEl stock de sus productos se devuelve al inventario.\n\nEscribe el motivo (opcional):`, '');
+  const motivo = prompt(`¿Anular la venta ${etiquetaVenta(v)} por ${fmtRD(v.total)}?\nEl stock de sus productos se devuelve al inventario.\n\nEscribe el motivo (opcional):`, '');
   if (motivo === null) return;
   const ok = await adminAnularVenta(v.id, motivo.trim());
   if (!ok) return alert('No se pudo anular la venta.');

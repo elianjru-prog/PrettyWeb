@@ -1164,6 +1164,144 @@ a.adm-fila:hover { background: var(--pink-50); border-radius: 10px; }
 .adm-interruptor-texto i { color: #E8B04B; }
 .stock-tag.stock-destacado { background: #FDF4E3; color: #9A6412; }
 
+/* ===========================
+   ABONOS Y DEUDAS
+   =========================== */
+.abono-resumen { display: flex; flex-direction: column; gap: 6px; background: var(--pink-50); border-radius: 14px; padding: 12px 16px; margin: 6px 0 16px; }
+.abono-resumen > div { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+.abono-resumen span { color: var(--gray-400); }
+.abono-resumen strong { color: var(--gray-800); font-weight: 600; text-align: right; }
+.abono-pendiente { color: #B7791F !important; font-size: 16px; }
+
+.adm-pestanas { display: inline-flex; padding: 4px; gap: 4px; background: var(--white); border: 1.5px solid var(--gray-200); border-radius: 14px; }
+.adm-pestanas button {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border: none; border-radius: 10px; background: none;
+  font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--gray-600);
+  cursor: pointer; transition: all .2s ease;
+}
+.adm-pestanas button span { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--gray-100); font-size: 12px; }
+.adm-pestanas button.activo { background: var(--pink-400); color: var(--pink-text); }
+.adm-pestanas button.activo span { background: rgba(255, 255, 255, .55); }
+
+.deuda-monto { color: #B7791F; }
+.deuda-vieja { color: var(--adm-rojo) !important; font-weight: 500; }
+.deuda-acciones { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.adm-icono-btn {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border-radius: 10px; border: 1.5px solid var(--gray-200); background: var(--white);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--gray-600); font-size: 17px; cursor: pointer; transition: all .18s ease;
+}
+.adm-icono-btn:hover:not(:disabled) { border-color: var(--pink-400); color: var(--pink-800); transform: translateY(-1px); }
+.adm-icono-btn:disabled { opacity: .35; cursor: default; }
+.adm-icono-wa { color: #1ebe5a; }
+.adm-icono-wa:hover:not(:disabled) { border-color: #25d366; color: #128c4a; }
+.adm-btn-chico { padding: 8px 14px !important; font-size: 13px !important; border-radius: 10px !important; }
+
+/* ===========================
+   ESTADÍSTICAS
+   =========================== */
+.est-modo { margin: 0; min-width: 240px; }
+.est-modo button.activo { background: var(--pink-400); color: var(--pink-text); }
+.est-meses { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 12px; margin-bottom: 8px; scrollbar-width: thin; }
+.est-meses button {
+  flex: 0 0 auto; padding: 9px 20px; border-radius: 12px;
+  border: 1.5px solid transparent; background: none;
+  font-family: var(--font-body); font-size: 14px; color: var(--gray-600); text-transform: capitalize;
+  cursor: pointer; transition: all .18s ease;
+}
+.est-meses button:hover { background: var(--white); border-color: var(--gray-200); }
+.est-meses button.activo { background: var(--white); border-color: var(--pink-200); color: var(--gray-800); font-weight: 600; box-shadow: var(--shadow-sm); }
+.est-semana { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.est-semana strong { font-size: 15px; font-weight: 600; }
+
+.est-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.est-grid > .adm-card:nth-child(n+3) { grid-column: span 1; }
+.est-card-principal { grid-row: span 2; }
+.est-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.est-card-head h3 { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.est-card-head h3 i { color: var(--pink-800); }
+.est-card-head a { font-size: 13px; color: var(--pink-800); text-decoration: none; }
+
+.est-cifra { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.est-cifra strong { font-size: 32px; font-weight: 700; color: var(--gray-800); letter-spacing: -.5px; font-variant-numeric: lining-nums; }
+.est-moneda { width: 36px; height: 36px; border-radius: 50%; background: #FDF0CF; color: #C58A12; display: flex; align-items: center; justify-content: center; font-size: 21px; }
+.est-var { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.est-var-sube { background: var(--adm-verde-bg); color: var(--adm-verde); }
+.est-var-baja { background: var(--adm-rojo-bg); color: var(--adm-rojo); }
+.est-var-neutra { background: var(--gray-100); color: var(--gray-600); }
+.est-pista { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--gray-400); margin: 12px 0 0; }
+
+.est-grafico {
+  display: flex; align-items: flex-end; gap: 10px;
+  height: 220px; padding: 18px 2px 0;
+  border-bottom: 1px solid var(--gray-200);
+  margin-top: 6px;
+}
+.est-barra {
+  flex: 1; height: 100%;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px;
+  border: none; background: none; padding: 0; cursor: pointer;
+  font-family: var(--font-body);
+  position: relative;
+}
+.est-barra-col {
+  width: 100%; max-width: 54px;
+  border-radius: 8px 8px 3px 3px;
+  background: #A9DCC2;
+  transition: background-color .2s ease, transform .2s ease, height .45s cubic-bezier(.2, .8, .2, 1);
+  transform-origin: bottom;
+}
+.est-barra:hover .est-barra-col { background: #7FCBA3; transform: scaleY(1.02); }
+.est-barra.activa .est-barra-col { background: var(--adm-btn-verde); }
+.est-barra.tocada .est-barra-col { background: var(--adm-btn-verde-osc); box-shadow: 0 6px 18px rgba(26, 154, 94, .35); }
+.est-barra-valor { font-size: 11px; color: var(--gray-400); min-height: 14px; font-weight: 500; }
+.est-barra-etq { position: absolute; bottom: -24px; font-size: 12.5px; color: var(--gray-400); }
+.est-barra.activa .est-barra-etq { color: var(--gray-800); font-weight: 700; }
+.est-detalle { min-height: 20px; margin: 32px 0 10px; font-size: 13px; color: var(--gray-600); }
+
+.est-dos { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid var(--gray-100); }
+.est-dos > div, .est-tres > div { display: flex; flex-direction: column; gap: 2px; }
+.est-dos span, .est-tres span { font-size: 13.5px; color: var(--gray-600); }
+.est-dos strong, .est-tres strong { font-size: 22px; font-weight: 700; color: var(--gray-800); font-variant-numeric: lining-nums; }
+.est-der { text-align: right; }
+.est-verde { color: var(--adm-btn-verde) !important; }
+.est-rojo { color: var(--adm-btn-rojo) !important; }
+.est-gris { color: var(--gray-400) !important; }
+.est-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0 10px; }
+.est-tres strong { font-size: 19px; }
+
+.est-info {
+  display: flex; align-items: center; gap: 14px;
+  margin-top: 16px; padding: 16px 18px;
+  border-radius: 14px; background: #E6F0FB; color: #1F4E8C; font-size: 14.5px;
+}
+.est-info i { font-size: 26px; flex-shrink: 0; }
+.est-canales { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.est-canales span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--gray-50); font-size: 12.5px; color: var(--gray-600); }
+
+.est-sello { display: inline-flex; align-items: center; margin: 10px 0 4px; padding: 4px 12px; border-radius: 999px; background: #FDF0CF; color: #8A5A00; font-size: 12px; font-weight: 600; }
+.est-top-valor { font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--gray-800); }
+.est-puesto { font-weight: 700; font-size: 15px; background: var(--pink-50) !important; }
+
+@media (max-width: 1100px) {
+  .est-grid { grid-template-columns: minmax(0, 1fr); }
+  .est-card-principal { grid-row: auto; }
+}
+@media (max-width: 600px) {
+  .est-modo { width: 100%; }
+  .est-cifra strong { font-size: 27px; }
+  .est-grafico { height: 180px; gap: 6px; }
+  .est-barra-valor { font-size: 9.5px; }
+  .est-dos strong { font-size: 18px; }
+  .est-tres { grid-template-columns: 1fr 1fr; }
+  .est-tres > div:last-child { grid-column: 1 / -1; }
+  .adm-pestanas { width: 100%; }
+  .adm-pestanas button { flex: 1; justify-content: center; }
+  .deuda-acciones { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .adm-vista.activa, .adm-menu, .adm-velo, .adm .img-card, .pos-prod, .pos-canasta, .venta-exito-check, .adm-btn-verde, .adm-btn-rojo, .adm .btn-primary { animation: none; transition: none; transform: none !important; }
 }
