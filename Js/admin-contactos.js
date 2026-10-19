@@ -1,0 +1,181 @@
+// ===========================
+// PRETTY ROOM - ADMIN: CLIENTES y PROVEEDORES
+// Las dos secciones funcionan igual (lista, buscador, crear, ver detalle),
+// así que comparten este código. El saldo (por cobrar / por pagar) queda en
+// RD$0 hasta que exista el registro de deudas.
+// ===========================
+
+// Número de WhatsApp a partir de lo que se escriba (809..., +1 (809)..., etc.)
+window.numeroWhatsApp = function(tel) {
+  let d = String(tel || '').replace(/\D/g, '');
+  if (d.length === 10 && /^(809|829|849)/.test(d)) d = '1' + d;
+  return d.length >= 10 ? d : '';
+};
+
+const SECCIONES_CONTACTO = {
+  clientes:    { coleccion: 'clientes',    singular: 'cliente',   titulo: 'Clientes',    saldo: 'Total por cobrar', docLabel: 'Cédula / RNC' },
+  proveedores: { coleccion: 'proveedores', singular: 'proveedor', titulo: 'Proveedores', saldo: 'Total por pagar',  docLabel: 'RNC / Cédula' }
+};
+const datosContactos = { clientes: [], proveedores: [] };
+const _contactosListos = {};
+let contactoEditando = { seccion: null, id: null };
+
+// Carga (una vez) y comparte la lista: Cotizaciones usa la de clientes
+window.cargarContactos = function(seccion, forzar) {
+  // Siempre se devuelve la lista ACTUAL (al crear/eliminar se reemplaza el array)
+  if (_contactosListos[seccion] && !forzar) return _contactosListos[seccion].then(() => datosContactos[seccion]);
+  _contactosListos[seccion] = (async () => {
+    const listar = await esperarFuncion('adminListar');
+    const lista = await listar(SECCIONES_CONTACTO[seccion].coleccion);
+    if (lista === null) {
+      _contactosListos[seccion] = null;   // permitir reintentar
+      throw new Error('sin-permiso');
+    }
+    datosContactos[seccion] = lista.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
+    return datosContactos[seccion];
+  })();
+  return _contactosListos[seccion];
+};
+
+function iniciarSeccionContactos(seccion) {
+  document.getElementById(`${seccion}Buscar`).addEventListener('input', () => renderContactos(seccion));
+  recargarContactos(seccion);
+}
+
+async function recargarContactos(seccion) {
+  try {
+    await cargarContactos(seccion, true);
+    renderContactos(seccion);
+  } catch (e) {
+    document.getElementById(`${seccion}Tabla`).innerHTML =
+      `<tr><td colspan="5" class="tabla-vacia">No se pudo cargar la lista. Revisa que las reglas de Firestore permitan la colección "${SECCIONES_CONTACTO[seccion].coleccion}".</td></tr>`;
+  }
+}
+
+function renderContactos(seccion) {
+  const cfg = SECCIONES_CONTACTO[seccion];
+  const todos = datosContactos[seccion];
+  const q = document.getElementById(`${seccion}Buscar`).value.trim().toLowerCase();
+  const qDigitos = q.replace(/\D/g, '');
+  const lista = !q ? todos : todos.filter(c =>
+    (c.nombre || '').toLowerCase().includes(q) ||
+    (c.documento || '').toLowerCase().includes(q) ||
+    (qDigitos.length >= 3 && (c.telefono || '').replace(/\D/g, '').includes(qDigitos))
+  );
+
+  document.getElementById(`${seccion}Total`).textContent = todos.length;
+  // Saldo: sin registro de deudas todavía, siempre RD$0
+  document.getElementById(`${seccion}Saldo`).textContent = fmtRD(0);
+
+  const tbody = document.getElementById(`${seccion}Tabla`);
+  if (lista.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="tabla-vacia">${todos.length
+      ? 'No hay resultados para esa búsqueda.'
+      : `Aún no tienes ${cfg.titulo.toLowerCase()}. Toca <strong>Crear ${cfg.singular}</strong> para agregar el primero.`}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = lista.map(c => {
+    const wa = numeroWhatsApp(c.telefono);
+    return `
+    <tr>
+      <td data-label="Nombre"><strong class="adm-tabla-nombre">${escHTML(c.nombre)}</strong></td>
+      <td data-label="Celular">${c.telefono
+        ? (wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="tel-link"><i class="ti ti-brand-whatsapp"></i> ${escHTML(c.telefono)}</a>` : escHTML(c.telefono))
+        : '<span class="adm-tenue">—</span>'}</td>
+      <td data-label="Documento">${c.documento ? escHTML(c.documento) : '<span class="adm-tenue">—</span>'}</td>
+      <td data-label="${cfg.saldo}"><span class="adm-saldo-ok"><i class="ti ti-circle-check"></i> ${fmtRD(0)}</span></td>
+      <td data-label="" class="adm-td-accion"><button class="adm-link-btn" onclick="abrirContacto('${seccion}','${c.id}')"><i class="ti ti-eye"></i> Detalle</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// --- Modal crear / ver detalle ---
+window.abrirContacto = function(seccion, id) {
+  const cfg = SECCIONES_CONTACTO[seccion];
+  contactoEditando = { seccion, id: id || null };
+  const c = id ? datosContactos[seccion].find(x => x.id === id) : null;
+
+  document.getElementById('contactoTitulo').textContent = c ? c.nombre : `Crear ${cfg.singular}`;
+  document.getElementById('contactoDocLabel').textContent = cfg.docLabel;
+  document.getElementById('contactoNombre').value = c ? (c.nombre || '') : '';
+  document.getElementById('contactoTelefono').value = c ? (c.telefono || '') : '';
+  document.getElementById('contactoDocumento').value = c ? (c.documento || '') : '';
+  document.getElementById('contactoEmail').value = c ? (c.email || '') : '';
+  document.getElementById('contactoDireccion').value = c ? (c.direccion || '') : '';
+  document.getElementById('contactoNotas').value = c ? (c.notas || '') : '';
+  document.getElementById('contactoMsg').style.display = 'none';
+
+  // Resumen solo al ver uno existente
+  const resumen = document.getElementById('contactoResumen');
+  if (c) {
+    const wa = numeroWhatsApp(c.telefono);
+    resumen.innerHTML = `
+      <div class="adm-resumen-item"><span>${cfg.saldo}</span><strong>${fmtRD(0)}</strong></div>
+      <div class="adm-resumen-item"><span>Creado</span><strong>${fmtFecha(c.creado)}</strong></div>
+      ${wa ? `<a class="adm-resumen-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> Escribir</a>` : ''}`;
+    resumen.style.display = '';
+  } else {
+    resumen.style.display = 'none';
+  }
+  document.getElementById('contactoEliminar').style.display = c ? '' : 'none';
+  document.getElementById('contactoGuardar').innerHTML = `<i class="ti ti-device-floppy"></i> ${c ? 'Guardar cambios' : `Crear ${cfg.singular}`}`;
+  document.getElementById('contactoModal').classList.add('open');
+  if (!c) setTimeout(() => document.getElementById('contactoNombre').focus(), 50);
+};
+
+window.cerrarContacto = function() {
+  document.getElementById('contactoModal').classList.remove('open');
+};
+
+window.guardarContacto = async function() {
+  const { seccion, id } = contactoEditando;
+  const cfg = SECCIONES_CONTACTO[seccion];
+  const msg = document.getElementById('contactoMsg');
+  const btn = document.getElementById('contactoGuardar');
+  const val = campo => document.getElementById(campo).value.trim();
+
+  const datos = {
+    nombre: val('contactoNombre'),
+    telefono: val('contactoTelefono'),
+    documento: val('contactoDocumento'),
+    email: val('contactoEmail').toLowerCase(),
+    direccion: val('contactoDireccion'),
+    notas: val('contactoNotas')
+  };
+  const error = t => { msg.innerHTML = `<i class="ti ti-alert-circle"></i> ${t}`; msg.className = 'auth-error'; msg.style.display = 'flex'; };
+  if (!datos.nombre) return error('El nombre es obligatorio.');
+  if (datos.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) return error('El correo no parece válido.');
+
+  btn.disabled = true;
+  const nuevoId = await adminGuardar(cfg.coleccion, datos, id);
+  btn.disabled = false;
+  if (!nuevoId) return error('No se pudo guardar. Revisa tu conexión o las reglas de Firestore.');
+
+  const lista = datosContactos[seccion];
+  const idx = lista.findIndex(x => x.id === nuevoId);
+  const registro = { ...(idx >= 0 ? lista[idx] : { creado: new Date().toISOString() }), ...datos, id: nuevoId };
+  if (idx >= 0) lista[idx] = registro; else lista.push(registro);
+  lista.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
+  renderContactos(seccion);
+  cerrarContacto();
+  admAviso(id ? 'Cambios guardados' : `${cfg.singular[0].toUpperCase() + cfg.singular.slice(1)} creado`);
+  document.dispatchEvent(new CustomEvent('contactos-cambiaron', { detail: { seccion } }));
+};
+
+window.eliminarContacto = async function() {
+  const { seccion, id } = contactoEditando;
+  const cfg = SECCIONES_CONTACTO[seccion];
+  const c = datosContactos[seccion].find(x => x.id === id);
+  if (!c || !confirm(`¿Eliminar a "${c.nombre}" de ${cfg.titulo.toLowerCase()}?\n\nEsta acción no se puede deshacer.`)) return;
+  const ok = await adminEliminar(cfg.coleccion, id);
+  if (!ok) return alert('No se pudo eliminar.');
+  datosContactos[seccion] = datosContactos[seccion].filter(x => x.id !== id);
+  renderContactos(seccion);
+  cerrarContacto();
+  admAviso(`${cfg.singular[0].toUpperCase() + cfg.singular.slice(1)} eliminado`);
+  document.dispatchEvent(new CustomEvent('contactos-cambiaron', { detail: { seccion } }));
+};
+
+registrarVista('clientes',    { titulo: 'Clientes',    init: () => iniciarSeccionContactos('clientes') });
+registrarVista('proveedores', { titulo: 'Proveedores', init: () => iniciarSeccionContactos('proveedores') });

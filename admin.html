@@ -6,11 +6,11 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Pretty Room | Panel</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="Css/styles.css?v=20261021" />
-  <link rel="stylesheet" href="Css/admin.css?v=20261021" />
-  <link rel="stylesheet" href="Css/admin-panel.css?v=20261021" />
+  <link rel="stylesheet" href="Css/styles.css?v=20261022" />
+  <link rel="stylesheet" href="Css/admin.css?v=20261022" />
+  <link rel="stylesheet" href="Css/admin-panel.css?v=20261022" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="Css/iconos.css?v=20261021"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261022"/>
 </head>
 <body class="adm-body">
 
@@ -202,14 +202,63 @@
 
         <!-- ==== COTIZACIONES ==== -->
         <section class="adm-vista" id="vista-cotizaciones">
-          <div class="adm-head"><div><h1>Cotizaciones</h1><p>Presupuestos para clientes antes de que compren.</p></div></div>
-          <div class="adm-proximo"><i class="ti ti-file-text"></i><h3>Llega en la Fase 8</h3><p>Crea cotizaciones en PDF, envíalas por WhatsApp y conviértelas en venta con un toque.</p></div>
+          <div class="adm-head">
+            <div><h1>Cotizaciones</h1><p>Presupuestos para clientes antes de que compren.</p></div>
+            <div class="adm-head-acciones">
+              <button class="btn-primary" onclick="abrirFormCotizacion()"><i class="ti ti-plus"></i> Crear cotización</button>
+            </div>
+          </div>
+
+          <div class="adm-kpis adm-kpis-2">
+            <div class="adm-kpi adm-kpi-icono"><i class="ti ti-file-text"></i><div><span class="adm-kpi-num" id="cotTotal">0</span><span class="adm-kpi-label">Cotizaciones creadas</span></div></div>
+            <div class="adm-kpi adm-kpi-icono"><i class="ti ti-cash"></i><div><span class="adm-kpi-num" id="cotAbiertas">RD$0</span><span class="adm-kpi-label">Total en cotizaciones abiertas</span></div></div>
+          </div>
+
+          <div class="adm-filtros">
+            <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="cotBuscar" placeholder="Buscar concepto, cliente o número..."/></div>
+            <select id="cotFiltroCliente" class="select-admin"><option value="">Todos los clientes</option></select>
+            <select id="cotFiltroEstado" class="select-admin">
+              <option value="">Todos los estados</option>
+              <option value="creada">Creada</option>
+              <option value="enviada">Enviada</option>
+              <option value="aceptada">Aceptada</option>
+              <option value="rechazada">Rechazada</option>
+              <option value="vencida">Vencida</option>
+            </select>
+          </div>
+
+          <div class="adm-card adm-card-tabla">
+            <table class="admin-tabla adm-tabla-resp">
+              <thead><tr><th>Cliente</th><th>Celular</th><th>Concepto</th><th>Estado</th><th>Total por cobrar</th><th></th></tr></thead>
+              <tbody id="cotTabla"><tr><td colspan="6" class="tabla-vacia">Cargando...</td></tr></tbody>
+            </table>
+          </div>
         </section>
 
         <!-- ==== CLIENTES ==== -->
         <section class="adm-vista" id="vista-clientes">
-          <div class="adm-head"><div><h1>Clientes</h1><p>Tus clientes, lo que han comprado y lo que deben.</p></div></div>
-          <div class="adm-proximo"><i class="ti ti-users"></i><h3>Llega en la Fase 5</h3><p>Ficha de cada cliente con historial de compras, total gastado y saldo pendiente.</p></div>
+          <div class="adm-head">
+            <div><h1>Clientes</h1><p>Tus clientes, lo que han comprado y lo que deben.</p></div>
+            <div class="adm-head-acciones">
+              <button class="btn-primary" onclick="abrirContacto('clientes')"><i class="ti ti-plus"></i> Crear cliente</button>
+            </div>
+          </div>
+
+          <div class="adm-filtros">
+            <div class="adm-buscar adm-buscar-corto"><i class="ti ti-search"></i><input type="text" id="clientesBuscar" placeholder="Busca un cliente por nombre, celular o documento..."/></div>
+          </div>
+
+          <div class="adm-kpis adm-kpis-2">
+            <div class="adm-kpi adm-kpi-icono"><i class="ti ti-user"></i><div><span class="adm-kpi-num" id="clientesTotal">0</span><span class="adm-kpi-label">Total de clientes</span></div></div>
+            <div class="adm-kpi adm-kpi-icono"><i class="ti ti-cash"></i><div><span class="adm-kpi-num" id="clientesSaldo">RD$0</span><span class="adm-kpi-label">Total por cobrar</span></div></div>
+          </div>
+
+          <div class="adm-card adm-card-tabla">
+            <table class="admin-tabla adm-tabla-resp">
+              <thead><tr><th>Nombre</th><th>Celular</th><th>Documento</th><th>Total por cobrar</th><th></th></tr></thead>
+              <tbody id="clientesTabla"><tr><td colspan="5" class="tabla-vacia">Cargando...</td></tr></tbody>
+            </table>
+          </div>
         </section>
 
         <!-- ==== DEUDAS ==== -->
@@ -226,8 +275,28 @@
 
         <!-- ==== PROVEEDORES ==== -->
         <section class="adm-vista" id="vista-proveedores">
-          <div class="adm-head"><div><h1>Proveedores</h1><p>A quién le compras la mercancía.</p></div></div>
-          <div class="adm-proximo"><i class="ti ti-building-store"></i><h3>Llega en la Fase 6</h3><p>Contactos de proveedores y el historial de compras a cada uno.</p></div>
+          <div class="adm-head">
+            <div><h1>Proveedores</h1><p>A quién le compras la mercancía.</p></div>
+            <div class="adm-head-acciones">
+              <button class="btn-primary" onclick="abrirContacto('proveedores')"><i class="ti ti-plus"></i> Crear proveedor</button>
+            </div>
+          </div>
+
+          <div class="adm-filtros">
+            <div class="adm-buscar adm-buscar-corto"><i class="ti ti-search"></i><input type="text" id="proveedoresBuscar" placeholder="Busca un proveedor por nombre, celular o RNC..."/></div>
+          </div>
+
+          <div class="adm-kpis adm-kpis-2">
+            <div class="adm-kpi adm-kpi-icono"><i class="ti ti-building-store"></i><div><span class="adm-kpi-num" id="proveedoresTotal">0</span><span class="adm-kpi-label">Total de proveedores</span></div></div>
+            <div class="adm-kpi adm-kpi-icono"><i class="ti ti-cash"></i><div><span class="adm-kpi-num" id="proveedoresSaldo">RD$0</span><span class="adm-kpi-label">Total por pagar</span></div></div>
+          </div>
+
+          <div class="adm-card adm-card-tabla">
+            <table class="admin-tabla adm-tabla-resp">
+              <thead><tr><th>Nombre</th><th>Celular</th><th>Documento</th><th>Total por pagar</th><th></th></tr></thead>
+              <tbody id="proveedoresTabla"><tr><td colspan="5" class="tabla-vacia">Cargando...</td></tr></tbody>
+            </table>
+          </div>
         </section>
 
         <!-- ==== PRETTYPOINTS ==== -->
@@ -279,6 +348,126 @@
         </section>
 
       </main>
+    </div>
+
+    <!-- ==== MODAL CONTACTO (cliente / proveedor) ==== -->
+    <div class="prod-modal" id="contactoModal">
+      <div class="prod-modal-box" style="max-width:540px;">
+        <button class="recuperar-close" onclick="cerrarContacto()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <h2 id="contactoTitulo">Crear cliente</h2>
+        <div class="adm-resumen" id="contactoResumen" style="display:none;"></div>
+        <div class="prod-form">
+          <div class="form-group">
+            <label>Nombre *</label>
+            <input type="text" id="contactoNombre" placeholder="Nombre completo o del negocio" autocomplete="off"/>
+          </div>
+          <div class="prod-form-row">
+            <div class="form-group">
+              <label>Celular</label>
+              <input type="tel" id="contactoTelefono" placeholder="809-000-0000" autocomplete="off"/>
+            </div>
+            <div class="form-group">
+              <label id="contactoDocLabel">Cédula / RNC</label>
+              <input type="text" id="contactoDocumento" placeholder="Opcional" autocomplete="off"/>
+            </div>
+          </div>
+          <div class="prod-form-row">
+            <div class="form-group">
+              <label>Correo</label>
+              <input type="email" id="contactoEmail" placeholder="Opcional" autocomplete="off"/>
+            </div>
+            <div class="form-group">
+              <label>Dirección</label>
+              <input type="text" id="contactoDireccion" placeholder="Opcional" autocomplete="off"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notas</label>
+            <textarea id="contactoNotas" rows="2" placeholder="Ej: tipo de piel, prefiere entrega a domicilio..."></textarea>
+          </div>
+          <div id="contactoMsg" style="display:none;"></div>
+          <div class="prod-form-actions">
+            <button class="adm-btn-peligro" id="contactoEliminar" onclick="eliminarContacto()"><i class="ti ti-trash"></i> Eliminar</button>
+            <button class="btn-outline" onclick="cerrarContacto()">Cancelar</button>
+            <button class="btn-primary" id="contactoGuardar" onclick="guardarContacto()"><i class="ti ti-device-floppy"></i> Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==== MODAL CREAR / EDITAR COTIZACIÓN ==== -->
+    <div class="prod-modal" id="cotFormModal">
+      <div class="prod-modal-box cot-form-box">
+        <button class="recuperar-close" onclick="cerrarFormCotizacion()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <h2 id="cotFormTitulo">Crear cotización</h2>
+        <div class="prod-form">
+          <div class="form-group">
+            <label>Cliente *</label>
+            <select id="cotCliente" class="select-admin" style="width:100%;" onchange="cambioClienteCot()"></select>
+            <small class="adm-ayuda">¿No está en la lista? Elige "+ Cliente sin registrar" o créalo en Clientes.</small>
+          </div>
+          <div class="prod-form-row" id="cotClienteOtro" hidden>
+            <div class="form-group">
+              <label>Nombre del cliente *</label>
+              <input type="text" id="cotClienteNombre" autocomplete="off"/>
+            </div>
+            <div class="form-group">
+              <label>Celular</label>
+              <input type="tel" id="cotClienteTelefono" placeholder="809-000-0000" autocomplete="off"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Productos *</label>
+            <div class="cot-buscador">
+              <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="cotProdBuscar" placeholder="Escribe para buscar un producto..." autocomplete="off"/></div>
+              <div class="cot-resultados" id="cotProdResultados" hidden></div>
+            </div>
+          </div>
+          <div class="cot-items" id="cotItems"></div>
+
+          <div class="prod-form-row">
+            <div class="form-group">
+              <label>Descuento (RD$)</label>
+              <input type="number" id="cotDescuento" min="0" placeholder="0" oninput="actualizarTotalesCot()"/>
+            </div>
+            <div class="form-group">
+              <label>Válida hasta</label>
+              <input type="date" id="cotValida"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notas</label>
+            <textarea id="cotNotas" rows="2" placeholder="Ej: incluye envío a La Vega"></textarea>
+          </div>
+
+          <div class="cot-totales">
+            <div><span>Subtotal</span><span id="cotSubtotal">RD$0</span></div>
+            <div class="cot-totales-final"><span>Total</span><strong id="cotTotalForm">RD$0</strong></div>
+          </div>
+
+          <div id="cotFormMsg" style="display:none;"></div>
+          <div class="prod-form-actions">
+            <button class="btn-outline" onclick="cerrarFormCotizacion()">Cancelar</button>
+            <button class="btn-primary" id="cotGuardar" onclick="guardarCotizacion()"><i class="ti ti-device-floppy"></i> Crear cotización</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==== MODAL VER COTIZACIÓN ==== -->
+    <div class="prod-modal" id="cotVerModal">
+      <div class="prod-modal-box" style="max-width:560px;">
+        <button class="recuperar-close" onclick="cerrarVerCotizacion()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <h2 id="cotVerTitulo">COT-0001</h2>
+        <div id="cotVerContenido"></div>
+        <div class="cot-ver-acciones">
+          <button class="btn-primary" id="cotVerPDF" onclick="descargarPDFCot()"><i class="ti ti-download"></i> Descargar PDF</button>
+          <button class="adm-btn-wa" id="cotVerWhatsApp" onclick="enviarWhatsAppCot()"><i class="ti ti-brand-whatsapp"></i> Enviar por WhatsApp</button>
+          <button class="btn-outline" onclick="editarCotizacion()"><i class="ti ti-edit"></i> Editar</button>
+          <button class="adm-btn-peligro" onclick="eliminarCotizacion()"><i class="ti ti-trash"></i> Eliminar</button>
+        </div>
+      </div>
     </div>
 
     <!-- ==== MODAL CANJEABLE ==== -->
@@ -435,14 +624,18 @@
 
   </div>
 
-  <script type="module" src="Js/firebase.js?v=20261021"></script>
-  <script src="Js/productos-data.js?v=20261021"></script>
-  <script src="Js/catalogo.js?v=20261021"></script>
-  <script src="Js/admin-ui.js?v=20261021"></script>
-  <script src="Js/admin-inicio.js?v=20261021"></script>
-  <script src="Js/admin-suscriptores.js?v=20261021"></script>
-  <script src="Js/admin-inventario.js?v=20261021"></script>
-  <script src="Js/admin-pedidos.js?v=20261021"></script>
-  <script src="Js/admin-prettypoints.js?v=20261021"></script>
+  <script type="module" src="Js/firebase.js?v=20261022"></script>
+  <script src="Js/productos-data.js?v=20261022"></script>
+  <script src="Js/catalogo.js?v=20261022"></script>
+  <script src="Js/admin-ui.js?v=20261022"></script>
+  <script src="Js/admin-inicio.js?v=20261022"></script>
+  <script src="Js/admin-suscriptores.js?v=20261022"></script>
+  <script src="Js/admin-inventario.js?v=20261022"></script>
+  <script src="Js/admin-pedidos.js?v=20261022"></script>
+  <script src="Js/admin-prettypoints.js?v=20261022"></script>
+  <script type="module" src="Js/firebase-admin.js?v=20261022"></script>
+  <script src="Js/documento-pdf.js?v=20261022"></script>
+  <script src="Js/admin-contactos.js?v=20261022"></script>
+  <script src="Js/admin-cotizaciones.js?v=20261022"></script>
 </body>
 </html>

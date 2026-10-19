@@ -16,9 +16,9 @@ repetidas carguen al instante, pero tiene una condición:
 > en los HTML, los visitantes van a seguir viendo la versión vieja por
 > hasta un año.
 
-El `?v=` es la fecha (ej. `?v=20261021`). Al cambiar algo, ponle la fecha
+El `?v=` es la fecha (ej. `?v=20261022`). Al cambiar algo, ponle la fecha
 del día a todos. En VS Code: Buscar y reemplazar en la carpeta (`Ctrl+Shift+H`)
-`?v=20261021` → `?v=<fecha de hoy>`.
+`?v=20261022` → `?v=<fecha de hoy>`.
 
 Los HTML no tienen este problema: se revisan en cada visita, así que un
 deploy se ve de inmediato.
@@ -40,6 +40,21 @@ py _herramientas/iconos/regenerar_iconos.py
 Después sube el `?v=` de `iconos.css` y haz `firebase deploy`. Los nombres
 disponibles están en https://tabler.io/icons (versión 2.47.0). La carpeta
 `_herramientas/` no se publica.
+
+### Datos del negocio: solo el admin
+Clientes, proveedores, cotizaciones (y luego ventas, costos, deudas, gastos)
+son **privados**. Las reglas de Firestore (Firebase Console → Firestore →
+Reglas) deben tener, dentro de `match /databases/{database}/documents { ... }`:
+
+```
+match /clientes/{id}     { allow read, write: if request.auth != null && request.auth.token.email == 'prettyroomrd@gmail.com'; }
+match /proveedores/{id}  { allow read, write: if request.auth != null && request.auth.token.email == 'prettyroomrd@gmail.com'; }
+match /cotizaciones/{id} { allow read, write: if request.auth != null && request.auth.token.email == 'prettyroomrd@gmail.com'; }
+match /config/{id}       { allow read, write: if request.auth != null && request.auth.token.email == 'prettyroomrd@gmail.com'; }
+```
+
+Si una sección del panel dice "No se pudo cargar... revisa las reglas", falta
+su línea aquí.
 
 ---
 
