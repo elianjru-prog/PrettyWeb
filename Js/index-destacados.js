@@ -20,6 +20,9 @@ function estrellasIndex(c) {
   return h;
 }
 
+const MAX_DESTACADOS = 8;
+let destacadosConStockReal = false;   // true cuando ya llegó el stock de Firestore
+
 function renderDestacados() {
   const grid = document.getElementById('indexProductosGrid');
   if (!grid) return;
@@ -33,8 +36,13 @@ function renderDestacados() {
     return;
   }
 
-  // Mantener el orden de ids_destacados
-  const lista = ids.map(id => productos.find(p => p.id === id)).filter(Boolean);
+  // Destacados = primero los que Eliana marca en el panel (destacado: true),
+  // luego los más vendidos (PRODUCTOS_DESTACADOS_IDS, en orden). Los agotados
+  // NUNCA se muestran: si uno se agota, entra el siguiente de la lista.
+  const disponible = p => !(typeof window.noDisponible === 'function' ? window.noDisponible(p) : p.agotado);
+  const marcados = productos.filter(p => p.destacado === true && disponible(p));
+  const masVendidos = ids.map(id => productos.find(p => p.id === id)).filter(p => p && disponible(p));
+  const lista = [...new Map([...marcados, ...masVendidos].map(p => [p.id, p])).values()].slice(0, MAX_DESTACADOS);
 
   grid.innerHTML = lista.map(p => {
     const noDisp = typeof window.noDisponible === 'function'
@@ -159,11 +167,17 @@ function activarParallaxHero() {
   document.addEventListener('mouseleave', reset);
 }
 
-// Render inicial
+// Render inicial: se espera el stock real de Firestore (si no, la lista de
+// respaldo podría mostrar un producto que ya se agotó). Mientras tanto se ven
+// tarjetas fantasma; si Firestore no responde en 4 s, se usa el respaldo.
 document.addEventListener('DOMContentLoaded', () => {
-  setTimeout(renderDestacados, 100);
+  if (typeof window.mostrarSkeletons === 'function') window.mostrarSkeletons('indexProductosGrid', MAX_DESTACADOS);
+  setTimeout(() => { if (!destacadosConStockReal) renderDestacados(); }, 4000);
   activarParallaxHero();
 });
 
-// Re-render cuando Firebase carga productos
-document.addEventListener('productos-cargados', renderDestacados);
+// Cuando Firebase carga los productos (con su stock real)
+document.addEventListener('productos-cargados', () => {
+  destacadosConStockReal = true;
+  renderDestacados();
+});

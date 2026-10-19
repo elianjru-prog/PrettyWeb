@@ -1,0 +1,170 @@
+// ===========================
+// PRETTY ROOM - ADMIN: PRETTYPOINTS (canjeables y canjes)
+// ===========================
+let canjeablesData = [];
+let canjeEditandoId = null;
+
+registrarVista('prettypoints', {
+  titulo: 'Prettypoints',
+  async init() {
+    await cargarProductosAdmin();
+    const sel = document.getElementById('canjeableProducto');
+    [...window.PRODUCTOS].sort((a, b) => (a.marca || '').localeCompare(b.marca || '')).forEach(p => {
+      sel.add(new Option(`${p.marca} - ${p.nombre}`, p.id));
+    });
+    await cargarCanjeables();
+    await cargarCanjes();
+  }
+});
+
+async function cargarCanjeables() {
+  const obtener = await esperarFuncion('obtenerCanjeables');
+  canjeablesData = await obtener();
+  renderCanjeables();
+}
+
+function renderCanjeables() {
+  const grid = document.getElementById('canjeablesGrid');
+  if (canjeablesData.length === 0) {
+    grid.innerHTML = '<div class="adm-vacio"><i class="ti ti-gift"></i><p>Aún no hay productos canjeables. Crea el primero.</p></div>';
+    return;
+  }
+  grid.innerHTML = canjeablesData.map(c => `
+    <div class="img-card" data-id="${c.id}">
+      <div class="img-card-preview">
+        ${c.imagen ? `<img src="${c.imagen}" alt="${escHTML(c.nombre)}"/>` : `<div class="img-card-vacio"><i class="ti ti-gift"></i><span>Regalo</span></div>`}
+      </div>
+      <div class="img-card-info">
+        <span class="img-card-marca">${c.tipo === 'regalo' ? 'REGALO EXCLUSIVO' : 'DEL CATÁLOGO'}</span>
+        <h4>${escHTML(c.nombre)}</h4>
+        <div class="img-card-tags"><span class="puntos-tag"><i class="ti ti-sparkles"></i> ${c.costo} puntos</span></div>
+        <div class="prod-card-actions">
+          <button class="btn-prod-edit" onclick="abrirFormCanjeable('${c.id}')"><i class="ti ti-edit"></i> Editar</button>
+          <button class="btn-prod-del" onclick="eliminarCanjeableAdmin('${c.id}')" title="Eliminar"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.checkTipoCanjeable = function() {
+  const tipo = document.getElementById('canjeableTipo').value;
+  document.getElementById('grupoProductoCatalogo').style.display = tipo === 'catalogo' ? 'flex' : 'none';
+  document.getElementById('grupoRegalo').style.display = tipo === 'regalo' ? 'block' : 'none';
+};
+
+window.abrirFormCanjeable = function(id) {
+  canjeEditandoId = id || null;
+  document.getElementById('canjeableTitulo').textContent = id ? 'Editar canjeable' : 'Nuevo canjeable';
+  document.getElementById('canjeableTipo').value = 'catalogo';
+  document.getElementById('canjeableProducto').value = '';
+  document.getElementById('canjeableNombre').value = '';
+  document.getElementById('canjeableImagen').value = '';
+  document.getElementById('canjeableCosto').value = '';
+  document.getElementById('canjeableMsg').style.display = 'none';
+
+  const c = id ? canjeablesData.find(x => x.id === id) : null;
+  if (c) {
+    document.getElementById('canjeableTipo').value = c.tipo;
+    document.getElementById('canjeableCosto').value = c.costo;
+    if (c.tipo === 'catalogo') {
+      document.getElementById('canjeableProducto').value = c.productoId || '';
+    } else {
+      document.getElementById('canjeableNombre').value = c.nombre || '';
+      document.getElementById('canjeableImagen').value = c.imagen || '';
+    }
+  }
+  checkTipoCanjeable();
+  document.getElementById('canjeableModal').classList.add('open');
+};
+window.editarCanjeable = window.abrirFormCanjeable;
+
+window.cerrarFormCanjeable = function() {
+  document.getElementById('canjeableModal').classList.remove('open');
+};
+
+window.guardarFormCanjeable = async function() {
+  const msg = document.getElementById('canjeableMsg');
+  const btn = document.getElementById('btnGuardarCanjeable');
+  const tipo = document.getElementById('canjeableTipo').value;
+  const costo = parseInt(document.getElementById('canjeableCosto').value);
+  const error = t => { msg.innerHTML = `<i class="ti ti-alert-circle"></i> ${t}`; msg.className = 'auth-error'; msg.style.display = 'flex'; };
+
+  if (isNaN(costo) || costo < 1) return error('Ingresa un costo válido en puntos.');
+
+  const item = { id: canjeEditandoId, tipo, costo };
+  if (tipo === 'catalogo') {
+    const pid = document.getElementById('canjeableProducto').value;
+    if (!pid) return error('Selecciona un producto.');
+    const p = window.PRODUCTOS.find(x => x.id === pid);
+    item.productoId = pid;
+    item.nombre = p ? `${p.marca} - ${p.nombre}` : pid;
+    item.imagen = p ? (p.imagen || '') : '';
+  } else {
+    const nombre = document.getElementById('canjeableNombre').value.trim();
+    if (!nombre) return error('Escribe el nombre del regalo.');
+    item.nombre = nombre;
+    item.imagen = document.getElementById('canjeableImagen').value.trim();
+  }
+  if (!canjeEditandoId) delete item.id;
+
+  btn.disabled = true; btn.innerHTML = 'Guardando...';
+  const id = await window.guardarCanjeable(item);
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-device-floppy"></i> Guardar';
+
+  if (!id) return error('Error al guardar.');
+  item.id = id;
+  const idx = canjeablesData.findIndex(x => x.id === id);
+  if (idx >= 0) canjeablesData[idx] = item; else canjeablesData.push(item);
+  renderCanjeables();
+  cerrarFormCanjeable();
+  admAviso('Canjeable guardado');
+};
+
+window.eliminarCanjeableAdmin = async function(id) {
+  const c = canjeablesData.find(x => x.id === id);
+  if (!c || !confirm(`¿Eliminar "${c.nombre}" de los canjeables?`)) return;
+  const ok = await window.eliminarCanjeable(id);
+  if (ok) { canjeablesData = canjeablesData.filter(x => x.id !== id); renderCanjeables(); }
+};
+
+// --- CANJES SOLICITADOS ---
+async function cargarCanjes() {
+  const obtener = await esperarFuncion('obtenerTodosCanjes');
+  const canjes = await obtener();
+  const cont = document.getElementById('canjesLista');
+  if (canjes.length === 0) {
+    cont.innerHTML = '<div class="adm-vacio"><i class="ti ti-sparkles"></i><p>Aún no hay canjes solicitados.</p></div>';
+    return;
+  }
+  cont.innerHTML = canjes.map(c => {
+    const est = ESTADOS_ADMIN[c.estado] || ESTADOS_ADMIN.pendiente;
+    return `
+      <div class="ped-admin-card-compact">
+        <div class="ped-admin-row ped-admin-row-canje">
+          <div class="ped-admin-col-id">
+            <span class="ped-admin-id">${c.id}</span>
+            <span class="ped-admin-fecha">${fmtFecha(c.fecha, true)}</span>
+          </div>
+          <div class="ped-admin-col-cliente"><i class="ti ti-user"></i><span>${escHTML(c.email)}</span></div>
+          <div><span class="puntos-tag"><i class="ti ti-sparkles"></i> ${c.costoPuntos}</span></div>
+          <span class="pedido-estado" style="background:${est.bg};color:${est.color};"><i class="ti ${est.icono}"></i> ${est.label}</span>
+          <div class="ped-admin-col-acciones">
+            <select class="select-admin select-estado" onchange="cambiarEstadoCanje('${c.id}','${c.uid||''}',this.value)">
+              <option value="pendiente" ${c.estado==='pendiente'?'selected':''}>Pendiente</option>
+              <option value="entregado" ${c.estado==='entregado'?'selected':''}>Entregado</option>
+              <option value="cancelado" ${c.estado==='cancelado'?'selected':''}>Cancelado</option>
+            </select>
+            ${c.email ? `<a class="btn-ped-ws-small" href="https://wa.me/18096305624?text=${encodeURIComponent('Hola, sobre tu canje '+c.id+': '+c.producto)}" target="_blank"><i class="ti ti-brand-whatsapp"></i></a>` : ''}
+          </div>
+        </div>
+        <div class="ped-admin-canje-prod">Producto: <strong>${escHTML(c.producto)}</strong></div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.cambiarEstadoCanje = async function(canjeId, uid, estado) {
+  await window.actualizarEstadoCanje(canjeId, uid, estado);
+  cargarCanjes();
+};

@@ -125,6 +125,7 @@ async function cargarProductosFirebase() {
     window.PRODUCTOS = PRODUCTOS;
 
     if (document.getElementById("catalogoGrid")) {
+      renderChipsMarca();
       renderProductos();
     }
     document.dispatchEvent(new Event("productos-cargados"));
@@ -211,7 +212,9 @@ function renderProductos() {
   const sinResultados = document.getElementById("sinResultados");
   const contador = document.getElementById("contadorProductos");
 
+  // Los agotados (o sin precio) no se muestran en el catálogo
   const filtrados = PRODUCTOS.filter(p => {
+    if (window.noDisponible(p)) return false;
     const okCategoria = filtroActivo.categoria === "todos" || p.categoria === filtroActivo.categoria;
     const okMarca = filtroActivo.marca === "todos" || p.marca === filtroActivo.marca;
     return okCategoria && okMarca;
@@ -233,26 +236,31 @@ function renderProductos() {
   }
 }
 
-// --- MANEJAR CLICKS EN LOS FILTROS ---
-function initFiltros() {
-  // Llenar dinámicamente los chips de marcas con TODAS las marcas disponibles
+// --- CHIPS DE MARCA ---
+// Solo marcas con al menos un producto disponible (si no, el chip daría 0
+// resultados). Se rehacen cuando llega el stock real de Firestore.
+function renderChipsMarca() {
   const grupoMarca = document.getElementById('filtrosMarca');
-  if (grupoMarca) {
-    const marcas = [...new Set(PRODUCTOS.map(p => p.marca))].sort();
-    grupoMarca.innerHTML = `<button class="chip ${filtroActivo.marca==='todos'?'active':''}" data-filtro="marca" data-valor="todos">Todas</button>` +
-      marcas.map(m => `<button class="chip ${filtroActivo.marca===m?'active':''}" data-filtro="marca" data-valor="${m}">${m}</button>`).join('');
-  }
+  if (!grupoMarca) return;
+  const marcas = [...new Set(PRODUCTOS.filter(p => !window.noDisponible(p)).map(p => p.marca))].sort();
+  grupoMarca.innerHTML = `<button class="chip ${filtroActivo.marca==='todos'?'active':''}" data-filtro="marca" data-valor="todos">Todas</button>` +
+    marcas.map(m => `<button class="chip ${filtroActivo.marca===m?'active':''}" data-filtro="marca" data-valor="${m}">${m}</button>`).join('');
+}
 
-  const chips = document.querySelectorAll(".chip");
-  chips.forEach(chip => {
-    chip.addEventListener("click", () => {
-      const tipo = chip.dataset.filtro;
-      const valor = chip.dataset.valor;
-      document.querySelectorAll(`.chip[data-filtro="${tipo}"]`).forEach(c => c.classList.remove("active"));
-      chip.classList.add("active");
-      filtroActivo[tipo] = valor;
-      renderProductos();
-    });
+// --- MANEJAR CLICKS EN LOS FILTROS ---
+// Un solo listener en el documento: sirve también para los chips que se
+// vuelven a crear con renderChipsMarca().
+function initFiltros() {
+  renderChipsMarca();
+  document.addEventListener("click", e => {
+    const chip = e.target.closest(".chip[data-filtro]");
+    if (!chip) return;
+    const tipo = chip.dataset.filtro;
+    const valor = chip.dataset.valor;
+    document.querySelectorAll(`.chip[data-filtro="${tipo}"]`).forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    filtroActivo[tipo] = valor;
+    renderProductos();
   });
 }
 

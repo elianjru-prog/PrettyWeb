@@ -1,6 +1,6 @@
 /* ===========================
    PRETTY ROOM - ICONOS.CSS  (archivo GENERADO, no editar a mano)
-   Subconjunto de Tabler Icons v2.47.0 con SOLO los 66 íconos que usa
+   Subconjunto de Tabler Icons v2.47.0 con SOLO los 89 íconos que usa
    el sitio (la fuente completa trae más de 5.000 y pesa 760 KB).
    Para agregar íconos: _herramientas/iconos/regenerar_iconos.py
    =========================== */
@@ -9,36 +9,53 @@
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("../Fonts/tabler-icons-subset.woff2?v=b4b5468c") format("woff2");
+  src: url("../Fonts/tabler-icons-subset.woff2?v=7a9f38c6") format("woff2");
 }
 .ti{font-family:"tabler-icons" !important;speak:none;font-style:normal;font-weight:normal;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .ti-alert-circle:before{content:"\ea05"}
 .ti-alert-triangle:before{content:"\ea06"}
+.ti-arrow-down-left:before{content:"\ea13"}
 .ti-arrow-left:before{content:"\ea19"}
 .ti-arrow-right:before{content:"\ea1f"}
+.ti-arrow-up-right:before{content:"\ea24"}
+.ti-award:before{content:"\ea2c"}
+.ti-barcode:before{content:"\ebc6"}
 .ti-box:before{content:"\ea45"}
-.ti-box-off:before{content:"\f102"}
 .ti-brand-facebook:before{content:"\ec1a"}
 .ti-brand-instagram:before{content:"\ec20"}
 .ti-brand-tiktok:before{content:"\ec73"}
 .ti-brand-whatsapp:before{content:"\ec74"}
+.ti-building-bank:before{content:"\ebe2"}
+.ti-building-store:before{content:"\ea4e"}
+.ti-cash:before{content:"\ea55"}
+.ti-chart-bar:before{content:"\ea59"}
 .ti-check:before{content:"\ea5e"}
 .ti-chevron-down:before{content:"\ea5f"}
+.ti-chevron-left:before{content:"\ea60"}
 .ti-chevron-right:before{content:"\ea61"}
 .ti-chevron-up:before{content:"\ea62"}
 .ti-circle-check:before{content:"\ea67"}
 .ti-clock:before{content:"\ea70"}
+.ti-coin:before{content:"\eb82"}
+.ti-credit-card:before{content:"\ea84"}
 .ti-device-floppy:before{content:"\eb62"}
+.ti-dots:before{content:"\ea95"}
 .ti-download:before{content:"\ea96"}
 .ti-edit:before{content:"\ea98"}
+.ti-external-link:before{content:"\ea99"}
 .ti-eye:before{content:"\ea9a"}
 .ti-eye-off:before{content:"\ecf0"}
+.ti-file-text:before{content:"\eaa2"}
 .ti-gift:before{content:"\eb68"}
+.ti-hand-finger:before{content:"\ee94"}
 .ti-heart:before{content:"\eabe"}
 .ti-heart-filled:before{content:"\f67c"}
 .ti-heart-off:before{content:"\f141"}
+.ti-history:before{content:"\ebea"}
 .ti-info-circle:before{content:"\eac5"}
+.ti-layout-dashboard:before{content:"\f02c"}
 .ti-link-off:before{content:"\f402"}
+.ti-list:before{content:"\eb6b"}
 .ti-loader-2:before{content:"\f226"}
 .ti-lock:before{content:"\eae2"}
 .ti-lock-check:before{content:"\f926"}
@@ -49,15 +66,18 @@
 .ti-mail-forward:before{content:"\eeac"}
 .ti-menu-2:before{content:"\ec42"}
 .ti-message-circle-heart:before{content:"\f978"}
+.ti-minus:before{content:"\eaf2"}
 .ti-mood-empty:before{content:"\eeb5"}
 .ti-mood-sad:before{content:"\eaf6"}
-.ti-news:before{content:"\eafd"}
 .ti-package:before{content:"\eaff"}
 .ti-phone:before{content:"\eb09"}
 .ti-photo:before{content:"\eb0a"}
 .ti-photo-off:before{content:"\ecf6"}
 .ti-plus:before{content:"\eb0b"}
+.ti-receipt:before{content:"\edfd"}
+.ti-receipt-off:before{content:"\edfb"}
 .ti-refresh:before{content:"\eb13"}
+.ti-report-money:before{content:"\eecd"}
 .ti-search:before{content:"\eb1c"}
 .ti-send:before{content:"\eb1e"}
 .ti-shield-check:before{content:"\eb22"}
@@ -77,4 +97,7 @@
 .ti-user-check:before{content:"\eb49"}
 .ti-user-circle:before{content:"\ef68"}
 .ti-user-plus:before{content:"\eb4b"}
+.ti-users:before{content:"\ebf2"}
+.ti-wallet:before{content:"\eb75"}
+.ti-world:before{content:"\eb54"}
 .ti-x:before{content:"\eb55"}
