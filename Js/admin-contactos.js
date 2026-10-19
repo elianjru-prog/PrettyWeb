@@ -17,6 +17,18 @@ const SECCIONES_CONTACTO = {
   proveedores: { coleccion: 'proveedores', singular: 'proveedor', titulo: 'Proveedores', saldo: 'Total por pagar',  docLabel: 'RNC / Cédula' }
 };
 const datosContactos = { clientes: [], proveedores: [] };
+
+// Saldo: lo que debe un cliente (ventas a crédito) o lo que se le debe a un
+// proveedor (gastos en deuda). RD$0 si esas listas aún no están cargadas.
+function saldoContacto(seccion, id) {
+  if (seccion === 'clientes') return typeof window.saldoCliente === 'function' ? saldoCliente(id) : 0;
+  return typeof window.saldoProveedor === 'function' ? saldoProveedor(id) : 0;
+}
+function celdaSaldo(monto) {
+  return monto > 0
+    ? `<span class="adm-saldo-debe"><i class="ti ti-clock"></i> ${fmtRD(monto)}</span>`
+    : `<span class="adm-saldo-ok"><i class="ti ti-circle-check"></i> ${fmtRD(0)}</span>`;
+}
 const _contactosListos = {};
 let contactoEditando = { seccion: null, id: null };
 
@@ -109,7 +121,11 @@ function iniciarSeccionContactos(seccion) {
 
 async function recargarContactos(seccion) {
   try {
-    await cargarContactos(seccion, true);
+    // Ventas (saldo de clientes) o gastos (saldo de proveedores); si fallan, el saldo queda en RD$0
+    const saldos = seccion === 'clientes'
+      ? (window.cargarVentas ? cargarVentas().catch(() => []) : null)
+      : (window.cargarGastos ? cargarGastos().catch(() => []) : null);
+    await Promise.all([cargarContactos(seccion, true), saldos]);
     renderContactos(seccion);
   } catch (e) {
     document.getElementById(`${seccion}Tabla`).innerHTML =
@@ -130,7 +146,7 @@ function renderContactos(seccion) {
 
   document.getElementById(`${seccion}Total`).textContent = todos.length;
   // Saldo: sin registro de deudas todavía, siempre RD$0
-  document.getElementById(`${seccion}Saldo`).textContent = fmtRD(0);
+  document.getElementById(`${seccion}Saldo`).textContent = fmtRD(todos.reduce((t, c) => t + saldoContacto(seccion, c.id), 0));
 
   const tbody = document.getElementById(`${seccion}Tabla`);
   if (lista.length === 0) {
@@ -149,7 +165,7 @@ function renderContactos(seccion) {
         ? (wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="tel-link"><i class="ti ti-brand-whatsapp"></i> ${escHTML(c.telefono)}</a>` : escHTML(c.telefono))
         : '<span class="adm-tenue">—</span>'}</td>
       <td data-label="Documento">${c.documento ? escHTML(c.documento) : '<span class="adm-tenue">—</span>'}</td>
-      <td data-label="${cfg.saldo}"><span class="adm-saldo-ok"><i class="ti ti-circle-check"></i> ${fmtRD(0)}</span></td>
+      <td data-label="${cfg.saldo}">${celdaSaldo(saldoContacto(seccion, c.id))}</td>
       <td data-label="" class="adm-td-accion"><button class="adm-link-btn" onclick="abrirContacto('${seccion}','${c.id}')"><i class="ti ti-eye"></i> Detalle</button></td>
     </tr>`;
   }).join('');
@@ -176,7 +192,7 @@ window.abrirContacto = function(seccion, id) {
   if (c) {
     const wa = numeroWhatsApp(c.telefono);
     resumen.innerHTML = `
-      <div class="adm-resumen-item"><span>${cfg.saldo}</span><strong>${fmtRD(0)}</strong></div>
+      <div class="adm-resumen-item"><span>${cfg.saldo}</span><strong>${fmtRD(saldoContacto(seccion, c.id))}</strong></div>
       <div class="adm-resumen-item"><span>Creado</span><strong>${fmtFecha(c.creado)}</strong></div>
       ${c.comprasTreinta ? `<div class="adm-resumen-item"><span>Compras en Treinta</span><strong>${c.comprasTreinta} · ${fmtRD(c.gastadoTreinta)}</strong></div>` : ''}
       ${wa ? `<a class="adm-resumen-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> Escribir</a>` : ''}`;

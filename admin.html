@@ -6,11 +6,11 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Pretty Room | Panel</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="Css/styles.css?v=20261023" />
-  <link rel="stylesheet" href="Css/admin.css?v=20261023" />
-  <link rel="stylesheet" href="Css/admin-panel.css?v=20261023" />
+  <link rel="stylesheet" href="Css/styles.css?v=20261024" />
+  <link rel="stylesheet" href="Css/admin.css?v=20261024" />
+  <link rel="stylesheet" href="Css/admin-panel.css?v=20261024" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="Css/iconos.css?v=20261023"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261024"/>
 </head>
 <body class="adm-body">
 
@@ -89,15 +89,17 @@
               <h1>Resumen de tu tienda</h1>
             </div>
             <div class="adm-head-acciones">
-              <a href="#vender" class="btn-primary"><i class="ti ti-shopping-bag"></i> Nueva venta</a>
+              <a href="#vender" class="adm-btn-verde"><i class="ti ti-shopping-bag"></i> Nueva venta</a>
+              <button class="adm-btn-rojo" onclick="abrirGasto()"><i class="ti ti-receipt"></i> Nuevo gasto</button>
             </div>
           </div>
 
           <div class="adm-kpis" id="inicioKpis">
+            <div class="adm-kpi adm-kpi-ok"><span class="adm-kpi-label">Ventas de hoy</span><span class="adm-kpi-num" id="kpiVentasHoy">—</span><a href="#ventas" class="adm-kpi-link" id="kpiVentasHoyN">Ver ventas <i class="ti ti-arrow-right"></i></a></div>
             <div class="adm-kpi"><span class="adm-kpi-label">Pedidos web pendientes</span><span class="adm-kpi-num" id="kpiPedPend">—</span><a href="#pedidos" class="adm-kpi-link">Ver pedidos <i class="ti ti-arrow-right"></i></a></div>
             <div class="adm-kpi"><span class="adm-kpi-label">Productos con stock bajo</span><span class="adm-kpi-num" id="kpiStockBajo">—</span><a href="#inventario" class="adm-kpi-link">Ver inventario <i class="ti ti-arrow-right"></i></a></div>
             <div class="adm-kpi"><span class="adm-kpi-label">Productos agotados</span><span class="adm-kpi-num" id="kpiAgotados">—</span><a href="#inventario" class="adm-kpi-link">Ver inventario <i class="ti ti-arrow-right"></i></a></div>
-            <div class="adm-kpi"><span class="adm-kpi-label">Suscriptores</span><span class="adm-kpi-num" id="kpiSuscriptores">—</span><a href="#suscriptores" class="adm-kpi-link">Ver lista <i class="ti ti-arrow-right"></i></a></div>
+            
           </div>
 
           <div class="adm-grid-2">
@@ -114,14 +116,92 @@
 
         <!-- ==== VENDER ==== -->
         <section class="adm-vista" id="vista-vender">
-          <div class="adm-head"><div><h1>Vender</h1><p>Registra una venta en la tienda física.</p></div></div>
-          <div class="adm-proximo"><i class="ti ti-shopping-bag"></i><h3>Llega en la Fase 3</h3><p>Aquí vas a buscar productos, armar la venta, elegir cliente y método de pago. El stock se descuenta solo y se genera la factura.</p></div>
+          <div class="adm-head">
+            <div><h1>Nueva venta</h1><p>Toca los productos para agregarlos a la canasta.</p></div>
+            <div class="adm-head-acciones">
+              <button class="adm-btn-verde" onclick="abrirVentaLibre()"><i class="ti ti-cash"></i> Nueva venta libre</button>
+              <button class="adm-btn-rojo" onclick="abrirGasto()"><i class="ti ti-receipt"></i> Nuevo gasto</button>
+            </div>
+          </div>
+
+          <div class="pos">
+            <div class="pos-catalogo">
+              <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="posBuscar" placeholder="Buscar productos o escanear código de barras..." autocomplete="off"/></div>
+              <div class="pos-marcas" id="posMarcas"></div>
+              <div class="pos-grid" id="posGrid"><p class="adm-vacio-mini">Cargando productos...</p></div>
+            </div>
+
+            <aside class="pos-canasta" id="posCanasta">
+              <div class="pos-canasta-head">
+                <h3>Productos</h3>
+                <button class="adm-link-btn" id="posVaciar" onclick="vaciarCanasta()" hidden>Vaciar canasta</button>
+                <button class="pos-canasta-cerrar" onclick="cerrarCanastaMovil()" aria-label="Cerrar canasta"><i class="ti ti-x"></i></button>
+              </div>
+              <div class="pos-items" id="posItems"></div>
+              <button class="pos-continuar" id="posContinuar" onclick="abrirCrearVenta()" disabled>
+                <span class="pos-cont-n">0</span>
+                <span class="pos-cont-texto">Continuar</span>
+                <span class="pos-cont-total">RD$0</span>
+                <i class="ti ti-chevron-right"></i>
+              </button>
+            </aside>
+          </div>
+
+          <!-- Barra inferior en celular -->
+          <button class="pos-barra" id="posBarra" onclick="abrirCanastaMovil()" hidden>
+            <span class="pos-cont-n" id="posBarraN">0</span>
+            <span class="pos-cont-texto">Ver canasta</span>
+            <span class="pos-cont-total" id="posBarraTotal">RD$0</span>
+            <i class="ti ti-chevron-right"></i>
+          </button>
+          <div class="pos-velo" onclick="cerrarCanastaMovil()"></div>
         </section>
 
         <!-- ==== VENTAS Y FACTURAS ==== -->
         <section class="adm-vista" id="vista-ventas">
-          <div class="adm-head"><div><h1>Ventas y facturas</h1><p>Todas las ventas de la tienda y la web, con su factura.</p></div></div>
-          <div class="adm-proximo"><i class="ti ti-receipt"></i><h3>Llega en las Fases 3 y 4</h3><p>Lista de ventas con filtros por fecha, canal y cliente; descargar factura PDF, reenviarla por WhatsApp o anularla.</p></div>
+          <div class="adm-head">
+            <div><h1>Ventas y facturas</h1><p>Todas las ventas registradas, con su factura en PDF.</p></div>
+            <div class="adm-head-acciones">
+              <a href="#vender" class="adm-btn-verde"><i class="ti ti-shopping-bag"></i> Nueva venta</a>
+            </div>
+          </div>
+
+          <div class="adm-kpis">
+            <div class="adm-kpi adm-kpi-ok"><span class="adm-kpi-label">Ventas de hoy</span><span class="adm-kpi-num" id="ventasHoy">RD$0</span><span class="adm-kpi-sub" id="ventasHoyN">0 ventas</span></div>
+            <div class="adm-kpi"><span class="adm-kpi-label">Ventas del mes</span><span class="adm-kpi-num" id="ventasMes">RD$0</span></div>
+            <div class="adm-kpi adm-kpi-ok"><span class="adm-kpi-label">Ganancia del mes</span><span class="adm-kpi-num" id="ventasGananciaMes">RD$0</span></div>
+            <div class="adm-kpi adm-kpi-aviso"><span class="adm-kpi-label">Por cobrar (a crédito)</span><span class="adm-kpi-num" id="ventasPorCobrar">RD$0</span></div>
+          </div>
+
+          <div class="adm-filtros">
+            <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="ventasBuscar" placeholder="Buscar por número, cliente o producto..."/></div>
+            <select id="ventasPeriodo" class="select-admin">
+              <option value="hoy">Hoy</option>
+              <option value="7">Últimos 7 días</option>
+              <option value="mes" selected>Este mes</option>
+              <option value="todo">Todas</option>
+            </select>
+            <select id="ventasMetodo" class="select-admin">
+              <option value="">Todos los métodos</option>
+              <option value="efectivo">Efectivo</option>
+              <option value="tarjeta">Tarjeta</option>
+              <option value="transferencia">Transferencia</option>
+              <option value="otro">Otro</option>
+            </select>
+            <select id="ventasEstado" class="select-admin">
+              <option value="">Todos los estados</option>
+              <option value="pagada">Pagadas</option>
+              <option value="credito">A crédito</option>
+              <option value="anulada">Anuladas</option>
+            </select>
+          </div>
+
+          <div class="adm-card adm-card-tabla">
+            <table class="admin-tabla adm-tabla-resp">
+              <thead><tr><th>Venta</th><th>Cliente</th><th>Concepto</th><th>Método</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+              <tbody id="ventasTabla"><tr><td colspan="7" class="tabla-vacia">Cargando...</td></tr></tbody>
+            </table>
+          </div>
         </section>
 
         <!-- ==== ESTADÍSTICAS ==== -->
@@ -269,8 +349,42 @@
 
         <!-- ==== GASTOS ==== -->
         <section class="adm-vista" id="vista-gastos">
-          <div class="adm-head"><div><h1>Gastos y balance</h1><p>Lo que sale del negocio y la ganancia real.</p></div></div>
-          <div class="adm-proximo"><i class="ti ti-wallet"></i><h3>Llega en la Fase 6</h3><p>Registra gastos (mercancía, envíos, alquiler, publicidad) y mira el balance del período.</p></div>
+          <div class="adm-head">
+            <div><h1>Gastos y balance</h1><p>Lo que entra, lo que sale y lo que queda.</p></div>
+            <div class="adm-head-acciones">
+              <button class="adm-btn-rojo" onclick="abrirGasto()"><i class="ti ti-receipt"></i> Nuevo gasto</button>
+            </div>
+          </div>
+
+          <div class="adm-kpis">
+            <div class="adm-kpi adm-kpi-ok"><span class="adm-kpi-label">Ingresos (ventas)</span><span class="adm-kpi-num" id="balanceIngresos">RD$0</span></div>
+            <div class="adm-kpi adm-kpi-alerta"><span class="adm-kpi-label">Egresos (gastos)</span><span class="adm-kpi-num" id="balanceEgresos">RD$0</span></div>
+            <div class="adm-kpi"><span class="adm-kpi-label">Balance</span><span class="adm-kpi-num" id="balanceTotal">RD$0</span></div>
+            <div class="adm-kpi adm-kpi-aviso"><span class="adm-kpi-label">Por pagar a proveedores</span><span class="adm-kpi-num" id="balancePorPagar">RD$0</span></div>
+          </div>
+
+          <div class="adm-filtros">
+            <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="gastosBuscar" placeholder="Buscar gasto o proveedor..."/></div>
+            <select id="gastosPeriodo" class="select-admin">
+              <option value="hoy">Hoy</option>
+              <option value="7">Últimos 7 días</option>
+              <option value="mes" selected>Este mes</option>
+              <option value="todo">Todo</option>
+            </select>
+            <select id="gastosCategoria" class="select-admin"><option value="">Todas las categorías</option></select>
+            <select id="gastosEstado" class="select-admin">
+              <option value="">Pagados y en deuda</option>
+              <option value="pagado">Pagados</option>
+              <option value="deuda">En deuda</option>
+            </select>
+          </div>
+
+          <div class="adm-card adm-card-tabla">
+            <table class="admin-tabla adm-tabla-resp">
+              <thead><tr><th>Gasto</th><th>Proveedor</th><th>Método</th><th>Valor</th><th>Estado</th><th></th></tr></thead>
+              <tbody id="gastosTabla"><tr><td colspan="6" class="tabla-vacia">Cargando...</td></tr></tbody>
+            </table>
+          </div>
         </section>
 
         <!-- ==== PROVEEDORES ==== -->
@@ -350,6 +464,183 @@
       </main>
     </div>
 
+    <!-- ==== MODAL CREAR VENTA (con productos o libre) ==== -->
+    <div class="prod-modal" id="ventaModal">
+      <div class="prod-modal-box adm-hoja">
+        <button class="recuperar-close" onclick="cerrarVentanaVenta()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <div class="adm-hoja-titulo"><span class="adm-hoja-icono adm-hoja-icono-verde"><i class="ti ti-cash"></i></span><h2 id="ventaTitulo">Crear venta</h2></div>
+
+        <div id="ventaPaso1">
+          <p class="adm-ayuda adm-obligatorio">Los campos marcados con <span>*</span> son obligatorios</p>
+          <div class="adm-toggle" id="ventaEstado">
+            <button type="button" data-valor="pagada" onclick="elegirEstadoVenta('pagada')">Pagada</button>
+            <button type="button" data-valor="credito" onclick="elegirEstadoVenta('credito')">A crédito</button>
+          </div>
+
+          <div class="prod-form">
+            <div class="form-group">
+              <label>Fecha de la venta <span class="adm-req">*</span></label>
+              <input type="date" id="ventaFecha"/>
+            </div>
+
+            <div id="ventaLibreCampos" hidden>
+              <div class="form-group">
+                <label>Valor <span class="adm-req">*</span></label>
+                <input type="number" id="ventaValor" min="0" step="any" placeholder="0" oninput="calcularTotalVenta()" class="adm-input-grande"/>
+              </div>
+              <div class="prod-form-row">
+                <div class="form-group">
+                  <label>Concepto</label>
+                  <input type="text" id="ventaConcepto" placeholder="Ej: Kit de regalo"/>
+                </div>
+                <div class="form-group">
+                  <label>Costo (opcional)</label>
+                  <input type="number" id="ventaCostoLibre" min="0" step="any" placeholder="Para calcular la ganancia"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="venta-resumen" id="ventaResumenProductos"></div>
+            <div class="form-group" id="ventaDescuentoGrupo">
+              <label>Descuento (RD$)</label>
+              <input type="number" id="ventaDescuento" min="0" step="any" placeholder="0" oninput="calcularTotalVenta()"/>
+            </div>
+
+            <div class="venta-total-caja">
+              <span>Valor total</span><strong id="ventaTotal">RD$0</strong>
+            </div>
+
+            <div class="form-group" id="ventaAbonoGrupo" hidden>
+              <label>Abono inicial (opcional)</label>
+              <input type="number" id="ventaAbono" min="0" step="any" placeholder="0" oninput="calcularTotalVenta()"/>
+              <small class="adm-ayuda" id="ventaSaldoTexto"></small>
+            </div>
+
+            <div class="form-group">
+              <label>Método de pago <span class="adm-req">*</span></label>
+              <div class="adm-pagos" id="ventaMetodos">
+                <button type="button" class="adm-pago" data-valor="efectivo" onclick="elegirMetodoVenta('efectivo')"><i class="ti ti-cash"></i>Efectivo</button>
+                <button type="button" class="adm-pago" data-valor="tarjeta" onclick="elegirMetodoVenta('tarjeta')"><i class="ti ti-credit-card"></i>Tarjeta</button>
+                <button type="button" class="adm-pago" data-valor="transferencia" onclick="elegirMetodoVenta('transferencia')"><i class="ti ti-building-bank"></i>Transferencia</button>
+                <button type="button" class="adm-pago" data-valor="otro" onclick="elegirMetodoVenta('otro')"><i class="ti ti-dots"></i>Otro</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Cliente</label>
+              <select id="ventaCliente" class="select-admin" style="width:100%;"></select>
+              <small class="adm-ayuda" id="ventaClienteAyuda" hidden>En una venta a crédito, elige quién queda debiendo.</small>
+            </div>
+
+            <div class="form-group">
+              <label>Nota del comprobante</label>
+              <textarea id="ventaNota" rows="2" placeholder="Opcional"></textarea>
+            </div>
+
+            <div id="ventaMsg" style="display:none;"></div>
+          </div>
+          <div class="adm-hoja-pie">
+            <button class="adm-btn-crear adm-btn-crear-verde" id="ventaCrear" onclick="crearVenta()">Crear venta <span class="venta-crear-total">RD$0</span><i class="ti ti-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <div id="ventaExito" class="venta-exito" hidden>
+          <span class="venta-exito-check"><i class="ti ti-check"></i></span>
+          <h3 id="ventaExitoNumero">Venta PR-0001</h3>
+          <strong id="ventaExitoTotal">RD$0</strong>
+          <p id="ventaExitoDetalle"></p>
+          <div class="venta-exito-acciones">
+            <button class="btn-primary" onclick="descargarComprobante(this)"><i class="ti ti-download"></i> Descargar factura</button>
+            <button class="adm-btn-wa" id="ventaExitoWA" onclick="enviarVentaWhatsApp()"><i class="ti ti-brand-whatsapp"></i> Enviar por WhatsApp</button>
+            <button class="btn-outline" onclick="nuevaVentaDesdeExito()"><i class="ti ti-plus"></i> Nueva venta</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==== MODAL VER VENTA ==== -->
+    <div class="prod-modal" id="ventaVerModal">
+      <div class="prod-modal-box" style="max-width:560px;">
+        <button class="recuperar-close" onclick="cerrarVerVenta()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <h2 id="ventaVerTitulo">Venta</h2>
+        <div id="ventaVerContenido"></div>
+        <div class="cot-ver-acciones">
+          <button class="btn-primary" onclick="descargarComprobante(this)"><i class="ti ti-download"></i> Descargar factura</button>
+          <button class="adm-btn-wa" id="ventaVerWA" onclick="enviarVentaWhatsApp()"><i class="ti ti-brand-whatsapp"></i> WhatsApp</button>
+          <button class="adm-btn-verde" id="ventaVerAbono" onclick="registrarAbonoVenta()"><i class="ti ti-cash"></i> Registrar abono</button>
+          <button class="adm-btn-peligro" id="ventaVerAnular" onclick="anularVentaActual()"><i class="ti ti-receipt-off"></i> Anular venta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==== MODAL NUEVO GASTO ==== -->
+    <div class="prod-modal" id="gastoModal">
+      <div class="prod-modal-box adm-hoja">
+        <button class="recuperar-close" onclick="cerrarGasto()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <div class="adm-hoja-titulo"><span class="adm-hoja-icono adm-hoja-icono-rojo"><i class="ti ti-receipt"></i></span><h2 id="gastoTitulo">Nuevo gasto</h2></div>
+        <p class="adm-ayuda adm-obligatorio">Los campos marcados con <span>*</span> son obligatorios</p>
+        <div class="adm-toggle" id="gastoEstado">
+          <button type="button" data-valor="pagado" onclick="elegirEstadoGasto('pagado')">Pagado</button>
+          <button type="button" data-valor="deuda" onclick="elegirEstadoGasto('deuda')">En deuda</button>
+        </div>
+        <div class="prod-form">
+          <div class="form-group">
+            <label>Fecha del gasto <span class="adm-req">*</span></label>
+            <input type="date" id="gastoFecha"/>
+          </div>
+          <div class="form-group">
+            <label>Categoría del gasto <span class="adm-req">*</span></label>
+            <select id="gastoCategoria" class="select-admin" style="width:100%;"><option value="">Selecciona una categoría</option></select>
+          </div>
+          <div class="form-group">
+            <label>Valor <span class="adm-req">*</span></label>
+            <input type="number" id="gastoValor" min="0" step="any" placeholder="0" oninput="actualizarValorGasto()" class="adm-input-grande"/>
+          </div>
+          <div class="venta-total-caja venta-total-rojo"><span>Valor total</span><strong id="gastoTotal">RD$0</strong></div>
+          <div class="form-group">
+            <label>¿Quieres darle un nombre a este gasto?</label>
+            <input type="text" id="gastoNombre" placeholder="Ej: Pedido de Eucerin"/>
+          </div>
+          <div class="form-group">
+            <label>Proveedor</label>
+            <select id="gastoProveedor" class="select-admin" style="width:100%;"></select>
+            <small class="adm-ayuda" id="gastoProvAyuda" hidden>En un gasto en deuda, elige a qué proveedor se le debe.</small>
+          </div>
+          <div class="form-group" id="gastoMetodosGrupo">
+            <label>Método de pago</label>
+            <div class="adm-pagos" id="gastoMetodos">
+              <button type="button" class="adm-pago" data-valor="efectivo" onclick="elegirMetodoGasto('efectivo')"><i class="ti ti-cash"></i>Efectivo</button>
+              <button type="button" class="adm-pago" data-valor="tarjeta" onclick="elegirMetodoGasto('tarjeta')"><i class="ti ti-credit-card"></i>Tarjeta</button>
+              <button type="button" class="adm-pago" data-valor="transferencia" onclick="elegirMetodoGasto('transferencia')"><i class="ti ti-building-bank"></i>Transferencia</button>
+              <button type="button" class="adm-pago" data-valor="otro" onclick="elegirMetodoGasto('otro')"><i class="ti ti-dots"></i>Otro</button>
+            </div>
+          </div>
+          <div id="gastoMsg" style="display:none;"></div>
+        </div>
+        <div class="adm-hoja-pie">
+          <button class="adm-btn-peligro" id="gastoEliminar" onclick="eliminarGasto()" hidden><i class="ti ti-trash"></i></button>
+          <button class="adm-btn-crear adm-btn-crear-rojo" id="gastoCrear" onclick="guardarGasto()">Guardar gasto <span class="venta-crear-total">RD$0</span><i class="ti ti-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==== MODAL TIPO DE COTIZACIÓN ==== -->
+    <div class="prod-modal" id="cotTipoModal">
+      <div class="prod-modal-box" style="max-width:520px;">
+        <button class="recuperar-close" onclick="cerrarTipoCotizacion()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <h2>Nueva cotización</h2>
+        <button class="adm-opcion" onclick="elegirTipoCotizacion('productos')">
+          <i class="ti ti-shopping-cart"></i>
+          <span><strong>Cotización con productos</strong><small>Crea una cotización seleccionando los productos de tu inventario.</small></span>
+          <i class="ti ti-chevron-right"></i>
+        </button>
+        <button class="adm-opcion" onclick="elegirTipoCotizacion('libre')">
+          <i class="ti ti-list"></i>
+          <span><strong>Cotización libre</strong><small>Crea una cotización sin seleccionar productos de tu inventario.</small></span>
+          <i class="ti ti-chevron-right"></i>
+        </button>
+      </div>
+    </div>
     <!-- ==== MODAL CONTACTO (cliente / proveedor) ==== -->
     <div class="prod-modal" id="contactoModal">
       <div class="prod-modal-box" style="max-width:540px;">
@@ -417,7 +708,7 @@
             </div>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" id="cotProductosGrupo">
             <label>Productos *</label>
             <div class="cot-buscador">
               <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="cotProdBuscar" placeholder="Escribe para buscar un producto..." autocomplete="off"/></div>
@@ -425,6 +716,16 @@
             </div>
           </div>
           <div class="cot-items" id="cotItems"></div>
+          <div id="cotLibreCampos" hidden>
+            <div class="form-group">
+              <label>Valor de la cotización *</label>
+              <input type="number" id="cotValorLibre" min="0" step="any" placeholder="0" oninput="actualizarTotalesCot()" class="adm-input-grande"/>
+            </div>
+            <div class="form-group">
+              <label>Concepto</label>
+              <input type="text" id="cotConceptoLibre" placeholder="Escribe la descripción de la cotización"/>
+            </div>
+          </div>
 
           <div class="prod-form-row">
             <div class="form-group">
@@ -432,8 +733,14 @@
               <input type="number" id="cotDescuento" min="0" placeholder="0" oninput="actualizarTotalesCot()"/>
             </div>
             <div class="form-group">
-              <label>Válida hasta</label>
-              <input type="date" id="cotValida"/>
+              <label>Vence</label>
+              <div class="adm-chips-opcion" id="cotVenceChips">
+                <button type="button" data-dias="7" onclick="elegirVencimientoCot(7)">1 semana</button>
+                <button type="button" data-dias="15" onclick="elegirVencimientoCot(15)">15 días</button>
+                <button type="button" data-dias="30" onclick="elegirVencimientoCot(30)">1 mes</button>
+                <button type="button" data-dias="0" onclick="elegirVencimientoCot(0)">No expira</button>
+              </div>
+              <input type="date" id="cotValida" onchange="marcarChipVencimiento()"/>
             </div>
           </div>
           <div class="form-group">
@@ -464,6 +771,7 @@
         <div class="cot-ver-acciones">
           <button class="btn-primary" id="cotVerPDF" onclick="descargarPDFCot()"><i class="ti ti-download"></i> Descargar PDF</button>
           <button class="adm-btn-wa" id="cotVerWhatsApp" onclick="enviarWhatsAppCot()"><i class="ti ti-brand-whatsapp"></i> Enviar por WhatsApp</button>
+          <button class="adm-btn-verde" id="cotVerVender" onclick="convertirCotEnVenta()"><i class="ti ti-shopping-bag"></i> Convertir en venta</button>
           <button class="btn-outline" onclick="editarCotizacion()"><i class="ti ti-edit"></i> Editar</button>
           <button class="adm-btn-peligro" onclick="eliminarCotizacion()"><i class="ti ti-trash"></i> Eliminar</button>
         </div>
@@ -624,19 +932,22 @@
 
   </div>
 
-  <script type="module" src="Js/firebase.js?v=20261023"></script>
-  <script src="Js/productos-data.js?v=20261023"></script>
-  <script src="Js/catalogo.js?v=20261023"></script>
-  <script src="Js/admin-ui.js?v=20261023"></script>
-  <script src="Js/admin-inicio.js?v=20261023"></script>
-  <script src="Js/admin-suscriptores.js?v=20261023"></script>
-  <script src="Js/admin-inventario.js?v=20261023"></script>
-  <script src="Js/admin-pedidos.js?v=20261023"></script>
-  <script src="Js/admin-prettypoints.js?v=20261023"></script>
-  <script type="module" src="Js/firebase-admin.js?v=20261023"></script>
-  <script src="Js/documento-pdf.js?v=20261023"></script>
-  <script src="Js/clientes-treinta.js?v=20261023"></script>
-  <script src="Js/admin-contactos.js?v=20261023"></script>
-  <script src="Js/admin-cotizaciones.js?v=20261023"></script>
+  <script type="module" src="Js/firebase.js?v=20261024"></script>
+  <script src="Js/productos-data.js?v=20261024"></script>
+  <script src="Js/catalogo.js?v=20261024"></script>
+  <script src="Js/admin-ui.js?v=20261024"></script>
+  <script src="Js/admin-inicio.js?v=20261024"></script>
+  <script src="Js/admin-suscriptores.js?v=20261024"></script>
+  <script src="Js/admin-inventario.js?v=20261024"></script>
+  <script src="Js/admin-pedidos.js?v=20261024"></script>
+  <script src="Js/admin-prettypoints.js?v=20261024"></script>
+  <script type="module" src="Js/firebase-admin.js?v=20261024"></script>
+  <script src="Js/documento-pdf.js?v=20261024"></script>
+  <script src="Js/clientes-treinta.js?v=20261024"></script>
+  <script src="Js/admin-contactos.js?v=20261024"></script>
+  <script src="Js/admin-cotizaciones.js?v=20261024"></script>
+  <script src="Js/costos-treinta.js?v=20261024"></script>
+  <script src="Js/admin-ventas.js?v=20261024"></script>
+  <script src="Js/admin-gastos.js?v=20261024"></script>
 </body>
 </html>

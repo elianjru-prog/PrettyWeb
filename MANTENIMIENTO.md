@@ -16,9 +16,9 @@ repetidas carguen al instante, pero tiene una condición:
 > en los HTML, los visitantes van a seguir viendo la versión vieja por
 > hasta un año.
 
-El `?v=` es la fecha (ej. `?v=20261023`). Al cambiar algo, ponle la fecha
+El `?v=` es la fecha (ej. `?v=20261024`). Al cambiar algo, ponle la fecha
 del día a todos. En VS Code: Buscar y reemplazar en la carpeta (`Ctrl+Shift+H`)
-`?v=20261023` → `?v=<fecha de hoy>`.
+`?v=20261024` → `?v=<fecha de hoy>`.
 
 Los HTML no tienen este problema: se revisan en cada visita, así que un
 deploy se ve de inmediato.
@@ -57,6 +57,19 @@ Cada vez que se abre Clientes (o Cotizaciones), el panel pasa a la lista a
 toda persona registrada en la página, con su celular y correo. Los 67
 clientes de Treinta se importaron una sola vez (marca en
 `config/importaciones`), sin celular porque Treinta no lo exporta.
+
+### Ventas, costos y facturas
+- **Costos:** viven en la colección privada `costos` (nunca en `productos`,
+  que es pública). Los de Treinta (195 productos, con código de barras) se
+  copiaron una sola vez (`config/importaciones.costosTreinta`).
+- **Vender:** al registrar una venta, en una sola transacción se guarda la
+  venta, se descuenta el stock y se anota el movimiento. Anularla devuelve
+  el stock. Cada venta guarda el costo del momento, así la ganancia no
+  cambia si después se actualiza un costo.
+- **Factura:** número consecutivo `PR-0001` (`config/contadores.venta`).
+  Las cotizaciones usan `COT-0001` (`config/contadores.cotizacion`).
+- **Lector de código de barras:** en Vender, escanear con el cursor en el
+  buscador agrega el producto (el lector "escribe" el código y da Enter).
 
 ---
 

@@ -1,6 +1,6 @@
 /* ===========================
    PRETTY ROOM - ICONOS.CSS  (archivo GENERADO, no editar a mano)
-   Subconjunto de Tabler Icons v2.47.0 con SOLO los 74 íconos que usa
+   Subconjunto de Tabler Icons v2.47.0 con SOLO los 81 íconos que usa
    el sitio (la fuente completa trae más de 5.000 y pesa 760 KB).
    Para agregar íconos: _herramientas/iconos/regenerar_iconos.py
    =========================== */
@@ -9,18 +9,20 @@
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("../Fonts/tabler-icons-subset.woff2?v=542534dd") format("woff2");
+  src: url("../Fonts/tabler-icons-subset.woff2?v=66b47e33") format("woff2");
 }
 .ti{font-family:"tabler-icons" !important;speak:none;font-style:normal;font-weight:normal;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .ti-alert-circle:before{content:"\ea05"}
 .ti-alert-triangle:before{content:"\ea06"}
 .ti-arrow-left:before{content:"\ea19"}
 .ti-arrow-right:before{content:"\ea1f"}
+.ti-barcode:before{content:"\ebc6"}
 .ti-box:before{content:"\ea45"}
 .ti-brand-facebook:before{content:"\ec1a"}
 .ti-brand-instagram:before{content:"\ec20"}
 .ti-brand-tiktok:before{content:"\ec73"}
 .ti-brand-whatsapp:before{content:"\ec74"}
+.ti-building-bank:before{content:"\ebe2"}
 .ti-building-store:before{content:"\ea4e"}
 .ti-cash:before{content:"\ea55"}
 .ti-chart-bar:before{content:"\ea59"}
@@ -30,7 +32,9 @@
 .ti-chevron-up:before{content:"\ea62"}
 .ti-circle-check:before{content:"\ea67"}
 .ti-clock:before{content:"\ea70"}
+.ti-credit-card:before{content:"\ea84"}
 .ti-device-floppy:before{content:"\eb62"}
+.ti-dots:before{content:"\ea95"}
 .ti-download:before{content:"\ea96"}
 .ti-edit:before{content:"\ea98"}
 .ti-external-link:before{content:"\ea99"}
@@ -44,6 +48,7 @@
 .ti-info-circle:before{content:"\eac5"}
 .ti-layout-dashboard:before{content:"\f02c"}
 .ti-link-off:before{content:"\f402"}
+.ti-list:before{content:"\eb6b"}
 .ti-loader-2:before{content:"\f226"}
 .ti-lock:before{content:"\eae2"}
 .ti-lock-check:before{content:"\f926"}
@@ -54,6 +59,7 @@
 .ti-mail-forward:before{content:"\eeac"}
 .ti-menu-2:before{content:"\ec42"}
 .ti-message-circle-heart:before{content:"\f978"}
+.ti-minus:before{content:"\eaf2"}
 .ti-mood-empty:before{content:"\eeb5"}
 .ti-mood-sad:before{content:"\eaf6"}
 .ti-package:before{content:"\eaff"}
@@ -62,6 +68,7 @@
 .ti-photo-off:before{content:"\ecf6"}
 .ti-plus:before{content:"\eb0b"}
 .ti-receipt:before{content:"\edfd"}
+.ti-receipt-off:before{content:"\edfb"}
 .ti-refresh:before{content:"\eb13"}
 .ti-report-money:before{content:"\eecd"}
 .ti-search:before{content:"\eb1c"}

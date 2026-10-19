@@ -47,6 +47,8 @@
    ESTRUCTURA
    =========================== */
 .adm { display: flex; min-height: 100vh; }
+/* Lo que el código marca como oculto, se oculta siempre (aunque su clase diga display:flex) */
+.adm [hidden] { display: none !important; }
 
 .adm-menu {
   position: fixed;
@@ -771,6 +773,375 @@ a.adm-fila:hover { background: var(--pink-50); border-radius: 10px; }
   .adm-btn-peligro { margin-right: 0; }
 }
 
+/* ===========================
+   BOTONES CON BRILLO (verde = vender, rojo = gasto)
+   =========================== */
+.adm-body { --adm-btn-verde: #1A9A5E; --adm-btn-verde-osc: #13804C; --adm-btn-rojo: #D9483C; --adm-btn-rojo-osc: #BD3A2F; }
+
+.adm-btn-verde, .adm-btn-rojo, .adm .btn-primary, .adm-btn-wa {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 22px;
+  border-radius: 14px;
+  border: none;
+  font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease, background-color .22s ease;
+}
+.adm-btn-verde { background: var(--adm-btn-verde); color: #fff; box-shadow: 0 4px 14px rgba(26, 154, 94, .22); }
+.adm-btn-rojo  { background: var(--adm-btn-rojo);  color: #fff; box-shadow: 0 4px 14px rgba(217, 72, 60, .22); }
+.adm .btn-primary { border-radius: 14px; box-shadow: 0 4px 14px rgba(168, 111, 106, .22); }
+.adm-btn-wa { box-shadow: 0 4px 14px rgba(37, 211, 102, .22); }
+
+.adm-btn-verde:hover { background: var(--adm-btn-verde-osc); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(26, 154, 94, .38); }
+.adm-btn-rojo:hover  { background: var(--adm-btn-rojo-osc);  transform: translateY(-2px); box-shadow: 0 12px 28px rgba(217, 72, 60, .38); }
+.adm .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(168, 111, 106, .38); }
+.adm-btn-wa:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(37, 211, 102, .38); }
+.adm-btn-verde:active, .adm-btn-rojo:active, .adm .btn-primary:active, .adm-btn-wa:active { transform: translateY(0) scale(.98); }
+.adm-btn-verde i, .adm-btn-rojo i { font-size: 18px; transition: transform .22s ease; }
+.adm-btn-verde:hover i, .adm-btn-rojo:hover i { transform: scale(1.12); }
+.adm-btn-verde[hidden], .adm-btn-rojo[hidden] { display: none; }
+
+.adm-kpi-sub { font-size: 12px; color: var(--gray-400); }
+
+/* ===========================
+   PUNTO DE VENTA (Vender)
+   =========================== */
+.pos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 18px;
+  align-items: start;
+}
+.pos-catalogo { min-width: 0; }
+.pos-catalogo .adm-buscar { width: 100%; }
+
+.pos-marcas {
+  display: flex; gap: 8px;
+  overflow-x: auto;
+  padding: 12px 2px 10px;
+  scrollbar-width: thin;
+  scroll-padding-inline: 2px;
+}
+.pos-marca {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--gray-200);
+  background: var(--white);
+  font-family: var(--font-body); font-size: 13px; color: var(--gray-600);
+  cursor: pointer;
+  transition: all .18s ease;
+}
+.pos-marca:hover { border-color: var(--pink-400); color: var(--gray-800); }
+.pos-marca.activa { background: var(--pink-400); border-color: var(--pink-400); color: var(--pink-text); font-weight: 600; }
+
+.pos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+.pos-prod {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px 12px 12px;
+  background: var(--white);
+  border: 1.5px solid var(--adm-borde);
+  border-radius: 18px;
+  font-family: var(--font-body);
+  text-align: center;
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease, border-color .2s ease;
+}
+.pos-prod:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(168, 111, 106, .16); border-color: var(--pink-200); }
+.pos-prod:active { transform: scale(.97); }
+.pos-prod-en { border-color: var(--adm-btn-verde); box-shadow: 0 0 0 3px rgba(26, 154, 94, .12); }
+.pos-prod-img { width: 100%; height: 108px; display: flex; align-items: center; justify-content: center; color: var(--gray-400); font-size: 28px; }
+.pos-prod-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pos-prod-sin .pos-prod-img img { opacity: .55; }
+.pos-prod-precio { font-size: 15.5px; font-weight: 700; color: var(--gray-800); }
+.pos-prod-nombre {
+  font-size: 12.5px; color: var(--gray-600); line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 34px;
+}
+.pos-stock { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.pos-stock-ok { background: var(--adm-verde-bg); color: var(--adm-verde); }
+.pos-stock-no { background: var(--adm-rojo-bg); color: var(--adm-rojo); }
+.pos-prod-aviso { position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--adm-rojo-bg); color: var(--adm-rojo); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.pos-prod-cant {
+  position: absolute; top: 8px; right: 8px;
+  min-width: 24px; height: 24px; padding: 0 7px;
+  border-radius: 12px;
+  background: var(--adm-btn-verde); color: #fff;
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Canasta */
+.pos-canasta {
+  position: sticky; top: 20px;
+  background: var(--white);
+  border: 1px solid var(--adm-borde);
+  border-radius: 20px;
+  display: flex; flex-direction: column;
+  max-height: calc(100vh - 40px);
+  overflow: hidden;
+}
+.pos-canasta-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; }
+.pos-canasta-head h3 { font-size: 15px; font-weight: 600; }
+.pos-canasta-cerrar { display: none; }
+.pos-items { flex: 1; overflow-y: auto; padding: 0 12px; min-height: 220px; }
+.pos-item { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--gray-100); }
+.pos-item-img { width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; background: var(--gray-50); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pos-item-img img { width: 100%; height: 100%; object-fit: contain; }
+.pos-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pos-item-info strong { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pos-item-precio { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--gray-400); }
+.pos-item-precio input {
+  width: 82px; padding: 3px 6px;
+  border: 1px solid transparent; border-radius: 6px;
+  font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--gray-800);
+  background: var(--gray-50);
+}
+.pos-item-precio input:hover, .pos-item-precio input:focus { border-color: var(--pink-200); outline: none; background: var(--white); }
+.pos-item-cant { display: flex; align-items: center; gap: 6px; }
+.pos-item-cant button {
+  width: 28px; height: 28px; border-radius: 8px;
+  border: 1.5px solid var(--gray-200); background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gray-600); cursor: pointer; font-size: 14px;
+}
+.pos-item-cant button:hover { border-color: var(--pink-400); color: var(--pink-800); }
+.pos-item-cant span { min-width: 18px; text-align: center; font-weight: 600; font-size: 14px; }
+
+.pos-vacia { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 40px 18px; color: var(--gray-400); }
+.pos-vacia-icono { width: 76px; height: 76px; border-radius: 50%; background: var(--pink-50); color: var(--pink-800); display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 4px; }
+.pos-vacia strong { color: var(--gray-800); font-size: 15px; }
+.pos-vacia p { font-size: 13px; line-height: 1.5; }
+
+.pos-continuar, .pos-barra {
+  display: flex; align-items: center; gap: 12px;
+  margin: 12px;
+  padding: 14px 16px;
+  border: none; border-radius: 16px;
+  background: var(--adm-btn-verde); color: #fff;
+  font-family: var(--font-body); font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.pos-continuar:hover:not(:disabled), .pos-barra:hover { background: var(--adm-btn-verde-osc); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(26, 154, 94, .35); }
+.pos-continuar:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; }
+.pos-cont-n { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 8px; background: rgba(255, 255, 255, .22); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.pos-cont-texto { flex: 1; text-align: left; }
+.pos-barra, .pos-velo { display: none; }
+
+/* ===========================
+   VENTANAS TIPO HOJA (crear venta / gasto)
+   =========================== */
+.adm-hoja { max-width: 520px; padding: 26px 26px 0; display: flex; flex-direction: column; }
+.adm-hoja-titulo { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.adm-hoja-titulo h2 { margin: 0 !important; }
+.adm-hoja-icono { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.adm-hoja-icono-verde { background: var(--adm-verde-bg); color: var(--adm-btn-verde); }
+.adm-hoja-icono-rojo { background: var(--adm-rojo-bg); color: var(--adm-btn-rojo); }
+.adm-obligatorio { margin: 4px 0 14px; display: block; }
+.adm-obligatorio span, .adm-req { color: var(--adm-btn-rojo); }
+
+.adm-hoja-pie {
+  position: sticky; bottom: 0;
+  display: flex; gap: 10px;
+  margin: 8px -26px 0;
+  padding: 14px 26px 22px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--white) 28%);
+}
+.adm-hoja-pie .adm-btn-peligro { margin: 0; padding: 0 16px; }
+
+.adm-toggle {
+  display: grid; grid-template-columns: 1fr 1fr;
+  padding: 5px; gap: 4px;
+  border: 1.5px solid var(--gray-200); border-radius: 14px;
+  margin-bottom: 18px;
+}
+.adm-toggle button {
+  padding: 10px; border: none; border-radius: 10px;
+  background: none;
+  font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--gray-600);
+  cursor: pointer; transition: all .2s ease;
+}
+.adm-toggle button:hover { background: var(--gray-50); }
+#ventaEstado button.activo { background: var(--adm-btn-verde); color: #fff; box-shadow: 0 4px 12px rgba(26, 154, 94, .28); }
+#gastoEstado button.activo { background: var(--adm-btn-verde); color: #fff; box-shadow: 0 4px 12px rgba(26, 154, 94, .28); }
+#ventaEstado button[data-valor="credito"].activo,
+#gastoEstado button[data-valor="deuda"].activo { background: #E39B2D; box-shadow: 0 4px 12px rgba(227, 155, 45, .3); }
+
+.adm-pagos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.adm-pago {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px 6px;
+  border: 1.5px solid var(--gray-200); border-radius: 14px;
+  background: var(--white);
+  font-family: var(--font-body); font-size: 12.5px; font-weight: 500; color: var(--gray-600);
+  cursor: pointer; transition: all .18s ease;
+}
+.adm-pago i { font-size: 22px; color: var(--gray-600); }
+.adm-pago:hover { border-color: var(--pink-400); transform: translateY(-1px); }
+.adm-pago.activo { border-color: var(--adm-btn-verde); color: var(--gray-800); box-shadow: 0 0 0 3px rgba(26, 154, 94, .12); }
+.adm-pago.activo i { color: var(--adm-btn-verde); }
+.adm-pago.activo::after {
+  content: "✓";
+  position: absolute; top: -1px; right: -1px;
+  width: 22px; height: 22px;
+  border-radius: 0 12px 0 10px;
+  background: var(--adm-btn-verde); color: #fff;
+  font-size: 12px; display: flex; align-items: center; justify-content: center;
+}
+
+.prod-form .adm-input-grande { font-size: 22px; font-weight: 600; text-align: right; padding: 12px 14px; }
+.venta-total-caja {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; margin: -4px 0 16px;
+  border-radius: 12px;
+  background: var(--adm-verde-bg);
+  font-size: 13.5px; color: var(--gray-600);
+}
+.venta-total-caja strong { font-size: 20px; color: var(--adm-btn-verde); }
+.venta-total-rojo { background: var(--adm-rojo-bg); }
+.venta-total-rojo strong { color: var(--adm-btn-rojo); }
+.venta-resumen { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; max-height: 150px; overflow-y: auto; }
+.venta-resumen:empty { display: none; }
+.venta-resumen > div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--gray-600); padding: 4px 0; border-bottom: 1px dashed var(--gray-100); }
+.venta-resumen > div span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.adm-btn-crear {
+  flex: 1;
+  display: flex; align-items: center; gap: 10px;
+  padding: 15px 18px;
+  border: none; border-radius: 16px;
+  color: #fff;
+  font-family: var(--font-body); font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.adm-btn-crear .venta-crear-total { margin-left: auto; }
+.adm-btn-crear-verde { background: var(--adm-btn-verde); }
+.adm-btn-crear-verde:hover:not(:disabled) { background: var(--adm-btn-verde-osc); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(26, 154, 94, .35); }
+.adm-btn-crear-rojo { background: var(--adm-btn-rojo); }
+.adm-btn-crear-rojo:hover:not(:disabled) { background: var(--adm-btn-rojo-osc); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(217, 72, 60, .35); }
+.adm-btn-crear:disabled { opacity: .6; cursor: wait; }
+
+.venta-exito { text-align: center; padding: 18px 0 26px; }
+.venta-exito-check {
+  width: 74px; height: 74px; margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--adm-btn-verde); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px;
+  box-shadow: 0 12px 30px rgba(26, 154, 94, .35);
+  animation: admPop .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes admPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.venta-exito h3 { font-family: var(--font-display); font-size: 26px; font-weight: 500; }
+.venta-exito > strong { display: block; font-size: 30px; color: var(--adm-btn-verde); margin: 4px 0; }
+.venta-exito p { color: var(--gray-400); font-size: 14px; }
+.venta-exito-acciones { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.venta-exito-acciones > * { justify-content: center; padding: 13px; }
+
+.venta-ganancia { color: var(--adm-btn-verde); font-weight: 600; }
+.venta-abonos { margin: 10px 0; font-size: 13px; }
+.venta-abonos > div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--gray-100); color: var(--gray-600); }
+
+.adm-fila-anulada td { opacity: .55; }
+.adm-fila-anulada td:first-child .adm-tabla-nombre { text-decoration: line-through; }
+.gasto-valor { color: var(--adm-btn-rojo); }
+.balance-negativo { color: var(--adm-btn-rojo) !important; }
+.adm-chip-btn { border: none; cursor: pointer; font-family: var(--font-body); }
+.adm-chip-btn:hover { filter: brightness(.95); }
+.adm-saldo-debe { display: inline-flex; align-items: center; gap: 8px; color: #B7791F; font-weight: 600; }
+.adm-saldo-debe i { width: 28px; height: 28px; border-radius: 50%; background: var(--adm-ambar-bg); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+
+/* Elegir tipo de cotización */
+.adm-opcion {
+  width: 100%;
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px;
+  margin-top: 12px;
+  border: 1.5px solid var(--gray-200); border-radius: 16px;
+  background: var(--white);
+  font-family: var(--font-body); text-align: left;
+  cursor: pointer; transition: all .2s ease;
+}
+.adm-opcion:hover { border-color: var(--pink-400); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(168, 111, 106, .14); }
+.adm-opcion > i:first-child { font-size: 24px; color: var(--pink-800); }
+.adm-opcion > i:last-child { margin-left: auto; color: var(--gray-400); }
+.adm-opcion span { display: flex; flex-direction: column; gap: 3px; }
+.adm-opcion strong { font-size: 15px; color: var(--gray-800); }
+.adm-opcion small { font-size: 13px; color: var(--gray-400); }
+
+.adm-chips-opcion { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.adm-chips-opcion button {
+  padding: 6px 12px; border-radius: 8px;
+  border: 1.5px solid var(--gray-200); background: var(--white);
+  font-family: var(--font-body); font-size: 12.5px; color: var(--gray-600);
+  cursor: pointer; transition: all .15s ease;
+}
+.adm-chips-opcion button:hover { border-color: var(--pink-400); }
+.adm-chips-opcion button.activo { background: var(--pink-400); border-color: var(--pink-400); color: var(--pink-text); font-weight: 600; }
+#cotProductosGrupo[hidden], #cotItems[hidden], #cotLibreCampos[hidden],
+#ventaLibreCampos[hidden], #ventaAbonoGrupo[hidden], #ventaDescuentoGrupo[hidden], #gastoMetodosGrupo[hidden],
+#ventaPaso1[hidden], #ventaExito[hidden], .adm-ayuda[hidden], .pos-barra[hidden] { display: none !important; }
+
+@media (max-width: 1100px) {
+  .pos { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+
+@media (max-width: 1024px) {
+  .pos { grid-template-columns: minmax(0, 1fr); }
+  /* La canasta pasa a ser una hoja que sube desde abajo */
+  .pos-canasta {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    max-height: 82vh;
+    border-radius: 24px 24px 0 0;
+    transform: translateY(105%);
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+    z-index: 70;
+    box-shadow: 0 -10px 40px rgba(61, 50, 48, .18);
+  }
+  .pos-canasta-abierta .pos-canasta { transform: none; }
+  .pos-canasta-cerrar {
+    display: flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border: none; border-radius: 50%;
+    background: var(--gray-50); color: var(--gray-600); font-size: 17px; cursor: pointer;
+  }
+  .pos-canasta-head { gap: 10px; }
+  .pos-canasta-head h3 { margin-right: auto; }
+  .pos-velo {
+    display: block; position: fixed; inset: 0; z-index: 65;
+    background: rgba(61, 50, 48, .3);
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .pos-canasta-abierta .pos-velo { opacity: 1; pointer-events: auto; }
+  .pos-barra {
+    display: flex;
+    position: fixed; left: 12px; right: 12px; bottom: 12px;
+    margin: 0;
+    z-index: 50;
+    box-shadow: 0 10px 30px rgba(26, 154, 94, .4);
+  }
+  #vista-vender { padding-bottom: 70px; }
+}
+
+@media (max-width: 600px) {
+  .pos-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pos-prod-img { height: 92px; }
+  .adm-pagos { grid-template-columns: 1fr 1fr; }
+  .adm-hoja { padding: 22px 18px 0; }
+  .adm-hoja-pie { margin: 8px -18px 0; padding: 12px 18px 18px; }
+  .adm-head-acciones .adm-btn-verde, .adm-head-acciones .adm-btn-rojo { padding: 11px 12px; font-size: 13.5px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .adm-vista.activa, .adm-menu, .adm-velo, .adm .img-card { animation: none; transition: none; }
+  .adm-vista.activa, .adm-menu, .adm-velo, .adm .img-card, .pos-prod, .pos-canasta, .venta-exito-check, .adm-btn-verde, .adm-btn-rojo, .adm .btn-primary { animation: none; transition: none; transform: none !important; }
 }

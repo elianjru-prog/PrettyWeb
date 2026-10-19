@@ -119,13 +119,40 @@ function renderCotizaciones() {
 // ===========================
 // FORMULARIO (crear / editar)
 // ===========================
-window.abrirFormCotizacion = async function(id) {
+let cotTipo = 'productos';    // 'productos' | 'libre'
+
+// "Crear cotización" primero pregunta el tipo (como Treinta)
+window.abrirTipoCotizacion = function() { document.getElementById('cotTipoModal').classList.add('open'); };
+window.cerrarTipoCotizacion = function() { document.getElementById('cotTipoModal').classList.remove('open'); };
+window.elegirTipoCotizacion = function(tipo) { cerrarTipoCotizacion(); abrirFormCotizacion(null, tipo); };
+
+window.elegirVencimientoCot = function(dias) {
+  document.getElementById('cotValida').value = dias ? new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10) : '';
+  marcarChipVencimiento(dias);
+};
+window.marcarChipVencimiento = function(dias) {
+  if (dias === undefined) {
+    const v = document.getElementById('cotValida').value;
+    dias = v ? Math.round((new Date(v + 'T12:00:00') - new Date(new Date().toDateString() + ' 12:00')) / 864e5) : 0;
+  }
+  document.querySelectorAll('#cotVenceChips button').forEach(b => b.classList.toggle('activo', Number(b.dataset.dias) === dias));
+};
+
+window.abrirFormCotizacion = async function(id, tipo) {
+  if (!id && !tipo) return abrirTipoCotizacion();
   await llenarSelectsClientes();
   cotEditando = id || null;
   const c = id ? cotizacionesData.find(x => x.id === id) : null;
-  cotItems = c ? (c.items || []).map(it => ({ ...it })) : [];
+  cotTipo = c ? (c.tipo || 'productos') : tipo;
+  const libre = cotTipo === 'libre';
+  cotItems = c && !libre ? (c.items || []).map(it => ({ ...it })) : [];
+  document.getElementById('cotProductosGrupo').hidden = libre;
+  document.getElementById('cotItems').hidden = libre;
+  document.getElementById('cotLibreCampos').hidden = !libre;
+  document.getElementById('cotValorLibre').value = c && libre ? (c.subtotal || '') : '';
+  document.getElementById('cotConceptoLibre').value = c && libre ? ((c.items[0] || {}).nombre || '') : '';
 
-  document.getElementById('cotFormTitulo').textContent = c ? `Editar ${numeroCot(c.numero)}` : 'Crear cotización';
+  document.getElementById('cotFormTitulo').textContent = c ? `Editar ${numeroCot(c.numero)}` : (libre ? 'Nueva cotización libre' : 'Crear cotización');
   const sel = document.getElementById('cotCliente');
   if (c && c.clienteId && [...sel.options].some(o => o.value === c.clienteId)) sel.value = c.clienteId;
   else sel.value = c ? '__otro__' : '';
@@ -133,8 +160,8 @@ window.abrirFormCotizacion = async function(id) {
   document.getElementById('cotClienteTelefono').value = c && !c.clienteId ? (c.clienteTelefono || '') : '';
   cambioClienteCot();
 
-  const enSiete = new Date(Date.now() + 7 * 864e5);
-  document.getElementById('cotValida').value = c ? (c.validaHasta || '') : enSiete.toISOString().slice(0, 10);
+  if (c) { document.getElementById('cotValida').value = c.validaHasta || ''; marcarChipVencimiento(); }
+  else elegirVencimientoCot(7);
   document.getElementById('cotDescuento').value = c && c.descuento ? c.descuento : '';
   document.getElementById('cotNotas').value = c ? (c.notas || '') : '';
   document.getElementById('cotProdBuscar').value = '';
@@ -210,8 +237,16 @@ function renderItemsCot() {
   actualizarTotalesCot();
 }
 
+// Líneas que valen para guardar: productos, o una sola línea en la libre
+function lineasCot() {
+  if (cotTipo !== 'libre') return cotItems;
+  const valor = Math.max(0, parseFloat(document.getElementById('cotValorLibre').value) || 0);
+  const concepto = document.getElementById('cotConceptoLibre').value.trim() || 'Cotización';
+  return valor ? [{ id: '', nombre: concepto, marca: '', precio: valor, cantidad: 1 }] : [];
+}
+
 function actualizarTotalesCot() {
-  const sub = subtotalCot(cotItems);
+  const sub = subtotalCot(lineasCot());
   const desc = Math.min(sub, Math.max(0, parseFloat(document.getElementById('cotDescuento').value) || 0));
   document.getElementById('cotSubtotal').textContent = fmtRD(sub);
   document.getElementById('cotTotalForm').textContent = fmtRD(sub - desc);
@@ -238,14 +273,16 @@ window.guardarCotizacion = async function() {
   } else {
     return error('Selecciona un cliente.');
   }
-  if (!cotItems.length) return error('Agrega al menos un producto.');
-  if (cotItems.some(it => !(it.precio > 0))) return error('Hay productos con precio en 0. Escribe el precio.');
+  const lineas = lineasCot();
+  if (!lineas.length) return error(cotTipo === 'libre' ? 'Escribe el valor de la cotización.' : 'Agrega al menos un producto.');
+  if (lineas.some(it => !(it.precio > 0))) return error('Hay productos con precio en 0. Escribe el precio.');
 
-  const sub = subtotalCot(cotItems);
+  const sub = subtotalCot(lineas);
   const descuento = Math.min(sub, Math.max(0, parseFloat(document.getElementById('cotDescuento').value) || 0));
   const datos = {
     clienteId, clienteNombre, clienteTelefono, clienteDocumento,
-    items: cotItems.map(it => ({ id: it.id, nombre: it.nombre, marca: it.marca, precio: Number(it.precio), cantidad: Number(it.cantidad) })),
+    tipo: cotTipo,
+    items: lineas.map(it => ({ id: it.id || '', nombre: it.nombre, marca: it.marca || '', precio: Number(it.precio), cantidad: Number(it.cantidad) })),
     subtotal: sub,
     descuento,
     total: sub - descuento,
@@ -313,6 +350,7 @@ window.verCotizacion = function(id) {
       </select>
     </label>`;
   document.getElementById('cotVerWhatsApp').hidden = !numeroWhatsApp(c.clienteTelefono);
+  document.getElementById('cotVerVender').hidden = c.estado === 'rechazada';
   document.getElementById('cotVerModal').classList.add('open');
 };
 
@@ -381,4 +419,25 @@ window.eliminarCotizacion = async function() {
   renderCotizaciones();
   cerrarVerCotizacion();
   admAviso('Cotización eliminada');
+};
+
+// Convertir en venta: los productos pasan a la canasta de Vender (o, si es
+// libre, se abre la venta libre con el valor) y la cotización queda aceptada.
+window.convertirCotEnVenta = async function() {
+  const c = cotViendo;
+  cerrarVerCotizacion();
+  if ((c.tipo || 'productos') === 'libre') {
+    await abrirVentaLibre();
+    document.getElementById('ventaValor').value = c.total;
+    document.getElementById('ventaConcepto').value = (c.items[0] || {}).nombre || '';
+    if (c.clienteId) document.getElementById('ventaCliente').value = c.clienteId;
+    calcularTotalVenta();
+  } else {
+    const n = cotizacionACanasta(c);
+    admAviso(n ? `${n} ${n === 1 ? 'producto pasó' : 'productos pasaron'} a la canasta` : 'Los productos de esta cotización ya no están en el inventario', n ? 'success' : 'error');
+  }
+  if (c.estado !== 'aceptada') {
+    const ok = await adminGuardar('cotizaciones', { estado: 'aceptada' }, c.id);
+    if (ok) { c.estado = 'aceptada'; renderCotizaciones(); }
+  }
 };

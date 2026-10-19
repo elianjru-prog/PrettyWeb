@@ -51,8 +51,10 @@ async function renderInicio() {
     }).join('') : '<p class="adm-vacio-mini">Todavía no hay pedidos desde la página.</p>';
   });
 
-  // Suscriptores
-  esperarFuncion('obtenerSuscriptores').then(f => f()).then(lista => {
-    document.getElementById('kpiSuscriptores').textContent = lista.length;
-  });
+  // Ventas de hoy
+  if (window.cargarVentas) cargarVentas().then(ventas => {
+    const hoy = ventas.filter(v => !v.anulada && enPeriodo(v.fecha, 'hoy'));
+    document.getElementById('kpiVentasHoy').textContent = fmtRD(hoy.reduce((s, v) => s + v.total, 0));
+    document.getElementById('kpiVentasHoyN').innerHTML = `${hoy.length} ${hoy.length === 1 ? 'venta' : 'ventas'} <i class="ti ti-arrow-right"></i>`;
+  }).catch(() => { document.getElementById('kpiVentasHoy').textContent = fmtRD(0); });
 }

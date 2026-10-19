@@ -68,7 +68,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') admMenuCerra
 // ===========================
 window.fmtRD = function(n) {
   const v = Number(n) || 0;
-  return 'RD$' + v.toLocaleString('es-DO', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const abs = Math.abs(v);
+  return (v < 0 ? '-' : '') + 'RD$' + abs.toLocaleString('es-DO', { minimumFractionDigits: abs % 1 ? 2 : 0, maximumFractionDigits: 2 });
 };
 
 window.fmtFecha = function(valor, conHora) {
