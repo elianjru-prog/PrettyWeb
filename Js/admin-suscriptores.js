@@ -21,7 +21,7 @@ function renderStatsSuscriptores(lista) {
 function renderTablaSuscriptores(lista) {
   const tbody = document.getElementById('tablaSuscriptores');
   if (lista.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="tabla-vacia">Aún no hay suscriptores.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="tabla-vacia">Aún no hay suscriptores.</td></tr>`;
     return;
   }
   tbody.innerHTML = lista.map(s => `
@@ -37,6 +37,7 @@ function renderTablaSuscriptores(lista) {
       </td>
       <td><span class="origen-tag origen-${s.origen}">${s.origen === 'registro' ? 'Registro' : 'Newsletter'}</span></td>
       <td>${fmtFecha(s.fecha)}</td>
+      <td class="adm-td-accion"><button class="adm-icono-btn adm-icono-borrar" onclick="eliminarSuscriptor('${escHTML(s.docId)}')" title="Eliminar suscriptor" aria-label="Eliminar"><i class="ti ti-trash"></i></button></td>
     </tr>
   `).join('');
 }
@@ -53,6 +54,28 @@ registrarVista('suscriptores', {
     cargarSuscriptores();
   }
 });
+
+// --- ELIMINAR SUSCRIPTOR ---
+// Borra el registro de la lista de suscriptores en Firebase (y sus duplicados
+// con el mismo correo, para que no reaparezca). NO borra la cuenta de la
+// página ni al cliente.
+window.eliminarSuscriptor = async function(docId) {
+  const s = suscriptoresData.find(x => x.docId === docId);
+  if (!s) return;
+  const aviso = s.uid ? '\n\nTiene cuenta en la página: su cuenta y sus Prettypoints NO se borran, solo sale de esta lista.' : '';
+  if (!confirm(`¿Eliminar a ${s.email} de los suscriptores?${aviso}\n\nEsta acción no se puede deshacer.`)) return;
+  const listar = await esperarFuncion('adminListar');
+  const todos = await listar('suscriptores') || [];
+  const email = (s.email || '').toLowerCase();
+  const ids = [...new Set([docId, ...todos.filter(x => email && (x.email || '').toLowerCase() === email).map(x => x.id)])];
+  const resultados = await Promise.all(ids.map(id => adminEliminar('suscriptores', id)));
+  if (resultados.some(ok => !ok)) return alert('No se pudo eliminar. Revisa tu conexión.');
+  suscriptoresData = suscriptoresData.filter(x => x.docId !== docId && (x.email || '').toLowerCase() !== email);
+  const q = document.getElementById('tablaBuscar').value.toLowerCase();
+  renderTablaSuscriptores(q ? suscriptoresData.filter(x => x.email.toLowerCase().includes(q) || (x.nombre || '').toLowerCase().includes(q)) : suscriptoresData);
+  renderStatsSuscriptores(suscriptoresData);
+  admAviso('Suscriptor eliminado');
+};
 
 // --- DESCARGAR CSV PARA BREVO ---
 window.descargarCSV = function() {

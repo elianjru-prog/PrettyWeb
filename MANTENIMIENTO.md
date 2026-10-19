@@ -16,9 +16,9 @@ repetidas carguen al instante, pero tiene una condición:
 > en los HTML, los visitantes van a seguir viendo la versión vieja por
 > hasta un año.
 
-El `?v=` es la fecha (ej. `?v=20261026`). Al cambiar algo, ponle la fecha
+El `?v=` es la fecha (ej. `?v=20261027`). Al cambiar algo, ponle la fecha
 del día a todos. En VS Code: Buscar y reemplazar en la carpeta (`Ctrl+Shift+H`)
-`?v=20261026` → `?v=<fecha de hoy>`.
+`?v=20261027` → `?v=<fecha de hoy>`.
 
 Los HTML no tienen este problema: se revisan en cada visita, así que un
 deploy se ve de inmediato.
@@ -57,6 +57,17 @@ Cada vez que se abre Clientes (o Cotizaciones), el panel pasa a la lista a
 toda persona registrada en la página, con su celular y correo. Los 67
 clientes de Treinta se importaron una sola vez (marca en
 `config/importaciones`), sin celular porque Treinta no lo exporta.
+
+### Eliminar clientes y suscriptores
+- La papelera de cada fila borra de Firebase **solo en esa sección**:
+  borrar un cliente no lo saca de Suscriptores ni borra su cuenta de la
+  página (ni sus pedidos o puntos), y viceversa.
+- Si el cliente venía de una cuenta web, su `uid` se anota en
+  `config/clientesExcluidos` para que la sincronización no lo vuelva a crear.
+  Para que vuelva a aparecer, borrar su `uid` de ese documento.
+- Al borrar un suscriptor se borran también sus registros duplicados (mismo
+  correo). Si esa persona vuelve a suscribirse o actualiza su perfil con
+  teléfono, reaparece (es un registro nuevo).
 
 ### Ventas, costos y facturas
 - **Costos:** viven en la colección privada `costos` (nunca en `productos`,

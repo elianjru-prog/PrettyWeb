@@ -1195,6 +1195,8 @@ a.adm-fila:hover { background: var(--pink-50); border-radius: 10px; }
 }
 .adm-icono-btn:hover:not(:disabled) { border-color: var(--pink-400); color: var(--pink-800); transform: translateY(-1px); }
 .adm-icono-btn:disabled { opacity: .35; cursor: default; }
+.adm-icono-borrar { color: var(--adm-rojo); }
+.adm-icono-borrar:hover:not(:disabled) { border-color: #F2C9C6 !important; background: var(--adm-rojo-bg); color: var(--adm-rojo) !important; }
 .adm-icono-wa { color: #1ebe5a; }
 .adm-icono-wa:hover:not(:disabled) { border-color: #25d366; color: #128c4a; }
 .adm-btn-chico { padding: 8px 14px !important; font-size: 13px !important; border-radius: 10px !important; }

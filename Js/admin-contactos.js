@@ -84,12 +84,16 @@ async function sincronizarClientes(lista) {
     if (Object.keys(cambios).length) { Object.assign(c, cambios); escrituras.push([cambios, c.id]); }
   };
 
+  // Cuentas que Eliana eliminó a propósito de Clientes: no se vuelven a agregar
+  const config = await adminListar('config') || [];
+  const excluidos = config.find(c => c.id === 'clientesExcluidos') || {};
+
   // 1) Cuentas de la página
   const usuarios = await adminListar('usuarios') || [];
   usuarios.forEach(u => {
     const uid = u.uid || u.id;
     const email = (u.email || '').toLowerCase();
-    if (!uid || email === 'prettyroomrd@gmail.com') return;
+    if (!uid || email === 'prettyroomrd@gmail.com' || excluidos[uid]) return;
     // Nombre de respaldo para cuentas registradas sin nombre
     const nombre = [u.nombre, u.apellido].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
       || email.split('@')[0] || (u.telefono || '').trim() || 'Cliente web';
@@ -100,7 +104,6 @@ async function sincronizarClientes(lista) {
   });
 
   // 2) Treinta (una sola vez, marcado en config/importaciones)
-  const config = await adminListar('config') || [];
   const marcas = config.find(c => c.id === 'importaciones') || {};
   if (!marcas.clientesTreinta && Array.isArray(window.CLIENTES_TREINTA)) {
     window.CLIENTES_TREINTA.forEach(t => {
@@ -172,7 +175,12 @@ function renderContactos(seccion) {
         : '<span class="adm-tenue">—</span>'}</td>
       <td data-label="Documento">${c.documento ? escHTML(c.documento) : '<span class="adm-tenue">—</span>'}</td>
       <td data-label="${cfg.saldo}">${celdaSaldo(saldoContacto(seccion, c.id))}</td>
-      <td data-label="" class="adm-td-accion"><button class="adm-link-btn" onclick="abrirContacto('${seccion}','${c.id}')"><i class="ti ti-eye"></i> Detalle</button></td>
+      <td data-label="" class="adm-td-accion">
+        <div class="deuda-acciones">
+          <button class="adm-link-btn" onclick="abrirContacto('${seccion}','${c.id}')"><i class="ti ti-eye"></i> Detalle</button>
+          <button class="adm-icono-btn adm-icono-borrar" onclick="eliminarContactoPorId('${seccion}','${c.id}')" title="Eliminar" aria-label="Eliminar"><i class="ti ti-trash"></i></button>
+        </div>
+      </td>
     </tr>`;
   }).join('');
 }
@@ -251,11 +259,25 @@ window.guardarContacto = async function() {
   document.dispatchEvent(new CustomEvent('contactos-cambiaron', { detail: { seccion } }));
 };
 
-window.eliminarContacto = async function() {
+// Elimina de Firebase y del panel SOLO en esta sección (borrar un cliente no
+// toca Suscriptores ni la cuenta de la página, y viceversa).
+window.eliminarContacto = function() {
   const { seccion, id } = contactoEditando;
+  return eliminarContactoPorId(seccion, id);
+};
+
+window.eliminarContactoPorId = async function(seccion, id) {
   const cfg = SECCIONES_CONTACTO[seccion];
   const c = datosContactos[seccion].find(x => x.id === id);
-  if (!c || !confirm(`¿Eliminar a "${c.nombre}" de ${cfg.titulo.toLowerCase()}?\n\nEsta acción no se puede deshacer.`)) return;
+  if (!c) return;
+  const aviso = c.uid
+    ? '\n\nTiene cuenta en la página: su cuenta y sus pedidos NO se borran, solo deja de aparecer en Clientes.'
+    : '';
+  if (!confirm(`¿Eliminar a "${c.nombre}" de ${cfg.titulo.toLowerCase()}?${aviso}\n\nEsta acción no se puede deshacer.`)) return;
+  // Si viene de una cuenta web, se anota para que la sincronización no la vuelva a crear
+  if (seccion === 'clientes' && c.uid && !(await adminGuardar('config', { [c.uid]: true }, 'clientesExcluidos'))) {
+    return alert('No se pudo eliminar. Revisa tu conexión.');
+  }
   const ok = await adminEliminar(cfg.coleccion, id);
   if (!ok) return alert('No se pudo eliminar.');
   datosContactos[seccion] = datosContactos[seccion].filter(x => x.id !== id);
