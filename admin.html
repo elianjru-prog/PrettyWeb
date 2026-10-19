@@ -3,456 +3,446 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Pretty Room | Panel Admin</title>
-  <link rel="stylesheet" href="Css/styles.css?v=20261020" />
-  <link rel="stylesheet" href="Css/admin.css?v=20261020" />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="Css/iconos.css?v=20261020"/>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Pretty Room | Panel</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="Css/styles.css?v=20261021" />
+  <link rel="stylesheet" href="Css/admin.css?v=20261021" />
+  <link rel="stylesheet" href="Css/admin-panel.css?v=20261021" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261021"/>
 </head>
-<body>
+<body class="adm-body">
 
-  <header class="navbar">
-    <div class="navbar-left"></div>
-    <a href="index.html" class="logo">Pretty<span>Room</span></a>
-    <div class="navbar-right">
-      <a href="index.html" class="icon-btn" aria-label="Volver"><i class="ti ti-arrow-left"></i></a>
-    </div>
-  </header>
+  <!-- Verificando acceso -->
+  <div class="adm-pantalla" id="adminCargando">
+    <span class="adm-logo-grande">Pretty<span>Room</span></span>
+    <i class="ti ti-loader-2 adm-girando"></i>
+    <p>Verificando acceso...</p>
+  </div>
 
-  <main class="admin-main">
+  <!-- Acceso denegado -->
+  <div class="adm-pantalla" id="adminDenegado" style="display:none;">
+    <span class="adm-logo-grande">Pretty<span>Room</span></span>
+    <i class="ti ti-shield-x"></i>
+    <h2>Acceso denegado</h2>
+    <p>Esta sección es solo para la administración de la tienda.</p>
+    <a href="index.html" class="btn-primary">Volver a la tienda</a>
+  </div>
 
-    <!-- Verificando acceso -->
-    <div class="admin-cargando" id="adminCargando">
-      <i class="ti ti-loader-2"></i>
-      <p>Verificando acceso...</p>
-    </div>
+  <!-- ================= PANEL ================= -->
+  <div class="adm" id="adminPanel" style="display:none;">
 
-    <!-- Acceso denegado -->
-    <div class="admin-denegado" id="adminDenegado" style="display:none;">
-      <i class="ti ti-shield-x"></i>
-      <h2>Acceso denegado</h2>
-      <p>No tienes permiso para ver esta página.</p>
-      <a href="index.html" class="btn-primary">Volver al inicio</a>
-    </div>
-
-    <!-- Panel admin -->
-    <div class="admin-panel" id="adminPanel" style="display:none;">
-
-      <header class="admin-header">
-        <div>
-          <h1>Panel de administración</h1>
-          <p class="admin-subtitle">Gestión de la tienda Pretty Room</p>
-        </div>
-      </header>
-
-      <!-- Pestañas -->
-      <div class="admin-tabs">
-        <button class="admin-tab-btn active" data-tab="suscriptores" onclick="adminCambiarTab('suscriptores')">
-          <i class="ti ti-mail"></i> Suscriptores
-        </button>
-        <button class="admin-tab-btn" data-tab="productos" onclick="adminCambiarTab('productos')">
-          <i class="ti ti-box"></i> Productos
-        </button>
-        <button class="admin-tab-btn" data-tab="pedidos" onclick="adminCambiarTab('pedidos')">
-          <i class="ti ti-shopping-cart"></i> Pedidos
-        </button>
-        <button class="admin-tab-btn" data-tab="canjeables" onclick="adminCambiarTab('canjeables')">
-          <i class="ti ti-gift"></i> Pretty Puntos
-        </button>
+    <!-- Menú lateral -->
+    <aside class="adm-menu" id="admMenu">
+      <div class="adm-menu-top">
+        <a href="index.html" class="adm-logo">Pretty<span>Room</span></a>
+        <span class="adm-logo-sub">Panel de negocio</span>
+        <button class="adm-menu-cerrar" onclick="admMenuCerrar()" aria-label="Cerrar menú"><i class="ti ti-x"></i></button>
       </div>
 
-      <!-- ==== TAB SUSCRIPTORES ==== -->
-      <div class="admin-tab-content" id="tab-suscriptores">
+      <nav class="adm-nav">
+        <span class="adm-nav-grupo">Tu negocio</span>
+        <a href="#inicio"        data-vista="inicio"><i class="ti ti-layout-dashboard"></i> Inicio</a>
+        <a href="#vender"        data-vista="vender" class="adm-nav-destacado"><i class="ti ti-shopping-bag"></i> Vender</a>
+        <a href="#ventas"        data-vista="ventas"><i class="ti ti-receipt"></i> Ventas y facturas</a>
+        <a href="#estadisticas"  data-vista="estadisticas"><i class="ti ti-chart-bar"></i> Estadísticas</a>
+        <a href="#inventario"    data-vista="inventario"><i class="ti ti-box"></i> Inventario</a>
+        <a href="#pedidos"       data-vista="pedidos"><i class="ti ti-truck-delivery"></i> Pedidos web <span class="adm-nav-badge" id="navBadgePedidos" hidden></span></a>
+        <a href="#cotizaciones"  data-vista="cotizaciones"><i class="ti ti-file-text"></i> Cotizaciones</a>
 
-        <div class="admin-tab-header">
-          <h2>Suscriptores</h2>
-          <div style="display:flex;gap:10px;">
-            <button class="btn-outline" onclick="recargarSuscriptores()">
-              <i class="ti ti-refresh"></i> Recargar
-            </button>
-            <button class="btn-primary" onclick="descargarCSV()">
-              <i class="ti ti-download"></i> Descargar CSV
-            </button>
-          </div>
-        </div>
+        <span class="adm-nav-grupo">Contactos y dinero</span>
+        <a href="#clientes"      data-vista="clientes"><i class="ti ti-users"></i> Clientes</a>
+        <a href="#deudas"        data-vista="deudas"><i class="ti ti-report-money"></i> Deudas</a>
+        <a href="#gastos"        data-vista="gastos"><i class="ti ti-wallet"></i> Gastos y balance</a>
+        <a href="#proveedores"   data-vista="proveedores"><i class="ti ti-building-store"></i> Proveedores</a>
 
-        <div class="admin-stats">
-          <div class="stat-card">
-            <i class="ti ti-mail"></i>
+        <span class="adm-nav-grupo">Tienda online</span>
+        <a href="#prettypoints"  data-vista="prettypoints"><i class="ti ti-sparkles"></i> Prettypoints</a>
+        <a href="#suscriptores"  data-vista="suscriptores"><i class="ti ti-mail"></i> Suscriptores</a>
+      </nav>
+
+      <div class="adm-menu-pie">
+        <a href="index.html" target="_blank"><i class="ti ti-external-link"></i> Ver la tienda</a>
+        <button onclick="cerrarSesion()"><i class="ti ti-logout"></i> Cerrar sesión</button>
+      </div>
+    </aside>
+    <div class="adm-velo" onclick="admMenuCerrar()"></div>
+
+    <!-- Contenido -->
+    <div class="adm-contenido">
+
+      <!-- Barra superior (solo celular) -->
+      <header class="adm-barra">
+        <button class="adm-barra-btn" onclick="admMenuAbrir()" aria-label="Abrir menú"><i class="ti ti-menu-2"></i></button>
+        <span class="adm-barra-titulo" id="admBarraTitulo">Inicio</span>
+        <a href="#vender" class="adm-barra-btn adm-barra-vender" aria-label="Vender"><i class="ti ti-shopping-bag"></i></a>
+      </header>
+
+      <main class="adm-main">
+
+        <!-- ==== INICIO ==== -->
+        <section class="adm-vista" id="vista-inicio">
+          <div class="adm-head">
             <div>
-              <span class="stat-num" id="statTotal">0</span>
-              <span class="stat-label">Suscriptores totales</span>
+              <p class="adm-saludo" id="inicioSaludo">Hola, Eliana</p>
+              <h1>Resumen de tu tienda</h1>
+            </div>
+            <div class="adm-head-acciones">
+              <a href="#vender" class="btn-primary"><i class="ti ti-shopping-bag"></i> Nueva venta</a>
             </div>
           </div>
-          <div class="stat-card">
-            <i class="ti ti-user-plus"></i>
-            <div>
-              <span class="stat-num" id="statRegistro">0</span>
-              <span class="stat-label">Desde registros</span>
-            </div>
-          </div>
-          <div class="stat-card">
-            <i class="ti ti-news"></i>
-            <div>
-              <span class="stat-num" id="statNewsletter">0</span>
-              <span class="stat-label">Desde newsletter</span>
-            </div>
-          </div>
-        </div>
 
-        <section class="admin-tabla-section">
-          <div class="tabla-header">
-            <h3>Lista de suscriptores</h3>
-            <input type="text" class="tabla-buscar" id="tablaBuscar" placeholder="Buscar por email o nombre..."/>
+          <div class="adm-kpis" id="inicioKpis">
+            <div class="adm-kpi"><span class="adm-kpi-label">Pedidos web pendientes</span><span class="adm-kpi-num" id="kpiPedPend">—</span><a href="#pedidos" class="adm-kpi-link">Ver pedidos <i class="ti ti-arrow-right"></i></a></div>
+            <div class="adm-kpi"><span class="adm-kpi-label">Productos con stock bajo</span><span class="adm-kpi-num" id="kpiStockBajo">—</span><a href="#inventario" class="adm-kpi-link">Ver inventario <i class="ti ti-arrow-right"></i></a></div>
+            <div class="adm-kpi"><span class="adm-kpi-label">Productos agotados</span><span class="adm-kpi-num" id="kpiAgotados">—</span><a href="#inventario" class="adm-kpi-link">Ver inventario <i class="ti ti-arrow-right"></i></a></div>
+            <div class="adm-kpi"><span class="adm-kpi-label">Suscriptores</span><span class="adm-kpi-num" id="kpiSuscriptores">—</span><a href="#suscriptores" class="adm-kpi-link">Ver lista <i class="ti ti-arrow-right"></i></a></div>
           </div>
-          <div class="tabla-wrap">
-            <table class="admin-tabla">
-              <thead>
-                <tr>
-                  <th>Email</th>
-                  <th>Nombre</th>
-                  <th>Teléfono</th>
-                  <th>Puntos</th>
-                  <th>Origen</th>
-                  <th>Fecha</th>
-                </tr>
-              </thead>
-              <tbody id="tablaSuscriptores">
-                <tr><td colspan="6" class="tabla-vacia">Cargando...</td></tr>
-              </tbody>
-            </table>
+
+          <div class="adm-grid-2">
+            <div class="adm-card">
+              <div class="adm-card-head"><h3><i class="ti ti-truck-delivery"></i> Últimos pedidos web</h3><a href="#pedidos">Ver todos</a></div>
+              <div id="inicioPedidos" class="adm-lista-simple"><p class="adm-vacio-mini">Cargando...</p></div>
+            </div>
+            <div class="adm-card">
+              <div class="adm-card-head"><h3><i class="ti ti-alert-triangle"></i> Por reponer</h3><a href="#inventario">Inventario</a></div>
+              <div id="inicioReponer" class="adm-lista-simple"><p class="adm-vacio-mini">Cargando...</p></div>
+            </div>
           </div>
         </section>
 
-      </div>
+        <!-- ==== VENDER ==== -->
+        <section class="adm-vista" id="vista-vender">
+          <div class="adm-head"><div><h1>Vender</h1><p>Registra una venta en la tienda física.</p></div></div>
+          <div class="adm-proximo"><i class="ti ti-shopping-bag"></i><h3>Llega en la Fase 3</h3><p>Aquí vas a buscar productos, armar la venta, elegir cliente y método de pago. El stock se descuenta solo y se genera la factura.</p></div>
+        </section>
 
-      <!-- ==== TAB PRODUCTOS ==== -->
-      <div class="admin-tab-content" id="tab-productos" style="display:none;">
+        <!-- ==== VENTAS Y FACTURAS ==== -->
+        <section class="adm-vista" id="vista-ventas">
+          <div class="adm-head"><div><h1>Ventas y facturas</h1><p>Todas las ventas de la tienda y la web, con su factura.</p></div></div>
+          <div class="adm-proximo"><i class="ti ti-receipt"></i><h3>Llega en las Fases 3 y 4</h3><p>Lista de ventas con filtros por fecha, canal y cliente; descargar factura PDF, reenviarla por WhatsApp o anularla.</p></div>
+        </section>
 
-        <div class="admin-tab-header">
-          <h2>Gestión de productos</h2>
-          <button class="btn-primary" onclick="abrirFormProducto()">
-            <i class="ti ti-plus"></i> Agregar producto
-          </button>
-        </div>
+        <!-- ==== ESTADÍSTICAS ==== -->
+        <section class="adm-vista" id="vista-estadisticas">
+          <div class="adm-head"><div><h1>Estadísticas</h1><p>Ventas, costos y ganancias por semana y por mes.</p></div></div>
+          <div class="adm-proximo"><i class="ti ti-chart-bar"></i><h3>Llega en la Fase 7</h3><p>Gráfico de barras, ganancia, margen, comparación con el período anterior y los productos y clientes top. Arranca con las 114 ventas reales de Treinta.</p></div>
+        </section>
 
-        <div class="admin-stats admin-stats-img">
-          <div class="stat-card">
-            <i class="ti ti-box"></i>
-            <div>
-              <span class="stat-num" id="statProdTotal">0</span>
-              <span class="stat-label">Productos totales</span>
+        <!-- ==== INVENTARIO (productos) ==== -->
+        <section class="adm-vista" id="vista-inventario">
+          <div class="adm-head">
+            <div><h1>Inventario</h1><p>Productos de la tienda, precios y stock.</p></div>
+            <div class="adm-head-acciones">
+              <button class="btn-primary" onclick="abrirFormProducto()"><i class="ti ti-plus"></i> Agregar producto</button>
             </div>
           </div>
-          <div class="stat-card">
-            <i class="ti ti-alert-triangle" style="color:#f59e0b;"></i>
-            <div>
-              <span class="stat-num" id="statProdCasi">0</span>
-              <span class="stat-label">Casi agotados</span>
+
+          <div class="adm-kpis adm-kpis-3">
+            <div class="adm-kpi"><span class="adm-kpi-label">Productos totales</span><span class="adm-kpi-num" id="statProdTotal">0</span></div>
+            <div class="adm-kpi adm-kpi-aviso"><span class="adm-kpi-label">Casi agotados</span><span class="adm-kpi-num" id="statProdCasi">0</span></div>
+            <div class="adm-kpi adm-kpi-alerta"><span class="adm-kpi-label">Agotados</span><span class="adm-kpi-num" id="statProdAgotados">0</span></div>
+          </div>
+
+          <div class="adm-filtros">
+            <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="filtroProdBuscar" placeholder="Buscar producto o marca..."/></div>
+            <select id="filtroProdMarca" class="select-admin"><option value="todos">Todas las marcas</option></select>
+            <select id="filtroProdCategoria" class="select-admin">
+              <option value="todos">Todas las categorías</option>
+              <option value="solar">Protección Solar</option>
+              <option value="acne">Anti-acné</option>
+              <option value="hidratacion">Hidratación</option>
+              <option value="limpieza">Limpieza</option>
+              <option value="serums">Sérums</option>
+            </select>
+            <select id="filtroProdEstado" class="select-admin">
+              <option value="todos">Todos los estados</option>
+              <option value="disponible">Disponibles</option>
+              <option value="casi">Casi agotados</option>
+              <option value="agotado">Agotados</option>
+              <option value="incompleto">⚠ Información incompleta</option>
+            </select>
+          </div>
+
+          <div class="img-grid" id="prodGrid">
+            <p class="adm-vacio-mini">Cargando productos...</p>
+          </div>
+        </section>
+
+        <!-- ==== PEDIDOS WEB ==== -->
+        <section class="adm-vista" id="vista-pedidos">
+          <div class="adm-head">
+            <div><h1>Pedidos web</h1><p>Pedidos hechos desde la página. Confírmalos cuando el cliente pague.</p></div>
+            <div class="adm-head-acciones">
+              <button class="btn-outline" onclick="recargarPedidosAdmin()"><i class="ti ti-refresh"></i> Recargar</button>
             </div>
           </div>
-          <div class="stat-card">
-            <i class="ti ti-box-off"></i>
-            <div>
-              <span class="stat-num" id="statProdAgotados">0</span>
-              <span class="stat-label">Agotados</span>
+
+          <div class="adm-kpis adm-kpis-3">
+            <div class="adm-kpi"><span class="adm-kpi-label">Pedidos totales</span><span class="adm-kpi-num" id="statPedTotal">0</span></div>
+            <div class="adm-kpi adm-kpi-aviso"><span class="adm-kpi-label">Pendientes</span><span class="adm-kpi-num" id="statPedPendientes">0</span></div>
+            <div class="adm-kpi adm-kpi-ok"><span class="adm-kpi-label">Entregados</span><span class="adm-kpi-num" id="statPedEntregados">0</span></div>
+          </div>
+
+          <div class="adm-filtros">
+            <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="filtroPedBuscar" placeholder="Buscar por N° de pedido o correo..."/></div>
+            <select id="filtroPedEstado" class="select-admin">
+              <option value="todos">Todos los estados</option>
+              <option value="pendiente">Pendientes</option>
+              <option value="confirmado">Confirmados</option>
+              <option value="enviado">En camino</option>
+              <option value="entregado">Entregados</option>
+              <option value="cancelado">Cancelados</option>
+            </select>
+          </div>
+
+          <div id="pedidosAdminLista"><p class="adm-vacio-mini">Cargando pedidos...</p></div>
+        </section>
+
+        <!-- ==== COTIZACIONES ==== -->
+        <section class="adm-vista" id="vista-cotizaciones">
+          <div class="adm-head"><div><h1>Cotizaciones</h1><p>Presupuestos para clientes antes de que compren.</p></div></div>
+          <div class="adm-proximo"><i class="ti ti-file-text"></i><h3>Llega en la Fase 8</h3><p>Crea cotizaciones en PDF, envíalas por WhatsApp y conviértelas en venta con un toque.</p></div>
+        </section>
+
+        <!-- ==== CLIENTES ==== -->
+        <section class="adm-vista" id="vista-clientes">
+          <div class="adm-head"><div><h1>Clientes</h1><p>Tus clientes, lo que han comprado y lo que deben.</p></div></div>
+          <div class="adm-proximo"><i class="ti ti-users"></i><h3>Llega en la Fase 5</h3><p>Ficha de cada cliente con historial de compras, total gastado y saldo pendiente.</p></div>
+        </section>
+
+        <!-- ==== DEUDAS ==== -->
+        <section class="adm-vista" id="vista-deudas">
+          <div class="adm-head"><div><h1>Deudas</h1><p>Lo que te deben tus clientes.</p></div></div>
+          <div class="adm-proximo"><i class="ti ti-report-money"></i><h3>Llega en la Fase 5</h3><p>Registra fiados, anota abonos y envía recordatorios por WhatsApp con el saldo.</p></div>
+        </section>
+
+        <!-- ==== GASTOS ==== -->
+        <section class="adm-vista" id="vista-gastos">
+          <div class="adm-head"><div><h1>Gastos y balance</h1><p>Lo que sale del negocio y la ganancia real.</p></div></div>
+          <div class="adm-proximo"><i class="ti ti-wallet"></i><h3>Llega en la Fase 6</h3><p>Registra gastos (mercancía, envíos, alquiler, publicidad) y mira el balance del período.</p></div>
+        </section>
+
+        <!-- ==== PROVEEDORES ==== -->
+        <section class="adm-vista" id="vista-proveedores">
+          <div class="adm-head"><div><h1>Proveedores</h1><p>A quién le compras la mercancía.</p></div></div>
+          <div class="adm-proximo"><i class="ti ti-building-store"></i><h3>Llega en la Fase 6</h3><p>Contactos de proveedores y el historial de compras a cada uno.</p></div>
+        </section>
+
+        <!-- ==== PRETTYPOINTS ==== -->
+        <section class="adm-vista" id="vista-prettypoints">
+          <div class="adm-head">
+            <div><h1>Prettypoints</h1><p>Productos y regalos que los clientes canjean con sus puntos.</p></div>
+            <div class="adm-head-acciones">
+              <button class="btn-primary" onclick="abrirFormCanjeable()"><i class="ti ti-plus"></i> Nuevo canjeable</button>
             </div>
           </div>
-        </div>
 
-        <div class="admin-filtros-img" style="margin-bottom:20px;">
-          <select id="filtroProdMarca" class="select-admin">
-            <option value="todos">Todas las marcas</option>
-          </select>
-          <select id="filtroProdCategoria" class="select-admin">
-            <option value="todos">Todas las categorías</option>
-            <option value="solar">Protección Solar</option>
-            <option value="acne">Anti-acné</option>
-            <option value="hidratacion">Hidratación</option>
-            <option value="limpieza">Limpieza</option>
-            <option value="serums">Sérums</option>
-          </select>
-          <select id="filtroProdEstado" class="select-admin">
-            <option value="todos">Todos los estados</option>
-            <option value="disponible">Disponibles</option>
-            <option value="casi">Casi agotados</option>
-            <option value="agotado">Agotados</option>
-            <option value="incompleto">⚠ Información incompleta</option>
-          </select>
-          <input type="text" class="tabla-buscar" id="filtroProdBuscar" placeholder="Buscar producto..."/>
-        </div>
+          <div class="img-grid" id="canjeablesGrid"><p class="adm-vacio-mini">Cargando...</p></div>
 
-        <div class="img-grid" id="prodGrid">
-          <p style="padding:24px;color:var(--gray-400);">Cargando productos...</p>
-        </div>
+          <h2 class="adm-subtitulo">Canjes solicitados</h2>
+          <div id="canjesLista"><p class="adm-vacio-mini">Cargando canjes...</p></div>
+        </section>
 
-      </div>
-
-      <!-- ==== TAB PEDIDOS ==== -->
-      <div class="admin-tab-content" id="tab-pedidos" style="display:none;">
-
-        <div class="admin-tab-header">
-          <h2>Gestión de pedidos</h2>
-          <button class="btn-outline" onclick="recargarPedidosAdmin()">
-            <i class="ti ti-refresh"></i> Recargar
-          </button>
-        </div>
-
-        <div class="admin-stats admin-stats-img">
-          <div class="stat-card">
-            <i class="ti ti-shopping-cart"></i>
-            <div>
-              <span class="stat-num" id="statPedTotal">0</span>
-              <span class="stat-label">Pedidos totales</span>
+        <!-- ==== SUSCRIPTORES ==== -->
+        <section class="adm-vista" id="vista-suscriptores">
+          <div class="adm-head">
+            <div><h1>Suscriptores</h1><p>Clientes registrados y suscritos al newsletter.</p></div>
+            <div class="adm-head-acciones">
+              <button class="btn-outline" onclick="recargarSuscriptores()"><i class="ti ti-refresh"></i> Recargar</button>
+              <button class="btn-primary" onclick="descargarCSV()"><i class="ti ti-download"></i> Descargar CSV</button>
             </div>
           </div>
-          <div class="stat-card">
-            <i class="ti ti-clock" style="color:#f59e0b;"></i>
-            <div>
-              <span class="stat-num" id="statPedPendientes">0</span>
-              <span class="stat-label">Pendientes</span>
+
+          <div class="adm-kpis adm-kpis-3">
+            <div class="adm-kpi"><span class="adm-kpi-label">Suscriptores totales</span><span class="adm-kpi-num" id="statTotal">0</span></div>
+            <div class="adm-kpi"><span class="adm-kpi-label">Desde registros</span><span class="adm-kpi-num" id="statRegistro">0</span></div>
+            <div class="adm-kpi"><span class="adm-kpi-label">Desde newsletter</span><span class="adm-kpi-num" id="statNewsletter">0</span></div>
+          </div>
+
+          <div class="adm-card adm-card-tabla">
+            <div class="adm-filtros adm-filtros-en-card">
+              <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="tablaBuscar" placeholder="Buscar por correo o nombre..."/></div>
+            </div>
+            <div class="tabla-wrap">
+              <table class="admin-tabla">
+                <thead>
+                  <tr><th>Correo</th><th>Nombre</th><th>Teléfono</th><th>Puntos</th><th>Origen</th><th>Fecha</th></tr>
+                </thead>
+                <tbody id="tablaSuscriptores">
+                  <tr><td colspan="6" class="tabla-vacia">Cargando...</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
-          <div class="stat-card">
-            <i class="ti ti-circle-check" style="color:#15803d;"></i>
-            <div>
-              <span class="stat-num" id="statPedEntregados">0</span>
-              <span class="stat-label">Entregados</span>
-            </div>
-          </div>
-        </div>
+        </section>
 
-        <div class="admin-filtros-img" style="margin-bottom:20px;">
-          <select id="filtroPedEstado" class="select-admin">
-            <option value="todos">Todos los estados</option>
-            <option value="pendiente">Pendientes</option>
-            <option value="confirmado">Confirmados</option>
-            <option value="enviado">En camino</option>
-            <option value="entregado">Entregados</option>
-            <option value="cancelado">Cancelados</option>
-          </select>
-          <input type="text" class="tabla-buscar" id="filtroPedBuscar" placeholder="Buscar por N° pedido o email..."/>
-        </div>
-
-        <div id="pedidosAdminLista">
-          <p style="padding:24px;color:var(--gray-400);text-align:center;">Cargando pedidos...</p>
-        </div>
-
-      </div>
-
-      <!-- ==== TAB CANJEABLES (PRETTY PUNTOS) ==== -->
-      <div class="admin-tab-content" id="tab-canjeables" style="display:none;">
-
-        <div class="admin-tab-header">
-          <h2>Productos canjeables</h2>
-          <button class="btn-primary" onclick="abrirFormCanjeable()">
-            <i class="ti ti-plus"></i> Nuevo canjeable
-          </button>
-        </div>
-
-        <p style="color:var(--gray-600);font-size:14px;margin-bottom:20px;">
-          Aquí defines qué productos pueden canjear los clientes con sus Pretty Puntos.
-          Pueden ser productos del catálogo o regalos exclusivos.
-        </p>
-
-        <div class="img-grid" id="canjeablesGrid">
-          <p style="padding:24px;color:var(--gray-400);">Cargando...</p>
-        </div>
-
-        <h3 style="font-family:var(--font-display);font-size:22px;margin:36px 0 16px;color:var(--gray-800);">Canjes solicitados</h3>
-        <div id="canjesLista">
-          <p style="padding:24px;color:var(--gray-400);text-align:center;">Cargando canjes...</p>
-        </div>
-
-      </div>
-
-      <!-- ==== MODAL CANJEABLE ==== -->
-      <div class="prod-modal" id="canjeableModal">
-        <div class="prod-modal-box" style="max-width:480px;">
-          <button class="recuperar-close" onclick="cerrarFormCanjeable()" aria-label="Cerrar">
-            <i class="ti ti-x"></i>
-          </button>
-          <h2 id="canjeableTitulo">Nuevo canjeable</h2>
-
-          <div class="prod-form">
-            <div class="form-group">
-              <label>Tipo</label>
-              <select id="canjeableTipo" class="select-admin" style="width:100%;" onchange="checkTipoCanjeable()">
-                <option value="catalogo">Producto del catálogo</option>
-                <option value="regalo">Regalo exclusivo</option>
-              </select>
-            </div>
-
-            <div class="form-group" id="grupoProductoCatalogo">
-              <label>Producto del catálogo</label>
-              <select id="canjeableProducto" class="select-admin" style="width:100%;">
-                <option value="">Selecciona un producto...</option>
-              </select>
-            </div>
-
-            <div id="grupoRegalo" style="display:none;">
-              <div class="form-group">
-                <label>Nombre del regalo</label>
-                <input type="text" id="canjeableNombre" placeholder="Ej: Neceser Pretty Room" />
-              </div>
-              <div class="form-group">
-                <label>URL de imagen</label>
-                <input type="text" id="canjeableImagen" placeholder="https://..." />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>Costo en Pretty Puntos *</label>
-              <input type="number" id="canjeableCosto" min="1" placeholder="Ej: 100" />
-            </div>
-
-            <div id="canjeableMsg" style="display:none;"></div>
-
-            <div class="prod-form-actions">
-              <button class="btn-outline" onclick="cerrarFormCanjeable()">Cancelar</button>
-              <button class="btn-primary" id="btnGuardarCanjeable" onclick="guardarFormCanjeable()">
-                <i class="ti ti-device-floppy"></i> Guardar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==== MODAL AJUSTE PUNTOS ==== -->
-      <div class="prod-modal" id="puntosModal">
-        <div class="prod-modal-box" style="max-width:420px;">
-          <button class="recuperar-close" onclick="cerrarAjustePuntos()" aria-label="Cerrar">
-            <i class="ti ti-x"></i>
-          </button>
-          <h2>Ajustar Pretty Puntos</h2>
-          <p style="color:var(--gray-600);font-size:14px;margin-bottom:6px;" id="puntosUsuarioNombre"></p>
-          <p style="color:var(--gray-400);font-size:13px;margin-bottom:20px;">Saldo actual: <strong id="puntosSaldoActual">0</strong> puntos</p>
-
-          <div class="prod-form">
-            <div class="form-group">
-              <label>Operación</label>
-              <select id="puntosOperacion" class="select-admin" style="width:100%;">
-                <option value="sumar">Sumar puntos</option>
-                <option value="restar">Restar puntos</option>
-                <option value="establecer">Establecer saldo exacto</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Cantidad</label>
-              <input type="number" id="puntosCantidad" min="0" placeholder="Ej: 50"/>
-            </div>
-            <div class="form-group">
-              <label>Motivo (opcional)</label>
-              <input type="text" id="puntosMotivo" placeholder="Ej: Promoción especial"/>
-            </div>
-            <div id="puntosMsg" style="display:none;"></div>
-            <div class="prod-form-actions">
-              <button class="btn-outline" onclick="cerrarAjustePuntos()">Cancelar</button>
-              <button class="btn-primary" id="btnGuardarPuntos" onclick="guardarAjustePuntos()">
-                <i class="ti ti-device-floppy"></i> Guardar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==== MODAL FORMULARIO PRODUCTO ==== -->
-      <div class="prod-modal" id="prodModal">
-        <div class="prod-modal-box">
-          <button class="recuperar-close" onclick="cerrarFormProducto()" aria-label="Cerrar">
-            <i class="ti ti-x"></i>
-          </button>
-          <h2 id="prodModalTitulo">Nuevo producto</h2>
-
-          <div class="prod-form">
-            <div class="prod-form-row">
-              <div class="form-group">
-                <label>Nombre *</label>
-                <input type="text" id="prodNombre" placeholder="Ej: Anthelios UVMune 400" />
-              </div>
-              <div class="form-group">
-                <label>Marca *</label>
-                <select id="prodMarca" class="select-admin" style="width:100%;" onchange="checkMarcaNueva()">
-                  <option value="">Selecciona una marca...</option>
-                  <option value="__nueva__">+ Nueva marca</option>
-                </select>
-                <input type="text" id="prodMarcaNueva" placeholder="Escribe la nueva marca" style="display:none;margin-top:8px;"/>
-              </div>
-            </div>
-
-            <div class="prod-form-row">
-              <div class="form-group">
-                <label>Precio (RD$) *</label>
-                <input type="number" id="prodPrecio" placeholder="1500" min="0"/>
-              </div>
-              <div class="form-group">
-                <label>Precio de oferta (RD$)</label>
-                <input type="number" id="prodPrecioOferta" placeholder="Vacío = sin oferta" min="0"/>
-                <small style="color:var(--gray-400);font-size:11px;">Debe ser menor al precio normal. Déjalo vacío para quitar la oferta.</small>
-              </div>
-            </div>
-
-            <div class="prod-form-row">
-              <div class="form-group">
-                <label>Categoría *</label>
-                <select id="prodCategoria" class="select-admin" style="width:100%;">
-                  <option value="solar">Protección Solar</option>
-                  <option value="acne">Anti-acné</option>
-                  <option value="hidratacion">Hidratación</option>
-                  <option value="limpieza">Limpieza</option>
-                  <option value="serums">Sérums</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>URL de imagen</label>
-              <input type="text" id="prodImagen" placeholder="https://..." />
-              <small style="color:var(--gray-400);font-size:11px;">Sube tu imagen a imgbb.com y pega el "Direct link"</small>
-            </div>
-
-            <div class="form-group">
-              <label>Descripción</label>
-              <textarea id="prodDescripcion" rows="4" placeholder="Descripción del producto..."></textarea>
-            </div>
-
-            <div class="prod-form-row">
-              <div class="form-group">
-                <label>Badge (opcional)</label>
-                <select id="prodBadge" class="select-admin" style="width:100%;">
-                  <option value="">Ninguno</option>
-                  <option value="Nuevo">Nuevo</option>
-                  <option value="Top ventas">Top ventas</option>
-                  <option value="Oferta">Oferta</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Stock disponible</label>
-                <input type="number" id="prodStock" placeholder="10" min="0" value="0"/>
-                <small style="color:var(--gray-400);font-size:11px;">Si llega a 0, se marca agotado automáticamente</small>
-              </div>
-            </div>
-
-            <div id="prodFormMsg" style="display:none;"></div>
-
-            <div class="prod-form-actions">
-              <button class="btn-outline" onclick="cerrarFormProducto()">Cancelar</button>
-              <button class="btn-primary" id="btnGuardarProd" onclick="guardarFormProducto()">
-                <i class="ti ti-device-floppy"></i> Guardar producto
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
+      </main>
     </div>
 
-  </main>
+    <!-- ==== MODAL CANJEABLE ==== -->
+    <div class="prod-modal" id="canjeableModal">
+      <div class="prod-modal-box" style="max-width:480px;">
+        <button class="recuperar-close" onclick="cerrarFormCanjeable()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <h2 id="canjeableTitulo">Nuevo canjeable</h2>
+        <div class="prod-form">
+          <div class="form-group">
+            <label>Tipo</label>
+            <select id="canjeableTipo" class="select-admin" style="width:100%;" onchange="checkTipoCanjeable()">
+              <option value="catalogo">Producto del catálogo</option>
+              <option value="regalo">Regalo exclusivo</option>
+            </select>
+          </div>
+          <div class="form-group" id="grupoProductoCatalogo">
+            <label>Producto del catálogo</label>
+            <select id="canjeableProducto" class="select-admin" style="width:100%;">
+              <option value="">Selecciona un producto...</option>
+            </select>
+          </div>
+          <div id="grupoRegalo" style="display:none;">
+            <div class="form-group">
+              <label>Nombre del regalo</label>
+              <input type="text" id="canjeableNombre" placeholder="Ej: Neceser Pretty Room" />
+            </div>
+            <div class="form-group">
+              <label>URL de imagen</label>
+              <input type="text" id="canjeableImagen" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Costo en Prettypoints *</label>
+            <input type="number" id="canjeableCosto" min="1" placeholder="Ej: 100" />
+          </div>
+          <div id="canjeableMsg" style="display:none;"></div>
+          <div class="prod-form-actions">
+            <button class="btn-outline" onclick="cerrarFormCanjeable()">Cancelar</button>
+            <button class="btn-primary" id="btnGuardarCanjeable" onclick="guardarFormCanjeable()"><i class="ti ti-device-floppy"></i> Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-  <script type="module" src="Js/firebase.js?v=20261020"></script>
-  <script src="Js/sesion-navbar.js?v=20261020"></script>
-  <script src="Js/productos-data.js?v=20261020"></script>
-  <script src="Js/catalogo.js?v=20261020"></script>
-  <script src="Js/admin.js?v=20261020"></script>
+    <!-- ==== MODAL AJUSTE PUNTOS ==== -->
+    <div class="prod-modal" id="puntosModal">
+      <div class="prod-modal-box" style="max-width:420px;">
+        <button class="recuperar-close" onclick="cerrarAjustePuntos()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <h2>Ajustar Prettypoints</h2>
+        <p style="color:var(--gray-600);font-size:14px;margin-bottom:6px;" id="puntosUsuarioNombre"></p>
+        <p style="color:var(--gray-400);font-size:13px;margin-bottom:20px;">Saldo actual: <strong id="puntosSaldoActual">0</strong> puntos</p>
+        <div class="prod-form">
+          <div class="form-group">
+            <label>Operación</label>
+            <select id="puntosOperacion" class="select-admin" style="width:100%;">
+              <option value="sumar">Sumar puntos</option>
+              <option value="restar">Restar puntos</option>
+              <option value="establecer">Establecer saldo exacto</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cantidad</label>
+            <input type="number" id="puntosCantidad" min="0" placeholder="Ej: 50"/>
+          </div>
+          <div class="form-group">
+            <label>Motivo (opcional)</label>
+            <input type="text" id="puntosMotivo" placeholder="Ej: Promoción especial"/>
+          </div>
+          <div id="puntosMsg" style="display:none;"></div>
+          <div class="prod-form-actions">
+            <button class="btn-outline" onclick="cerrarAjustePuntos()">Cancelar</button>
+            <button class="btn-primary" id="btnGuardarPuntos" onclick="guardarAjustePuntos()"><i class="ti ti-device-floppy"></i> Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==== MODAL FORMULARIO PRODUCTO ==== -->
+    <div class="prod-modal" id="prodModal">
+      <div class="prod-modal-box">
+        <button class="recuperar-close" onclick="cerrarFormProducto()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+        <h2 id="prodModalTitulo">Nuevo producto</h2>
+        <div class="prod-form">
+          <div class="prod-form-row">
+            <div class="form-group">
+              <label>Nombre *</label>
+              <input type="text" id="prodNombre" placeholder="Ej: Anthelios UVMune 400" />
+            </div>
+            <div class="form-group">
+              <label>Marca *</label>
+              <select id="prodMarca" class="select-admin" style="width:100%;" onchange="checkMarcaNueva()">
+                <option value="">Selecciona una marca...</option>
+                <option value="__nueva__">+ Nueva marca</option>
+              </select>
+              <input type="text" id="prodMarcaNueva" placeholder="Escribe la nueva marca" style="display:none;margin-top:8px;"/>
+            </div>
+          </div>
+          <div class="prod-form-row">
+            <div class="form-group">
+              <label>Precio (RD$) *</label>
+              <input type="number" id="prodPrecio" placeholder="1500" min="0"/>
+            </div>
+            <div class="form-group">
+              <label>Precio de oferta (RD$)</label>
+              <input type="number" id="prodPrecioOferta" placeholder="Vacío = sin oferta" min="0"/>
+              <small class="adm-ayuda">Debe ser menor al precio normal. Déjalo vacío para quitar la oferta.</small>
+            </div>
+          </div>
+          <div class="prod-form-row">
+            <div class="form-group">
+              <label>Categoría *</label>
+              <select id="prodCategoria" class="select-admin" style="width:100%;">
+                <option value="solar">Protección Solar</option>
+                <option value="acne">Anti-acné</option>
+                <option value="hidratacion">Hidratación</option>
+                <option value="limpieza">Limpieza</option>
+                <option value="serums">Sérums</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>URL de imagen</label>
+            <input type="text" id="prodImagen" placeholder="https://..." />
+            <small class="adm-ayuda">Sube tu imagen a imgbb.com y pega el "Direct link"</small>
+          </div>
+          <div class="form-group">
+            <label>Descripción</label>
+            <textarea id="prodDescripcion" rows="4" placeholder="Descripción del producto..."></textarea>
+          </div>
+          <div class="prod-form-row">
+            <div class="form-group">
+              <label>Badge (opcional)</label>
+              <select id="prodBadge" class="select-admin" style="width:100%;">
+                <option value="">Ninguno</option>
+                <option value="Nuevo">Nuevo</option>
+                <option value="Top ventas">Top ventas</option>
+                <option value="Oferta">Oferta</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Stock disponible</label>
+              <input type="number" id="prodStock" placeholder="10" min="0" value="0"/>
+              <small class="adm-ayuda">Si llega a 0, se marca agotado automáticamente</small>
+            </div>
+          </div>
+          <div id="prodFormMsg" style="display:none;"></div>
+          <div class="prod-form-actions">
+            <button class="btn-outline" onclick="cerrarFormProducto()">Cancelar</button>
+            <button class="btn-primary" id="btnGuardarProd" onclick="guardarFormProducto()"><i class="ti ti-device-floppy"></i> Guardar producto</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="Js/firebase.js?v=20261021"></script>
+  <script src="Js/productos-data.js?v=20261021"></script>
+  <script src="Js/catalogo.js?v=20261021"></script>
+  <script src="Js/admin-ui.js?v=20261021"></script>
+  <script src="Js/admin-inicio.js?v=20261021"></script>
+  <script src="Js/admin-suscriptores.js?v=20261021"></script>
+  <script src="Js/admin-inventario.js?v=20261021"></script>
+  <script src="Js/admin-pedidos.js?v=20261021"></script>
+  <script src="Js/admin-prettypoints.js?v=20261021"></script>
 </body>
 </html>

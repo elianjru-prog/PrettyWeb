@@ -27,7 +27,7 @@ async function renderPerfil() {
   document.getElementById('perfilTelefono').value = datos.telefono || '';
   document.getElementById('perfilDireccion').value = datos.direccion || '';
 
-  // Cargar Pretty Puntos
+  // Cargar Prettypoints
   if (typeof window.obtenerPuntos === 'function') {
     const puntos = await window.obtenerPuntos();
     const el = document.getElementById('puntosValor');

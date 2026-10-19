@@ -16,9 +16,9 @@ repetidas carguen al instante, pero tiene una condición:
 > en los HTML, los visitantes van a seguir viendo la versión vieja por
 > hasta un año.
 
-El `?v=` es la fecha (ej. `?v=20261020`). Al cambiar algo, ponle la fecha
+El `?v=` es la fecha (ej. `?v=20261021`). Al cambiar algo, ponle la fecha
 del día a todos. En VS Code: Buscar y reemplazar en la carpeta (`Ctrl+Shift+H`)
-`?v=20261020` → `?v=<fecha de hoy>`.
+`?v=20261021` → `?v=<fecha de hoy>`.
 
 Los HTML no tienen este problema: se revisan en cada visita, así que un
 deploy se ve de inmediato.
@@ -128,6 +128,12 @@ cargada, o URLs externas caídas).
 - El inventario se llevaba en **Treinta**, pero esa cuenta se va a cerrar. Desde
   la migración de octubre 2026, el registro de productos se lleva **desde la
   propia página** (panel admin).
+- **Prettypoints:** el cliente gana **1 punto por cada RD$1,000** del pedido,
+  y se acreditan cuando el pedido se marca "confirmado" en el panel
+  (`adminActualizarEstadoPedido` en `Js/firebase.js`).
+- **Panel admin:** `admin.html` + `Css/admin-panel.css`. El código está
+  dividido por sección: `Js/admin-ui.js` (navegación y utilidades) y un
+  `Js/admin-<seccion>.js` por cada sección del menú.
 - Hay productos en Treinta con nombres casi idénticos que **no** son duplicados,
   sino presentaciones de distinto tamaño (ej. Bariéderm CICA, y el gel
   post-imperfecciones Eucerin de 400 ml vs. el pequeño). Al revisar inventario,

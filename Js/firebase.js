@@ -343,11 +343,11 @@ window.adminActualizarEstadoPedido = async function(pedidoId, uid, nuevoEstado) 
         { estado: nuevoEstado, actualizado: new Date().toISOString() }, { merge: true });
     }
 
-    // --- PRETTY PUNTOS: acreditar al confirmar (1 punto por cada RD$100) ---
+    // --- PRETTYPOINTS: acreditar al confirmar (1 punto por cada RD$1,000 gastados) ---
     if (nuevoEstado === 'confirmado' && uid && pedidoData) {
       // Solo dar puntos si no se han dado ya por este pedido
       if (!pedidoData.puntosOtorgados) {
-        const puntos = Math.floor((pedidoData.total || 0) / 500);
+        const puntos = Math.floor((pedidoData.total || 0) / 1000);
         if (puntos > 0) {
           await sumarPuntos(uid, puntos, `Pedido ${pedidoId}`);
         }
@@ -363,7 +363,7 @@ window.adminActualizarEstadoPedido = async function(pedidoId, uid, nuevoEstado) 
   }
 };
 
-// --- PRETTY PUNTOS ---
+// --- PRETTYPOINTS ---
 // Suma (o resta si es negativo) puntos a un usuario
 async function sumarPuntos(uid, cantidad, motivo) {
   try {

@@ -80,11 +80,11 @@ window.canjear = async function(canjeableId) {
   if (!c) return;
 
   if (saldoPuntos < c.costo) {
-    alert('No tienes suficientes Pretty Puntos para este canje.');
+    alert('No tienes suficientes Prettypoints para este canje.');
     return;
   }
 
-  if (!confirm(`¿Canjear "${c.nombre}" por ${c.costo} Pretty Puntos?\n\nTe quedarán ${saldoPuntos - c.costo} puntos.`)) return;
+  if (!confirm(`¿Canjear "${c.nombre}" por ${c.costo} Prettypoints?\n\nTe quedarán ${saldoPuntos - c.costo} puntos.`)) return;
 
   // Descontar puntos
   const ok = await window.canjearPuntos(c.costo, `Canje: ${c.nombre}`);
@@ -105,7 +105,7 @@ window.canjear = async function(canjeableId) {
   renderCanjeables();
 
   // Abrir WhatsApp para coordinar entrega
-  let msg = `Hola Pretty Room 🌸 acabo de canjear un producto con mis Pretty Puntos:\n\n`;
+  let msg = `Hola Pretty Room 🌸 acabo de canjear un producto con mis Prettypoints:\n\n`;
   msg += `🎁 ${c.nombre}\n`;
   msg += `Puntos usados: ${c.costo}\n`;
   if (canjeId) msg += `N° de canje: ${canjeId}\n`;

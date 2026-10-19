@@ -46,7 +46,7 @@
         <a href="perfil.html">Mi perfil</a>
         <a href="pedidos.html">Mis pedidos</a>
         <a href="favoritos.html">Favoritos</a>
-        <a href="canjear.html">Pretty Puntos</a>
+        <a href="canjear.html">Prettypoints</a>
       </nav>
     `;
     document.body.appendChild(menu);
