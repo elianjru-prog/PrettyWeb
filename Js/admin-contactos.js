@@ -31,11 +31,76 @@ window.cargarContactos = function(seccion, forzar) {
       _contactosListos[seccion] = null;   // permitir reintentar
       throw new Error('sin-permiso');
     }
+    if (seccion === 'clientes') await sincronizarClientes(lista);
     datosContactos[seccion] = lista.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
     return datosContactos[seccion];
   })();
   return _contactosListos[seccion];
 };
+
+// ===========================
+// SINCRONIZACIÓN AUTOMÁTICA DE CLIENTES
+// 1) Cada cuenta registrada en la página pasa a Clientes con su celular
+//    (las de hoy y las futuras: corre cada vez que se cargan los clientes).
+// 2) Los clientes de Treinta se importan UNA sola vez.
+// Si un nombre ya existe se completa (celular, correo), nunca se duplica ni
+// se pisa lo que Eliana haya editado a mano.
+// ===========================
+const normNombre = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+async function sincronizarClientes(lista) {
+  const porUid = new Map(lista.filter(c => c.uid).map(c => [c.uid, c]));
+  const porNombre = new Map(lista.map(c => [normNombre(c.nombre), c]));
+  const escrituras = [];   // [datos, id] para guardar en grupos
+  let nuevos = 0;
+
+  const agregar = (datos, id) => {
+    const registro = { ...datos, id };
+    lista.push(registro);
+    if (datos.uid) porUid.set(datos.uid, registro);
+    porNombre.set(normNombre(datos.nombre), registro);
+    escrituras.push([datos, id]);
+    nuevos++;
+  };
+  const completar = (c, datos) => {
+    const cambios = {};
+    Object.entries(datos).forEach(([k, v]) => { if (v && !c[k]) cambios[k] = v; });
+    if (Object.keys(cambios).length) { Object.assign(c, cambios); escrituras.push([cambios, c.id]); }
+  };
+
+  // 1) Cuentas de la página
+  const usuarios = await adminListar('usuarios') || [];
+  usuarios.forEach(u => {
+    const uid = u.uid || u.id;
+    const email = (u.email || '').toLowerCase();
+    if (!uid || email === 'prettyroomrd@gmail.com') return;
+    const nombre = [u.nombre, u.apellido].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || email.split('@')[0];
+    const existente = porUid.get(uid) || porNombre.get(normNombre(nombre));
+    const datos = { uid, telefono: (u.telefono || '').trim(), email };
+    if (existente) completar(existente, datos);
+    else agregar({ nombre, ...datos, origen: 'web', creado: u.creadoEn || new Date().toISOString() }, 'web-' + uid);
+  });
+
+  // 2) Treinta (una sola vez, marcado en config/importaciones)
+  const config = await adminListar('config') || [];
+  const marcas = config.find(c => c.id === 'importaciones') || {};
+  if (!marcas.clientesTreinta && Array.isArray(window.CLIENTES_TREINTA)) {
+    window.CLIENTES_TREINTA.forEach(t => {
+      const datosTreinta = { comprasTreinta: t.compras, gastadoTreinta: t.total, ultimaCompraTreinta: t.ultima };
+      const existente = porNombre.get(normNombre(t.nombre));
+      if (existente) completar(existente, datosTreinta);
+      else agregar({ nombre: t.nombre, telefono: '', origen: 'treinta', ...datosTreinta, creado: new Date().toISOString() },
+                   'treinta-' + normNombre(t.nombre).replace(/[^a-z0-9]+/g, '-'));
+    });
+    escrituras.push([{ clientesTreinta: true }, 'importaciones', 'config']);
+  }
+
+  if (!escrituras.length) return;
+  for (let i = 0; i < escrituras.length; i += 10) {
+    await Promise.all(escrituras.slice(i, i + 10).map(([datos, id, col]) => adminGuardar(col || 'clientes', datos, id)));
+  }
+  if (nuevos) admAviso(`${nuevos} ${nuevos === 1 ? 'cliente agregado' : 'clientes agregados'} automáticamente`);
+}
 
 function iniciarSeccionContactos(seccion) {
   document.getElementById(`${seccion}Buscar`).addEventListener('input', () => renderContactos(seccion));
@@ -79,7 +144,7 @@ function renderContactos(seccion) {
     const wa = numeroWhatsApp(c.telefono);
     return `
     <tr>
-      <td data-label="Nombre"><strong class="adm-tabla-nombre">${escHTML(c.nombre)}</strong></td>
+      <td data-label="Nombre"><strong class="adm-tabla-nombre">${escHTML(c.nombre)}</strong>${c.origen === 'web' ? '<span class="adm-origen adm-origen-web">Cuenta web</span>' : c.origen === 'treinta' ? '<span class="adm-origen">Treinta</span>' : ''}</td>
       <td data-label="Celular">${c.telefono
         ? (wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="tel-link"><i class="ti ti-brand-whatsapp"></i> ${escHTML(c.telefono)}</a>` : escHTML(c.telefono))
         : '<span class="adm-tenue">—</span>'}</td>
@@ -113,6 +178,7 @@ window.abrirContacto = function(seccion, id) {
     resumen.innerHTML = `
       <div class="adm-resumen-item"><span>${cfg.saldo}</span><strong>${fmtRD(0)}</strong></div>
       <div class="adm-resumen-item"><span>Creado</span><strong>${fmtFecha(c.creado)}</strong></div>
+      ${c.comprasTreinta ? `<div class="adm-resumen-item"><span>Compras en Treinta</span><strong>${c.comprasTreinta} · ${fmtRD(c.gastadoTreinta)}</strong></div>` : ''}
       ${wa ? `<a class="adm-resumen-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> Escribir</a>` : ''}`;
     resumen.style.display = '';
   } else {

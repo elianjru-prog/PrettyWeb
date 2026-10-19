@@ -1,0 +1,177 @@
+rules_version = '2';
+
+// =====================================================================
+// PRETTY ROOM — Reglas de Firestore
+//
+// Sitio estático (HTML/CSS/JS vanilla) sin backend propio ni Cloud
+// Functions. El panel admin.html solo se oculta/muestra en el cliente
+// comparando el email (Js/firebase.js:16); estas reglas son las que
+// REALMENTE protegen los datos en el servidor.
+//
+// El admin se valida comparando request.auth.token.email contra el
+// correo del administrador. Esto es seguro porque el email dentro del
+// token de Firebase Auth viene firmado por Firebase y no puede ser
+// falsificado desde el cliente (a diferencia de un campo "rol" en un
+// documento, que cualquiera podría intentar editar).
+//
+// Copia de referencia: _herramientas/firestore.rules (no se publica).
+// Las reglas que mandan son las de Firebase Console → Firestore → Reglas.
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function estaAutenticado() {
+      return request.auth != null;
+    }
+
+    function esDueno(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function esAdmin() {
+      return request.auth != null &&
+             request.auth.token.email == 'prettyroomrd@gmail.com';
+    }
+
+    // El campo "puntos" es como una moneda interna (Prettypoints).
+    // Un usuario normal SOLO puede tocarlo para bajarlo (canjear
+    // puntos, Js/firebase.js canjearPuntos -> sumarPuntos con
+    // cantidad negativa). Nunca puede subirlo por su cuenta: subirlo
+    // (otorgar puntos por pedido confirmado, ajuste manual) solo lo
+    // hace el admin desde el panel, autenticado como admin.
+    function puntosNoSubenIndebido() {
+      let anterior = resource.data.puntos is number ? resource.data.puntos : 0;
+      let nuevo = ('puntos' in request.resource.data)
+                    ? request.resource.data.puntos
+                    : anterior;
+      return nuevo <= anterior;
+    }
+
+    // ---------- PRODUCTOS (catálogo) ----------
+    // Leído sin login por catalogo.js / producto.js / index-destacados.js
+    // al cargar cualquier página pública. Escrito solo desde el panel
+    // (guardarProducto / eliminarProducto).
+    match /productos/{productoId} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // ---------- IMÁGENES DE PRODUCTOS (colección legado) ----------
+    match /imagenesProductos/{docId} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // ---------- CANJEABLES (catálogo de canje por puntos) ----------
+    match /canjeables/{canjeableId} {
+      allow read: if estaAutenticado();
+      allow write: if esAdmin();
+    }
+
+    // ---------- SUSCRIPTORES (newsletter) ----------
+    // guardarSuscriptor() hace setDoc(..., {merge:true}) desde dos
+    // flujos: (1) registro/newsletter público, con doc ID = email
+    // saneado, posiblemente sin sesión iniciada -> requiere create
+    // público; (2) actualizarPerfil() vuelve a hacer merge pero con
+    // doc ID = uid del usuario logueado -> requiere permitir update
+    // al dueño. Solo el admin lee o borra esta colección.
+    match /suscriptores/{subId} {
+      allow create: if true;
+      allow update: if esDueno(subId) || esAdmin();
+      allow read:   if esAdmin();
+      allow delete: if esAdmin();
+    }
+
+    // ---------- USUARIOS ----------
+    // El admin también los lee para pasarlos a Clientes con su celular.
+    match /usuarios/{uid} {
+      allow read:   if esDueno(uid) || esAdmin();
+      // Se crea una sola vez, en el registro, con rol fijo "cliente".
+      allow create: if esDueno(uid) &&
+                       request.resource.data.uid == uid &&
+                       request.resource.data.rol == 'cliente';
+      // El dueño puede actualizar su propio doc (perfil, teléfono,
+      // dirección, etc.) pero no puede inflar su propio saldo de
+      // puntos. El admin puede todo (otorgar/ajustar puntos).
+      allow update: if esAdmin() || (esDueno(uid) && puntosNoSubenIndebido());
+      allow delete: if esAdmin();
+
+      // --- Subcolección: pedidos propios del usuario ---
+      match /pedidos/{pedidoId} {
+        allow read:   if esDueno(uid) || esAdmin();
+        allow create: if esDueno(uid) && request.resource.data.uid == uid;
+        // El usuario solo puede cancelar su propio pedido pendiente.
+        // Cualquier otro cambio de estado es exclusivo del admin.
+        allow update: if esAdmin() ||
+                          (esDueno(uid) &&
+                           resource.data.estado == 'pendiente' &&
+                           request.resource.data.estado == 'cancelado' &&
+                           request.resource.data.diff(resource.data)
+                             .affectedKeys().hasOnly(['estado', 'actualizado']));
+        allow delete: if esAdmin();
+      }
+
+      // --- Subcolección: historial de Prettypoints ---
+      match /puntos/{movId} {
+        allow read:   if esDueno(uid) || esAdmin();
+        allow create: if esDueno(uid) || esAdmin();
+        allow update, delete: if esAdmin();
+      }
+
+      // --- Subcolección: favoritos ---
+      match /favoritos/{productoId} {
+        allow read, write: if esDueno(uid);
+      }
+
+      // --- Subcolección: canjes propios del usuario ---
+      match /canjes/{canjeId} {
+        allow read:   if esDueno(uid) || esAdmin();
+        allow create: if esDueno(uid) && request.resource.data.uid == uid;
+        allow update: if esAdmin();
+        allow delete: if esAdmin();
+      }
+    }
+
+    // ---------- PEDIDOS (colección raíz — vista global del admin) ----------
+    match /pedidos/{pedidoId} {
+      allow read:   if esAdmin();
+      allow create: if estaAutenticado() && request.resource.data.uid == request.auth.uid;
+      allow update: if esAdmin() ||
+                        (estaAutenticado() &&
+                         resource.data.uid == request.auth.uid &&
+                         resource.data.estado == 'pendiente' &&
+                         request.resource.data.estado == 'cancelado' &&
+                         request.resource.data.diff(resource.data)
+                           .affectedKeys().hasOnly(['estado', 'actualizado']));
+      allow delete: if esAdmin();
+    }
+
+    // ---------- CANJES (colección raíz — vista global del admin) ----------
+    match /canjes/{canjeId} {
+      allow read:   if esAdmin();
+      allow create: if estaAutenticado() && request.resource.data.uid == request.auth.uid;
+      allow update: if esAdmin();
+      allow delete: if esAdmin();
+    }
+
+    // ---------- NEGOCIO (solo admin) ----------
+    // Datos privados del panel. Los clientes de la tienda nunca los ven.
+    match /clientes/{id}     { allow read, write: if esAdmin(); }   // clientes (web + Treinta + creados a mano)
+    match /proveedores/{id}  { allow read, write: if esAdmin(); }
+    match /cotizaciones/{id} { allow read, write: if esAdmin(); }
+    match /config/{id}       { allow read, write: if esAdmin(); }   // contadores (COT-0001...) e importaciones
+    // Listas para las próximas secciones (ventas, facturas, deudas, gastos):
+    match /ventas/{id}       { allow read, write: if esAdmin(); }
+    match /costos/{id}       { allow read, write: if esAdmin(); }
+    match /movimientos/{id}  { allow read, write: if esAdmin(); }
+    match /deudas/{id}       { allow read, write: if esAdmin(); }
+    match /gastos/{id}       { allow read, write: if esAdmin(); }
+
+    // ---------- Por defecto: negar todo lo que no esté listado ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

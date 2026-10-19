@@ -553,6 +553,13 @@ a.adm-fila:hover { background: var(--pink-50); border-radius: 10px; }
 .adm-td-concepto { max-width: 320px; color: var(--gray-600); }
 .adm-td-accion { text-align: right; white-space: nowrap; }
 .adm-tenue { color: var(--gray-400); }
+.adm-origen {
+  display: inline-block; margin-top: 4px;
+  padding: 1px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 500; letter-spacing: .3px;
+  background: var(--gray-100); color: var(--gray-600);
+}
+.adm-origen-web { background: var(--pink-100); color: var(--pink-text); }
 
 .adm-saldo-ok { display: inline-flex; align-items: center; gap: 8px; color: var(--gray-600); }
 .adm-saldo-ok i {
