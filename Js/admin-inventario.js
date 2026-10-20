@@ -11,6 +11,8 @@ registrarVista('inventario', {
 
 async function inicializarPanelProductos() {
   await cargarProductosAdmin();
+  // Costos privados (para la inversión total). Si fallan, se muestra sin costo.
+  if (typeof window.cargarCostos === 'function') { try { await cargarCostos(); } catch (e) { console.error(e); } }
 
   // Imágenes de la colección anterior, para productos que aún no tienen
   if (typeof window.obtenerImagenesViejas === 'function') {
@@ -60,6 +62,7 @@ function renderProd() {
   const productos = window.PRODUCTOS || [];
 
   document.getElementById('statProdTotal').textContent = productos.length;
+  renderInversion(productos);
   document.getElementById('statProdCasi').textContent = productos.filter(esCasiAgotado).length;
   document.getElementById('statProdAgotados').textContent = productos.filter(p => p.agotado).length;
 
@@ -249,3 +252,23 @@ window.confirmarEliminarProducto = async function(productoId) {
     alert('Error al eliminar el producto.');
   }
 };
+
+// Inversión total = costo × unidades en stock (como "Costo total" en Treinta)
+function renderInversion(productos) {
+  const costos = window.COSTOS || {};
+  let inversion = 0, valorVenta = 0, unidades = 0, sinCosto = 0;
+  productos.forEach(p => {
+    const stock = typeof p.stock === 'number' && p.stock > 0 ? p.stock : 0;
+    unidades += stock;
+    if (!stock) return;
+    const costo = costos[p.id] ? Number(costos[p.id].costo) || 0 : 0;
+    if (!costo) sinCosto++;
+    inversion += costo * stock;
+    valorVenta += (window.precioFinal ? window.precioFinal(p) : p.precio || 0) * stock;
+  });
+  document.getElementById('statInversion').textContent = fmtRD(Math.round(inversion * 100) / 100);
+  document.getElementById('statUnidades').textContent = unidades.toLocaleString('es-DO');
+  document.getElementById('statInversionSub').textContent =
+    `A precio de venta: ${fmtRD(valorVenta)} · ganancia posible ${fmtRD(valorVenta - inversion)}` +
+    (sinCosto ? ` · ${sinCosto} con stock sin costo registrado` : '');
+}

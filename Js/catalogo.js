@@ -9,6 +9,36 @@
 // "Identifier 'PRODUCTOS' has already been declared".
 
 
+// --- COPIA LOCAL DE LA ÚLTIMA LISTA DE FIRESTORE ---
+// Para que el catálogo y los destacados salgan AL INSTANTE (con sus fotos ya
+// pidiéndose) en vez de esperar a Firestore. Al llegar Firestore se
+// actualiza y se guarda de nuevo. Si no hay copia (primera visita), se usa la
+// semilla de productos-data.js como antes.
+const CLAVE_CACHE_PRODUCTOS = 'pr_productos_v1';
+const MAX_EDAD_CACHE = 7 * 24 * 3600 * 1000;   // una semana
+(function usarCopiaLocal() {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_CACHE_PRODUCTOS) || 'null');
+    if (!guardado || !Array.isArray(guardado.lista) || !guardado.lista.length) return;
+    if (Date.now() - guardado.t > MAX_EDAD_CACHE) return;
+    PRODUCTOS.length = 0;
+    guardado.lista.forEach(p => PRODUCTOS.push(p));
+    window._productosDesdeCopia = true;
+  } catch (e) { /* sin acceso a localStorage: se queda la semilla */ }
+})();
+
+function guardarCopiaLocal() {
+  try {
+    localStorage.setItem(CLAVE_CACHE_PRODUCTOS, JSON.stringify({ t: Date.now(), lista: PRODUCTOS }));
+  } catch (e) { /* lleno o bloqueado: no pasa nada */ }
+}
+
+// Huella de lo que se ve en la tienda: si no cambia, no se redibuja (así las
+// fotos no parpadean al llegar Firestore)
+window.firmaProductos = function() {
+  return PRODUCTOS.map(p => [p.id, p.precio, p.precioOferta || 0, p.stock, p.agotado ? 1 : 0, p.imagen, p.destacado ? 1 : 0, p.badge || ''].join('|')).join(';');
+};
+
 // --- ESTADO DE LOS FILTROS ---
 let filtroActivo = { categoria: "todos", marca: "todos" };
 
@@ -68,9 +98,11 @@ window.precioHTML = function(p) {
 };
 
 // --- IMAGEN PLACEHOLDER si no tiene URL ---
-function imagenProducto(p) {
+function imagenProducto(p, prioridad) {
   if (p.imagen) {
-    return `<img src="${p.imagen}" alt="${p.marca} ${p.nombre}" loading="lazy" />`;
+    // Las primeras tarjetas (las que se ven sin bajar) se piden ya y con prioridad
+    const carga = prioridad ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    return `<img src="${p.imagen}" alt="${p.marca} ${p.nombre}" ${carga} decoding="async" width="600" height="600" />`;
   }
   // Placeholder elegante mientras no haya imagen
   return `<div class="img-placeholder"><i class="ti ti-photo"></i><span>${p.marca}</span></div>`;
@@ -78,23 +110,27 @@ function imagenProducto(p) {
 
 // --- CARGAR PRODUCTOS DESDE FIREBASE Y FUSIONAR ---
 async function cargarProductosFirebase() {
-  // 1) Recuperar imágenes guardadas en la colección vieja "imagenesProductos"
-  if (typeof window.obtenerImagenesViejas === 'function') {
-    try {
-      const mapaImg = await window.obtenerImagenesViejas();
-      PRODUCTOS.forEach(p => {
-        if (mapaImg[p.id] && !p.imagen) p.imagen = mapaImg[p.id];
-      });
-    } catch (e) { console.error(e); }
+  // firebase.js es un módulo: se espera (sin demora fija) a que publique sus funciones
+  if (typeof window.obtenerProductos !== 'function') {
+    if ((cargarProductosFirebase._intentos = (cargarProductosFirebase._intentos || 0) + 1) < 200) {
+      setTimeout(cargarProductosFirebase, 50);
+    }
+    return;
   }
+  const firmaAntes = window.firmaProductos();
+
+  // 1) Las dos consultas van EN PARALELO: productos e imágenes de la colección vieja
+  const pedidoImagenes = typeof window.obtenerImagenesViejas === 'function'
+    ? window.obtenerImagenesViejas().catch(e => { console.error(e); return {}; })
+    : Promise.resolve({});
+  const pedidoProductos = window.obtenerProductos();
 
   // 2) Cargar productos de Firebase. FIRESTORE MANDA: si responde bien, la
   //    lista que vale es la suya. Lo que el admin borró allá desaparece de
   //    la tienda, aunque siga en productos-data.js (que es solo la semilla).
   //    Si Firestore falla o viene vacío, se queda la semilla como respaldo.
-  if (typeof window.obtenerProductos !== 'function') return;
   try {
-    const productosFB = await window.obtenerProductos();
+    const [productosFB, mapaImg] = await Promise.all([pedidoProductos, pedidoImagenes]);
     if (productosFB.length > 0) {
       const semillaPorId = {};
       PRODUCTOS.forEach(p => { semillaPorId[p.id] = p; });
@@ -115,6 +151,11 @@ async function cargarProductosFirebase() {
       fusionados.forEach(p => PRODUCTOS.push(p));
     }
 
+    // Imágenes de la colección vieja para los que aún no tienen
+    PRODUCTOS.forEach(p => {
+      if (mapaImg[p.id] && !p.imagen) p.imagen = mapaImg[p.id];
+    });
+
     // 3) Aplicar lógica de stock: si stock <= 0 → agotado
     PRODUCTOS.forEach(p => {
       if (typeof p.stock === 'number') {
@@ -123,12 +164,16 @@ async function cargarProductosFirebase() {
     });
 
     window.PRODUCTOS = PRODUCTOS;
+    window._productosDeFirestore = true;
+    if (productosFB.length > 0) guardarCopiaLocal();
 
-    if (document.getElementById("catalogoGrid")) {
+    // Solo se redibuja si algo cambió respecto a lo que ya se ve
+    const cambio = window.firmaProductos() !== firmaAntes;
+    if (cambio && document.getElementById("catalogoGrid")) {
       renderChipsMarca();
       renderProductos();
     }
-    document.dispatchEvent(new Event("productos-cargados"));
+    document.dispatchEvent(new CustomEvent("productos-cargados", { detail: { cambio } }));
   } catch (e) {
     console.error("Error cargando productos de Firebase:", e);
   }
@@ -159,7 +204,8 @@ window.mostrarSkeletons = function(contenedorId, cantidad) {
 };
 
 // --- CREAR TARJETA DE PRODUCTO ---
-function crearTarjeta(p) {
+// i = posición en la lista (al usarse con .map): las primeras 6 fotos van con prioridad
+function crearTarjeta(p, i) {
   // Agotado por flag O por no tener precio válido (ver window.noDisponible)
   const noDisp = window.noDisponible(p);
   const badgeHtml = p.badge ? `<div class="product-badge">${p.badge}</div>` : "";
@@ -190,7 +236,7 @@ function crearTarjeta(p) {
       </button>
       <a href="producto.html?id=${p.id}" class="product-img-link">
         <div class="product-img">
-          ${imagenProducto(p)}
+          ${imagenProducto(p, typeof i === 'number' && i < 6)}
         </div>
       </a>
       <div class="product-info">
@@ -273,7 +319,9 @@ window.resetFiltros = function() {
 };
 
 // --- INICIAR (solo si estamos en la página de catálogo) ---
-document.addEventListener("DOMContentLoaded", () => {
+function iniciarCatalogo() {
+  if (iniciarCatalogo.hecho) return;
+  iniciarCatalogo.hecho = true;
   if (document.getElementById("catalogoGrid")) {
     // Leer filtros desde la URL (?categoria=solar&marca=Avène)
     const params = new URLSearchParams(window.location.search);
@@ -298,5 +346,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderProductos();
   }
-  setTimeout(cargarProductosFirebase, 800);
-});
+  cargarProductosFirebase();
+}
+
+// catalogo.js se carga al final del <body>: el HTML de arriba ya existe, así
+// que el catálogo se dibuja YA (con la copia local o la semilla) en vez de
+// esperar a DOMContentLoaded, que en una primera visita se retrasa hasta que
+// termina de bajar Firebase (~170 KB).
+if (document.getElementById("catalogoGrid") || document.readyState !== "loading") iniciarCatalogo();
+else document.addEventListener("DOMContentLoaded", iniciarCatalogo);

@@ -16,9 +16,9 @@ repetidas carguen al instante, pero tiene una condición:
 > en los HTML, los visitantes van a seguir viendo la versión vieja por
 > hasta un año.
 
-El `?v=` es la fecha (ej. `?v=20261027`). Al cambiar algo, ponle la fecha
+El `?v=` es la fecha (ej. `?v=20261028`). Al cambiar algo, ponle la fecha
 del día a todos. En VS Code: Buscar y reemplazar en la carpeta (`Ctrl+Shift+H`)
-`?v=20261027` → `?v=<fecha de hoy>`.
+`?v=20261028` → `?v=<fecha de hoy>`.
 
 Los HTML no tienen este problema: se revisan en cada visita, así que un
 deploy se ve de inmediato.
@@ -90,6 +90,17 @@ clientes de Treinta se importaron una sola vez (marca en
   los montos o recibir el reporte real de Treinta.
 - **Deudas:** no tienen colección propia. "Me deben" = ventas a crédito con
   saldo; "Debo" = gastos en deuda. Así nunca se desincronizan.
+- **Velocidad del catálogo e inicio:** el navegador de cada visitante guarda
+  la última lista de productos de Firestore (`localStorage`, clave
+  `pr_productos_v1`, vence en 7 días). Desde la segunda visita el catálogo y
+  Destacados salen al instante con sus fotos, y cuando Firestore responde se
+  actualizan solos (solo si algo cambió). En la primera visita se usa la
+  semilla `Js/productos-data.js`. Las dos consultas a Firestore van en
+  paralelo y las primeras 6 fotos se piden con prioridad.
+- **Imágenes externas:** Sesderma Liposomal Serum y Tanit Serum
+  Despigmentante usan fotos alojadas en páginas de terceros (más lentas y
+  pueden desaparecer). Pasarlas a `Img/productos/` en el próximo
+  mantenimiento de imágenes.
 - **Agotados:** no se muestran en el catálogo, el buscador ni Destacados
   (sí en su propia página `producto.html?id=...` y en Favoritos, marcados
   como agotados). Vuelven solos cuando se les sube el stock.

@@ -65,7 +65,7 @@ function renderDestacados() {
       ? `<div class="product-badge oferta-badge">Oferta</div>` : "";
 
     const imgHtml = p.imagen
-      ? `<img src="${p.imagen}" alt="${p.marca} ${p.nombre}" loading="lazy" />`
+      ? `<img src="${p.imagen}" alt="${p.marca} ${p.nombre}" loading="lazy" decoding="async" width="600" height="600" />`
       : `<div class="img-placeholder"><i class="ti ti-photo"></i><span>${p.marca}</span></div>`;
 
     return `
@@ -167,17 +167,19 @@ function activarParallaxHero() {
   document.addEventListener('mouseleave', reset);
 }
 
-// Render inicial: se espera el stock real de Firestore (si no, la lista de
-// respaldo podría mostrar un producto que ya se agotó). Mientras tanto se ven
-// tarjetas fantasma; si Firestore no responde en 4 s, se usa el respaldo.
+// Render inicial INMEDIATO con la última lista conocida (copia local de la
+// visita anterior, o la semilla en la primera visita), así las fotos se piden
+// sin esperar a Firestore. Cuando llega el stock real se vuelve a pintar SOLO
+// si algo cambió (por ejemplo, un destacado se agotó).
+// index-destacados.js va al final del <body>: el grid ya existe, así que se
+// dibuja sin esperar a DOMContentLoaded (que espera la descarga de Firebase).
+if (document.getElementById('indexProductosGrid')) renderDestacados();
 document.addEventListener('DOMContentLoaded', () => {
-  if (typeof window.mostrarSkeletons === 'function') window.mostrarSkeletons('indexProductosGrid', MAX_DESTACADOS);
-  setTimeout(() => { if (!destacadosConStockReal) renderDestacados(); }, 4000);
+  if (!document.querySelector('#indexProductosGrid .product-card')) renderDestacados();
   activarParallaxHero();
 });
 
-// Cuando Firebase carga los productos (con su stock real)
-document.addEventListener('productos-cargados', () => {
+document.addEventListener('productos-cargados', e => {
   destacadosConStockReal = true;
-  renderDestacados();
+  if (!e.detail || e.detail.cambio !== false) renderDestacados();
 });
