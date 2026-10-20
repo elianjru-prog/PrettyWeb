@@ -40,7 +40,8 @@ window.firmaProductos = function() {
 };
 
 // --- ESTADO DE LOS FILTROS ---
-let filtroActivo = { categoria: "todos", marca: "todos" };
+// marcas: las elegidas (varias a la vez); precio: '' | 'h1000' | '1000-2000' | '2000-3000' | 'm3000'
+let filtroActivo = { categoria: "todos", marcas: [], oferta: false, precio: "", q: "", orden: "recomendados" };
 
 // --- GENERAR ESTRELLAS ---
 function generarEstrellas(cantidad) {
@@ -170,8 +171,7 @@ async function cargarProductosFirebase() {
     // Solo se redibuja si algo cambió respecto a lo que ya se ve
     const cambio = window.firmaProductos() !== firmaAntes;
     if (cambio && document.getElementById("catalogoGrid")) {
-      renderChipsMarca();
-      renderProductos();
+      renderCatalogo();
     }
     document.dispatchEvent(new CustomEvent("productos-cargados", { detail: { cambio } }));
   } catch (e) {
@@ -252,99 +252,215 @@ function crearTarjeta(p, i) {
   `;
 }
 
-// --- RENDERIZAR PRODUCTOS SEGÚN FILTROS ---
+// ===========================
+// CATÁLOGO (estilo Ulta)
+// Título → "Creemos que te puede gustar" (carrusel) → UNA fila de filtros en
+// línea → cuadrícula con anuncios de otras categorías intercalados.
+// Los filtros completos van en un panel lateral ("Mostrar filtros").
+// ===========================
+const RANGOS_PRECIO = {
+  h1000:       { texto: 'Hasta RD$1,000',       ok: v => v <= 1000 },
+  '1000-2000': { texto: 'RD$1,000 – RD$2,000',  ok: v => v > 1000 && v <= 2000 },
+  '2000-3000': { texto: 'RD$2,000 – RD$3,000',  ok: v => v > 2000 && v <= 3000 },
+  m3000:       { texto: 'Más de RD$3,000',      ok: v => v > 3000 }
+};
+const nombreCat = c => (window.CATEGORIAS_TIENDA && window.CATEGORIAS_TIENDA[c]) ? window.CATEGORIAS_TIENDA[c].nombre : c;
+
+// Productos que pasan los filtros, ya ordenados
+function productosFiltrados(ignorar) {
+  const f = filtroActivo;
+  let lista = window.productosRecomendados(p =>
+    (f.categoria === 'todos' || p.categoria === f.categoria) &&
+    (ignorar === 'marcas' || !f.marcas.length || f.marcas.includes(p.marca)) &&
+    (!f.oferta || window.tieneOferta(p)) &&
+    (!f.precio || RANGOS_PRECIO[f.precio].ok(window.precioFinal(p))) &&
+    (!f.q || (typeof window.coincideBusqueda === 'function' ? window.coincideBusqueda(p, f.q) : (p.nombre + ' ' + p.marca).toLowerCase().includes(f.q.toLowerCase())))
+  );
+  if (f.orden === 'precio-asc') lista = [...lista].sort((a, b) => window.precioFinal(a) - window.precioFinal(b));
+  if (f.orden === 'precio-desc') lista = [...lista].sort((a, b) => window.precioFinal(b) - window.precioFinal(a));
+  if (f.orden === 'nombre') lista = [...lista].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  return lista;
+}
+
+function numFiltros() {
+  const f = filtroActivo;
+  return f.marcas.length + (f.oferta ? 1 : 0) + (f.precio ? 1 : 0);
+}
+
+// Cabecera: título, migas y carrusel de recomendados
+function renderCabeceraCatalogo() {
+  const f = filtroActivo;
+  const titulo = f.q ? `Resultados para “${f.q}”` : f.categoria !== 'todos' ? nombreCat(f.categoria) : 'Todos los productos';
+  document.getElementById('catTitulo').textContent = titulo;
+  document.getElementById('catMiga').textContent = f.q ? 'Búsqueda' : f.categoria !== 'todos' ? nombreCat(f.categoria) : 'Catálogo';
+  document.title = `Pretty Room | ${titulo.replace(/[“”]/g, '"')}`;
+  document.getElementById('catSub').textContent = f.categoria !== 'todos' && window.CATEGORIAS_TIENDA[f.categoria]
+    ? window.CATEGORIAS_TIENDA[f.categoria].frase
+    : 'Skincare dermatológico de las mejores marcas, en La Vega.';
+
+  const reco = document.getElementById('catRecomendados');
+  if (f.q) { reco.innerHTML = ''; return; }
+  const lista = window.productosRecomendados(p => f.categoria === 'todos' || p.categoria === f.categoria).slice(0, 12);
+  reco.innerHTML = lista.length >= 4 ? window.htmlCarrusel({
+    titulo: f.categoria === 'todos' ? 'Los más vendidos' : 'Creemos que te puede gustar',
+    subtitulo: f.categoria === 'todos' ? 'Lo que más se llevan nuestras clientas' : `${lista.length} productos elegidos para ti`,
+    productos: lista, clase: 'carrusel-reco'
+  }) : '';
+  window.activarCarruseles(reco);
+}
+
+// Fila de chips en línea (no uno debajo de otro)
+function renderChipsCatalogo() {
+  const f = filtroActivo;
+  const cont = document.getElementById('catChips');
+  const chips = [];
+  if (f.categoria === 'todos' && !f.q) {
+    Object.keys(window.CATEGORIAS_TIENDA).forEach(c =>
+      chips.push(`<a class="cat-chip" href="catalogo.html?categoria=${c}">${nombreCat(c)}</a>`));
+  }
+  chips.push(`<button class="cat-chip ${f.oferta ? 'activo' : ''}" data-chip="oferta"><i class="ti ti-tag"></i> En oferta</button>`);
+  const marcas = [...new Set(productosFiltrados('marcas').map(p => p.marca))].sort((a, b) => a.localeCompare(b, 'es'));
+  f.marcas.filter(m => !marcas.includes(m)).forEach(m => marcas.unshift(m));
+  marcas.forEach(m => chips.push(`<button class="cat-chip ${f.marcas.includes(m) ? 'activo' : ''}" data-chip="marca" data-valor="${m}">${m}</button>`));
+  cont.innerHTML = chips.join('');
+  document.getElementById('catNumFiltros').textContent = `(${numFiltros()})`;
+}
+
 function renderProductos() {
   const grid = document.getElementById("catalogoGrid");
   const sinResultados = document.getElementById("sinResultados");
   const contador = document.getElementById("contadorProductos");
+  const lista = productosFiltrados();
 
-  // Los agotados (o sin precio) no se muestran en el catálogo
-  const filtrados = PRODUCTOS.filter(p => {
-    if (window.noDisponible(p)) return false;
-    const okCategoria = filtroActivo.categoria === "todos" || p.categoria === filtroActivo.categoria;
-    const okMarca = filtroActivo.marca === "todos" || p.marca === filtroActivo.marca;
-    return okCategoria && okMarca;
-  });
-
-  if (filtrados.length === 0) {
+  contador.textContent = lista.length + (lista.length === 1 ? " producto" : " productos");
+  if (lista.length === 0) {
     grid.innerHTML = "";
     sinResultados.style.display = "flex";
-    contador.textContent = "0 productos";
     return;
   }
-
   sinResultados.style.display = "none";
-  grid.innerHTML = filtrados.map(crearTarjeta).join("");
-  contador.textContent = filtrados.length + (filtrados.length === 1 ? " producto" : " productos");
 
-  if (typeof window.conectarBotonesCarrito === "function") {
-    window.conectarBotonesCarrito();
-  }
+  // Anuncios: una tarjeta de otra categoría tras el 7.º producto y un banner ancho tras el 16.º
+  const f = filtroActivo;
+  const otras = Object.keys(window.CATEGORIAS_TIENDA).filter(c => c !== f.categoria);
+  const cruzada = f.categoria === 'solar' ? 'hidratacion' : 'solar';
+  const html = [];
+  lista.forEach((p, i) => {
+    html.push(crearTarjeta(p, i));
+    if (i === 6 && lista.length > 9) html.push(window.htmlAnuncioTarjeta(otras.includes(cruzada) ? cruzada : otras[0]));
+    if (i === 15 && lista.length > 20) html.push(`<div class="cat-anuncio-ancho">${window.htmlAnuncio(f.categoria === 'serums' ? 'acne' : 'serums')}</div>`);
+  });
+  grid.innerHTML = html.join("");
+
+  if (typeof window.conectarBotonesCarrito === "function") window.conectarBotonesCarrito();
+  if (typeof window.actualizarCorazones === "function") window.actualizarCorazones();
 }
 
-// --- CHIPS DE MARCA ---
-// Solo marcas con al menos un producto disponible (si no, el chip daría 0
-// resultados). Se rehacen cuando llega el stock real de Firestore.
-function renderChipsMarca() {
-  const grupoMarca = document.getElementById('filtrosMarca');
-  if (!grupoMarca) return;
-  const marcas = [...new Set(PRODUCTOS.filter(p => !window.noDisponible(p)).map(p => p.marca))].sort();
-  grupoMarca.innerHTML = `<button class="chip ${filtroActivo.marca==='todos'?'active':''}" data-filtro="marca" data-valor="todos">Todas</button>` +
-    marcas.map(m => `<button class="chip ${filtroActivo.marca===m?'active':''}" data-filtro="marca" data-valor="${m}">${m}</button>`).join('');
+// Todo junto (al iniciar y cuando Firestore trae cambios)
+function renderCatalogo() {
+  if (!document.getElementById("catalogoGrid")) return;
+  renderCabeceraCatalogo();
+  renderChipsCatalogo();
+  renderProductos();
+  if (document.getElementById('catFiltrosPanel').classList.contains('abierto')) renderPanelFiltros();
+}
+window.renderCatalogo = renderCatalogo;
+
+// --- Panel lateral de filtros ---
+function renderPanelFiltros() {
+  const f = filtroActivo;
+  const base = window.productosRecomendados();
+  const cuenta = fn => base.filter(fn).length;
+  const enCat = p => f.categoria === 'todos' || p.categoria === f.categoria;
+  const marcas = [...new Set(base.filter(enCat).map(p => p.marca))].sort((a, b) => a.localeCompare(b, 'es'));
+  document.getElementById('catFiltrosCuerpo').innerHTML = `
+    <div class="cf-grupo">
+      <h4>Categoría</h4>
+      <label class="cf-opcion"><input type="radio" name="cfCat" value="todos" ${f.categoria === 'todos' ? 'checked' : ''}> Todas <span>${base.length}</span></label>
+      ${Object.keys(window.CATEGORIAS_TIENDA).map(c => `<label class="cf-opcion"><input type="radio" name="cfCat" value="${c}" ${f.categoria === c ? 'checked' : ''}> ${nombreCat(c)} <span>${cuenta(p => p.categoria === c)}</span></label>`).join('')}
+    </div>
+    <div class="cf-grupo">
+      <h4>Precio</h4>
+      <label class="cf-opcion"><input type="radio" name="cfPrecio" value="" ${!f.precio ? 'checked' : ''}> Cualquier precio</label>
+      ${Object.entries(RANGOS_PRECIO).map(([k, r]) => `<label class="cf-opcion"><input type="radio" name="cfPrecio" value="${k}" ${f.precio === k ? 'checked' : ''}> ${r.texto}</label>`).join('')}
+    </div>
+    <div class="cf-grupo">
+      <h4>Ofertas</h4>
+      <label class="cf-opcion"><input type="checkbox" id="cfOferta" ${f.oferta ? 'checked' : ''}> Solo productos en oferta <span>${cuenta(p => enCat(p) && window.tieneOferta(p))}</span></label>
+    </div>
+    <div class="cf-grupo">
+      <h4>Marca</h4>
+      ${marcas.map(m => `<label class="cf-opcion"><input type="checkbox" name="cfMarca" value="${m}" ${f.marcas.includes(m) ? 'checked' : ''}> ${m} <span>${cuenta(p => p.marca === m && enCat(p))}</span></label>`).join('')}
+    </div>`;
+  const n = productosFiltrados().length;
+  document.getElementById('catFiltrosVer').textContent = n === 1 ? 'Ver 1 producto' : `Ver ${n} productos`;
 }
 
-// --- MANEJAR CLICKS EN LOS FILTROS ---
-// Un solo listener en el documento: sirve también para los chips que se
-// vuelven a crear con renderChipsMarca().
+window.abrirFiltros = function() {
+  renderPanelFiltros();
+  document.getElementById('catFiltrosPanel').classList.add('abierto');
+  document.body.classList.add('filtros-abiertos');
+};
+window.cerrarFiltros = function() {
+  document.getElementById('catFiltrosPanel').classList.remove('abierto');
+  document.body.classList.remove('filtros-abiertos');
+};
+window.resetFiltros = function() {
+  filtroActivo = { ...filtroActivo, marcas: [], oferta: false, precio: "", q: "" };
+  if (window.history.replaceState) history.replaceState(null, '', filtroActivo.categoria !== 'todos' ? `catalogo.html?categoria=${filtroActivo.categoria}` : 'catalogo.html');
+  renderCatalogo();
+};
+
 function initFiltros() {
-  renderChipsMarca();
-  document.addEventListener("click", e => {
-    const chip = e.target.closest(".chip[data-filtro]");
+  // Chips de la fila
+  document.getElementById('catChips').addEventListener('click', e => {
+    const chip = e.target.closest('[data-chip]');
     if (!chip) return;
-    const tipo = chip.dataset.filtro;
-    const valor = chip.dataset.valor;
-    document.querySelectorAll(`.chip[data-filtro="${tipo}"]`).forEach(c => c.classList.remove("active"));
-    chip.classList.add("active");
-    filtroActivo[tipo] = valor;
+    if (chip.dataset.chip === 'oferta') filtroActivo.oferta = !filtroActivo.oferta;
+    if (chip.dataset.chip === 'marca') {
+      const m = chip.dataset.valor;
+      filtroActivo.marcas = filtroActivo.marcas.includes(m) ? filtroActivo.marcas.filter(x => x !== m) : [...filtroActivo.marcas, m];
+    }
+    renderChipsCatalogo();
     renderProductos();
   });
-}
+  document.getElementById('catOrden').addEventListener('change', e => { filtroActivo.orden = e.target.value; renderProductos(); });
 
-// --- RESET FILTROS ---
-window.resetFiltros = function() {
-  filtroActivo = { categoria: "todos", marca: "todos" };
-  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-  document.querySelectorAll('.chip[data-valor="todos"]').forEach(c => c.classList.add("active"));
-  renderProductos();
-};
+  // Panel: los cambios se aplican al instante
+  document.getElementById('catFiltrosCuerpo').addEventListener('change', e => {
+    const t = e.target;
+    if (t.name === 'cfCat') {
+      filtroActivo.categoria = t.value;
+      filtroActivo.marcas = [];
+      if (window.history.replaceState) history.replaceState(null, '', t.value === 'todos' ? 'catalogo.html' : `catalogo.html?categoria=${t.value}`);
+      renderCabeceraCatalogo();
+    }
+    if (t.name === 'cfPrecio') filtroActivo.precio = t.value;
+    if (t.id === 'cfOferta') filtroActivo.oferta = t.checked;
+    if (t.name === 'cfMarca') filtroActivo.marcas = [...document.querySelectorAll('input[name="cfMarca"]:checked')].map(x => x.value);
+    renderChipsCatalogo();
+    renderProductos();
+    renderPanelFiltros();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarFiltros(); });
+}
 
 // --- INICIAR (solo si estamos en la página de catálogo) ---
 function iniciarCatalogo() {
   if (iniciarCatalogo.hecho) return;
   iniciarCatalogo.hecho = true;
   if (document.getElementById("catalogoGrid")) {
-    // Leer filtros desde la URL (?categoria=solar&marca=Avène)
+    // Filtros desde la URL: ?categoria=solar  ?marca=Avène  ?q=vitamina c
     const params = new URLSearchParams(window.location.search);
-    const catParam = params.get('categoria');
-    const marcaParam = params.get('marca');
-    if (catParam) filtroActivo.categoria = catParam;
-    if (marcaParam) filtroActivo.marca = marcaParam;
-
+    if (params.get('categoria')) filtroActivo.categoria = params.get('categoria');
+    if (params.get('marca')) filtroActivo.marcas = [params.get('marca')];
+    if (params.get('q')) {
+      filtroActivo.q = params.get('q').trim();
+      const input = document.getElementById('buscarInput');
+      if (input) input.value = filtroActivo.q;
+    }
     initFiltros();
-
-    // Activar los chips visualmente según el filtro de la URL
-    if (catParam) {
-      document.querySelectorAll('.chip[data-filtro="categoria"]').forEach(c => c.classList.remove('active'));
-      const chip = document.querySelector(`.chip[data-filtro="categoria"][data-valor="${catParam}"]`);
-      if (chip) chip.classList.add('active');
-    }
-    if (marcaParam) {
-      document.querySelectorAll('.chip[data-filtro="marca"]').forEach(c => c.classList.remove('active'));
-      const chip = document.querySelector(`.chip[data-filtro="marca"][data-valor="${marcaParam}"]`);
-      if (chip) chip.classList.add('active');
-    }
-
-    renderProductos();
+    renderCatalogo();
   }
   cargarProductosFirebase();
 }

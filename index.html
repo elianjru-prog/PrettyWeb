@@ -20,15 +20,15 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
 
   <!-- Estilos -->
-  <link rel="stylesheet" href="Css/styles.css?v=20261029" />
-  <link rel="stylesheet" href="Css/cart.css?v=20261029" />
-  <link rel="stylesheet" href="Css/product-img.css?v=20261029" />
-  <link rel="stylesheet" href="Css/favoritos.css?v=20261029" />
-  <link rel="stylesheet" href="Css/skeleton.css?v=20261029"/>
-  <link rel="stylesheet" href="Css/buscar.css?v=20261029" />
-  <link rel="stylesheet" href="Css/hero-animado.css?v=20261029" />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="Css/iconos.css?v=20261029"/>
+  <link rel="stylesheet" href="Css/styles.css?v=20261030" />
+  <link rel="stylesheet" href="Css/cart.css?v=20261030" />
+  <link rel="stylesheet" href="Css/product-img.css?v=20261030" />
+  <link rel="stylesheet" href="Css/favoritos.css?v=20261030" />
+  <link rel="stylesheet" href="Css/skeleton.css?v=20261030"/>
+  <link rel="stylesheet" href="Css/buscar.css?v=20261030" />
+  <link rel="stylesheet" href="Css/tienda.css?v=20261030" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261030"/>
 
   <!-- Vista previa al compartir el enlace (Open Graph) -->
   <meta property="og:type" content="website" />
@@ -55,21 +55,22 @@
   <header class="navbar">
     <div class="navbar-left">
       <nav class="nav-links" id="navLinks"></nav>
+      <div class="buscar-wrapper" id="buscarWrapper">
+        <button class="icon-btn buscar-abrir" aria-label="Buscar" onclick="toggleBuscar()"><i class="ti ti-search"></i></button>
+        <div class="buscar-barra">
+          <i class="ti ti-search"></i>
+          <input type="search" class="buscar-input" id="buscarInput" placeholder="Buscar en Pretty Room" autocomplete="off" aria-label="Buscar productos"/>
+          <button class="buscar-cerrar" type="button" onclick="cerrarBuscar()" aria-label="Cerrar búsqueda"><i class="ti ti-x"></i></button>
+        </div>
+        <div class="buscar-panel" id="buscarPanel">
+          <div class="buscar-resultados" id="buscarResultados"></div>
+        </div>
+      </div>
     </div>
 
     <a href="index.html" class="logo">Pretty<span>Room</span></a>
 
     <div class="navbar-right">
-      <div class="buscar-wrapper" id="buscarWrapper">
-        <button class="icon-btn" aria-label="Buscar" onclick="toggleBuscar()"><i class="ti ti-search"></i></button>
-        <div class="buscar-panel" id="buscarPanel">
-          <div class="buscar-input-wrap">
-            <i class="ti ti-search"></i>
-            <input type="text" class="buscar-input" id="buscarInput" placeholder="Buscar productos..." autocomplete="off"/>
-          </div>
-          <div class="buscar-resultados" id="buscarResultados"></div>
-        </div>
-      </div>
       <a href="auth.html" class="icon-btn" id="btnCuenta" aria-label="Mi cuenta"><i class="ti ti-user"></i></a>
       <button class="icon-btn cart-btn" aria-label="Carrito">
         <i class="ti ti-shopping-bag"></i>
@@ -79,39 +80,23 @@
   </header>
 
   <!-- HERO -->
-  <section class="hero">
-    <div class="hero-content">
-      <p class="hero-tag">Skincare Store · La Vega, Rep. Dom.</p>
+  <section class="hero-tienda">
+    <div class="hero-tienda-texto">
+      <span class="hero-tienda-tag">Skincare Store · La Vega, Rep. Dom.</span>
       <h1>Tu piel merece<br/>lo <em>mejor</em></h1>
-      <p class="hero-sub">Productos dermatológicos y de skincare de las mejores marcas del mundo. Cuida tu piel con lo que realmente funciona.</p>
-      <div class="hero-btns">
-        <a href="#productos" class="btn-primary">Ver productos</a>
-        <a href="auth.html" class="btn-outline" id="btnHeroCuenta">Crear cuenta</a>
+      <p>Productos dermatológicos de las mejores marcas del mundo, elegidos para ti. Descubre tu rutina ideal y luce radiante cada día.</p>
+      <div class="hero-tienda-botones">
+        <a href="catalogo.html" class="btn-brillo">Ver catálogo <i class="ti ti-arrow-right"></i></a>
+        <a href="https://wa.me/18096305624?text=Hola%20Pretty%20Room%20%F0%9F%8C%B8" target="_blank" rel="noopener" class="btn-contorno"><i class="ti ti-brand-whatsapp"></i> Contáctanos</a>
       </div>
     </div>
-    <div class="hero-visual" id="heroVisual">
-      <div class="hero-blob-spin" data-parallax="0.9"><div class="hero-blob-shape"></div></div>
-
-      <div class="hero-mascota-wrap" data-parallax="1.6">
-        <div class="hero-mascota-ring"></div>
-        <img src="Img/hero-mascota.webp"
-             alt="Eliana Reinoso, fundadora de Pretty Room"
-             class="hero-mascota" width="760" height="949" fetchpriority="high" />
-      </div>
-
-      <div class="hero-petals" aria-hidden="true" data-parallax="2.6">
-        <span class="petal p1"></span>
-        <span class="petal p2"></span>
-        <span class="petal p3"></span>
-        <span class="petal p4"></span>
-      </div>
-
-      <div class="hero-firma" data-parallax="2.2">
-        <span class="hero-firma-nombre">Eliana Reinoso</span>
-        <span class="hero-firma-rol">Fundadora</span>
-      </div>
+    <div class="hero-tienda-vitrina" id="heroProducto" aria-label="Productos más vendidos">
+      <div class="hero-prod activo"><span class="skel-img" style="width:60%;aspect-ratio:1/1;border-radius:16px;"></span></div>
     </div>
   </section>
+
+  <!-- CARRUSELES POR CATEGORÍA (los llena tienda.js) -->
+  <main class="inicio-carruseles" id="inicioCarruseles" aria-label="Productos"></main>
 
   <!-- MARCAS DESTACADAS -->
   <section class="brands-showcase">
@@ -143,33 +128,6 @@
       <a href="catalogo.html?marca=Uriage" class="brand-card">
         <div class="brand-circle"><span>Uriage</span></div>
       </a>
-    </div>
-  </section>
-
-  <!-- PROMO -->
-  <section class="promo-banner">
-    <div class="promo-text">
-      <span class="promo-tag">Productos disponibles ahora</span>
-      <h2>Protectores solares<br/>desde RD$1,500</h2>
-      <a href="catalogo.html?categoria=solar" class="btn-primary">Ver protectores</a>
-    </div>
-    <div class="promo-deco">
-      <div class="deco-circle c1"></div>
-      <div class="deco-circle c2"></div>
-      <div class="deco-circle c3"></div>
-    </div>
-  </section>
-
-  <!-- PRODUCTOS -->
-  <section class="products-section" id="productos">
-    <div class="section-header">
-      <h2>Productos destacados</h2>
-    </div>
-    <div class="products-grid" id="indexProductosGrid">
-      <!-- Se llena dinámicamente desde index-destacados.js -->
-    </div>
-    <div class="section-footer-cta">
-      <a href="catalogo.html" class="btn-outline">Ver catálogo completo <i class="ti ti-arrow-right"></i></a>
     </div>
   </section>
 
@@ -296,18 +254,17 @@
   </aside>
 
   
-  <script>/* Más vendidos según el historial de Treinta (may-sep 2026), en orden. Si uno se agota, entra el siguiente. */ window.PRODUCTOS_DESTACADOS_IDS = ["eucerin-crema-corporal-anti-pigment","laroche-mela-b3-serum","panoxyl-foaming-wash","eucerin-serum-corporal-antipigment-areas-sensibles","eucerin-oil-control-protector-solar","apm-dual-serum-eucerin-apm","babe-purifying-cleansing-gel","eucerin-antipigment-gel-limpiador-antimanchas-200-ml","avene-cicalfate-crema-40-ml","eucerin-triple-effect-serum","laroche-toleriane-double-repair-face-moisturizer","eucerin-antipigment-ultra-light-serum","laroche-vitamina-cg-serum","laroche-effaclar-serum","eucerin-pigment-control-protector-solar","laroche-effaclar-gel","isispharma-glyco-a-body","uriage-hyseac-crema-matificante","la-roche-posay-anthelios-uv-control","martiderm-proteos-screen-protector-solar","laroche-serum-acido-hialuronico","heliocare-water-gel-protector-solar","babe-super-fluid-protector-matificante"];</script>
-  <script type="module" src="Js/firebase.js?v=20261029"></script>
-  <script src="Js/sesion-navbar.js?v=20261029"></script>
-  <script src="Js/productos-data.js?v=20261029"></script>
-  <script src="Js/catalogo.js?v=20261029"></script>
-  <script src="Js/cart.js?v=20261029"></script>
-  <script src="Js/index-destacados.js?v=20261029"></script>
-  <script src="Js/favoritos.js?v=20261029"></script>
-  <script src="Js/buscar.js?v=20261029"></script>
-  <script src="Js/main.js?v=20261029"></script>
-  <script src="Js/menu-movil.js?v=20261029"></script>
-  <script src="Js/carrito-vuelo.js?v=20261029"></script>
-  <script src="Js/whatsapp-flotante.js?v=20261029"></script>
+  <script type="module" src="Js/firebase.js?v=20261030"></script>
+  <script src="Js/sesion-navbar.js?v=20261030"></script>
+  <script src="Js/productos-data.js?v=20261030"></script>
+  <script src="Js/catalogo.js?v=20261030"></script>
+  <script src="Js/cart.js?v=20261030"></script>
+  <script src="Js/tienda.js?v=20261030"></script>
+  <script src="Js/favoritos.js?v=20261030"></script>
+  <script src="Js/buscar.js?v=20261030"></script>
+  <script src="Js/main.js?v=20261030"></script>
+  <script src="Js/menu-movil.js?v=20261030"></script>
+  <script src="Js/carrito-vuelo.js?v=20261030"></script>
+  <script src="Js/whatsapp-flotante.js?v=20261030"></script>
 </body>
 </html>

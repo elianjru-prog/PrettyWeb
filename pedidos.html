@@ -11,15 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
-  <link rel="stylesheet" href="Css/styles.css?v=20261029"/>
-  <link rel="stylesheet" href="Css/cart.css?v=20261029"/>
-  <link rel="stylesheet" href="Css/product-img.css?v=20261029"/>
-  <link rel="stylesheet" href="Css/buscar.css?v=20261029"/>
-  <link rel="stylesheet" href="Css/catalogo.css?v=20261029"/>
-  <link rel="stylesheet" href="Css/favoritos.css?v=20261029"/>
-  <link rel="stylesheet" href="Css/pedidos.css?v=20261029"/>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="Css/iconos.css?v=20261029"/>
+  <link rel="stylesheet" href="Css/styles.css?v=20261030"/>
+  <link rel="stylesheet" href="Css/cart.css?v=20261030"/>
+  <link rel="stylesheet" href="Css/product-img.css?v=20261030"/>
+  <link rel="stylesheet" href="Css/buscar.css?v=20261030"/>
+  <link rel="stylesheet" href="Css/catalogo.css?v=20261030"/>
+  <link rel="stylesheet" href="Css/favoritos.css?v=20261030"/>
+  <link rel="stylesheet" href="Css/pedidos.css?v=20261030"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261030"/>
 
   <!-- Vista previa al compartir el enlace (Open Graph) -->
   <meta property="og:type" content="website" />
@@ -46,19 +46,20 @@
   <header class="navbar">
     <div class="navbar-left">
       <nav class="nav-links" id="navLinks"></nav>
-    </div>
-    <a href="index.html" class="logo">Pretty<span>Room</span></a>
-    <div class="navbar-right">
       <div class="buscar-wrapper" id="buscarWrapper">
-        <button class="icon-btn" aria-label="Buscar" onclick="toggleBuscar()"><i class="ti ti-search"></i></button>
+        <button class="icon-btn buscar-abrir" aria-label="Buscar" onclick="toggleBuscar()"><i class="ti ti-search"></i></button>
+        <div class="buscar-barra">
+          <i class="ti ti-search"></i>
+          <input type="search" class="buscar-input" id="buscarInput" placeholder="Buscar en Pretty Room" autocomplete="off" aria-label="Buscar productos"/>
+          <button class="buscar-cerrar" type="button" onclick="cerrarBuscar()" aria-label="Cerrar búsqueda"><i class="ti ti-x"></i></button>
+        </div>
         <div class="buscar-panel" id="buscarPanel">
-          <div class="buscar-input-wrap">
-            <i class="ti ti-search"></i>
-            <input type="text" class="buscar-input" id="buscarInput" placeholder="Buscar productos..." autocomplete="off"/>
-          </div>
           <div class="buscar-resultados" id="buscarResultados"></div>
         </div>
       </div>
+    </div>
+    <a href="index.html" class="logo">Pretty<span>Room</span></a>
+    <div class="navbar-right">
       <a href="auth.html" class="icon-btn" id="btnCuenta" aria-label="Mi cuenta"><i class="ti ti-user"></i></a>
       <button class="icon-btn cart-btn" aria-label="Carrito">
         <i class="ti ti-shopping-bag"></i>
@@ -167,15 +168,15 @@
     </div>
   </aside>
 
-  <script type="module" src="Js/firebase.js?v=20261029"></script>
-  <script src="Js/sesion-navbar.js?v=20261029"></script>
-  <script src="Js/productos-data.js?v=20261029"></script>
-  <script src="Js/catalogo.js?v=20261029"></script>
-  <script src="Js/cart.js?v=20261029"></script>
-  <script src="Js/buscar.js?v=20261029"></script>
-  <script src="Js/pedidos.js?v=20261029"></script>
-  <script src="Js/main.js?v=20261029"></script>
-  <script src="Js/menu-movil.js?v=20261029"></script>
-  <script src="Js/whatsapp-flotante.js?v=20261029"></script>
+  <script type="module" src="Js/firebase.js?v=20261030"></script>
+  <script src="Js/sesion-navbar.js?v=20261030"></script>
+  <script src="Js/productos-data.js?v=20261030"></script>
+  <script src="Js/catalogo.js?v=20261030"></script>
+  <script src="Js/cart.js?v=20261030"></script>
+  <script src="Js/buscar.js?v=20261030"></script>
+  <script src="Js/pedidos.js?v=20261030"></script>
+  <script src="Js/main.js?v=20261030"></script>
+  <script src="Js/menu-movil.js?v=20261030"></script>
+  <script src="Js/whatsapp-flotante.js?v=20261030"></script>
 </body>
 </html>

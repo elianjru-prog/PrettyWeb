@@ -100,8 +100,8 @@ clientes de Treinta se importaron una sola vez (marca en
 - **Imágenes externas (rescatadas el 2026-10-19):** Sesderma Liposomal
   Serum y Tanit Serum Despigmentante ya tienen su foto propia en
   `Img/productos/` (`sesderma-liposomal-serum.webp`,
-  `tanit-serum-despigmentante.webp`). Falta cambiar su "URL de imagen" en
-  el panel; mientras tanto la tienda sigue usando la de la página externa.
+  `tanit-serum-despigmentante.webp`) y Firestore ya apunta a ellas
+  (verificado en vivo). Hoy no queda ningún producto con imagen externa.
 - **Agotados:** no se muestran en el catálogo, el buscador ni Destacados
   (sí en su propia página `producto.html?id=...` y en Favoritos, marcados
   como agotados). Vuelven solos cuando se les sube el stock.

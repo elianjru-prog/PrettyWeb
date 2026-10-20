@@ -1,164 +1,174 @@
 /* ===========================
    PRETTY ROOM - BUSCAR.CSS
-   Buscador desplegable
+   Buscador estilo Ulta: barra con línea en el menú y panel con
+   "Tendencias" + productos populares desde el primer clic.
    =========================== */
 
-.buscar-wrapper {
-  position: relative;
-}
+.buscar-wrapper { position: relative; }
 
-.buscar-panel {
-  position: absolute;
-  top: 50px;
-  right: 0;
-  width: 380px;
-  max-width: 90vw;
-  background: var(--white);
-  border: 1px solid var(--gray-200);
-  border-radius: var(--radius-md);
-  box-shadow: 0 8px 32px rgba(214, 51, 132, 0.15);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-8px);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
-  z-index: 200;
-  overflow: hidden;
+/* --- Barra con línea (computadora) --- */
+.buscar-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(320px, 26vw);
+  padding: 8px 2px;
+  border-bottom: 1.5px solid var(--gray-800);
+  transition: border-color .2s ease;
 }
-
-.buscar-panel.open {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-.buscar-input-wrap {
-  position: relative;
-  border-bottom: 1px solid var(--gray-200);
-}
-
-.buscar-input-wrap i {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 18px;
-  color: var(--gray-400);
-  pointer-events: none;
-}
-
+.buscar-barra:focus-within { border-color: var(--pink-800); }
+.buscar-barra > i { font-size: 19px; color: var(--gray-800); }
 .buscar-input {
-  width: 100%;
-  padding: 14px 14px 14px 42px;
+  flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 15px;
   color: var(--gray-800);
   outline: none;
+  padding: 0;
+}
+.buscar-input::placeholder { color: var(--gray-600); }
+.buscar-input:focus, .buscar-input:focus-visible { outline: none; border-radius: 0; }
+.buscar-input::-webkit-search-cancel-button { display: none; }
+.buscar-cerrar, .buscar-abrir { display: none; }
+.buscar-cerrar {
+  border: none; background: none; cursor: pointer;
+  font-size: 20px; color: var(--gray-600);
+  width: 36px; height: 36px; align-items: center; justify-content: center;
 }
 
-.buscar-input::placeholder { color: var(--gray-400); }
-
-.buscar-resultados {
-  max-height: 400px;
-  overflow-y: auto;
-  padding: 4px;
+/* --- Panel --- */
+.buscar-panel {
+  position: absolute;
+  top: calc(100% + 22px);
+  left: 0;
+  width: min(940px, calc(100vw - 80px));
+  background: var(--white);
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 24px 60px rgba(61, 50, 48, .18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+  z-index: 200;
+  overflow: hidden;
 }
+.buscar-wrapper.abierto .buscar-panel { opacity: 1; visibility: visible; transform: none; }
 
+/* Velo sobre la página mientras se busca (como en Ulta) */
+body.buscando::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(61, 50, 48, .28);
+  z-index: 90;
+  animation: buscarVelo .2s ease;
+}
+@keyframes buscarVelo { from { opacity: 0; } to { opacity: 1; } }
+
+.buscar-resultados { max-height: min(70vh, 560px); overflow-y: auto; }
+
+/* Sugerencias: Tendencias | Productos populares */
+.buscar-sugerencias { display: grid; grid-template-columns: 260px 1fr; }
+.buscar-tendencias { padding: 26px 22px; border-right: 1px solid var(--gray-100); display: flex; flex-direction: column; gap: 2px; }
+.buscar-sugerencias h4 { font-size: 16px; font-weight: 600; color: var(--gray-800); margin-bottom: 12px; font-family: var(--font-body); }
+.buscar-tendencia {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 8px;
+  border: none; background: none; border-radius: 10px;
+  font-family: var(--font-body); font-size: 15px; color: var(--gray-600); text-align: left;
+  cursor: pointer; transition: background .15s ease, color .15s ease;
+}
+.buscar-tendencia i { font-size: 16px; color: var(--gray-400); }
+.buscar-tendencia:hover { background: var(--pink-50); color: var(--gray-800); }
+
+.buscar-populares { padding: 26px 26px 28px; }
+.buscar-populares-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.buscar-pop { display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; }
+.buscar-pop-img {
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  background: #F6F1EE;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; margin-bottom: 8px;
+}
+.buscar-pop-img img { width: 78%; height: 78%; object-fit: contain; transition: transform .3s ease; mix-blend-mode: multiply; }
+.buscar-pop:hover .buscar-pop-img img { transform: scale(1.05); }
+.buscar-pop-marca { font-size: 13px; color: var(--gray-400); }
+.buscar-pop-nombre {
+  font-size: 14px; color: var(--gray-800); line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.buscar-pop-precio { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+
+/* Resultados al escribir */
+.buscar-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 14px; }
 .buscar-item {
-  display: flex;
-  gap: 12px;
+  display: flex; gap: 12px;
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: var(--transition);
-  text-decoration: none;
-  color: inherit;
+  border-radius: 12px;
+  text-decoration: none; color: inherit;
+  transition: background .15s ease;
 }
-
 .buscar-item:hover { background: var(--pink-50); }
-
 .buscar-item-img {
-  width: 52px;
-  height: 52px;
-  background: var(--pink-50);
-  border-radius: var(--radius-sm);
-  flex-shrink: 0;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 60px; height: 60px; flex-shrink: 0;
+  background: #F6F1EE; border-radius: 10px;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
 }
-
-.buscar-item-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 4px;
-}
-
-.buscar-item-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.buscar-item-brand {
-  font-size: 11px;
-  color: var(--gray-400);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
+.buscar-item-img img { width: 100%; height: 100%; object-fit: contain; padding: 5px; mix-blend-mode: multiply; }
+.buscar-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.buscar-item-brand { font-size: 12px; color: var(--gray-400); }
 .buscar-item-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--gray-800);
-  line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  font-size: 14px; font-weight: 500; color: var(--gray-800); line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-
-.buscar-item-price {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--pink-600);
-  margin-top: 2px;
+.buscar-item-price { font-size: 14px; font-weight: 600; color: var(--gray-800); margin-top: 2px; }
+.buscar-item-price .price-old { font-weight: 400; color: var(--gray-400); text-decoration: line-through; }
+.buscar-item-price .price-oferta { color: var(--pink-800); }
+.buscar-ver-todos {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 16px; border-top: 1px solid var(--gray-100);
+  font-size: 14px; font-weight: 600; color: var(--gray-800); text-decoration: none;
 }
+.buscar-ver-todos:hover { background: var(--pink-50); color: var(--pink-800); }
 
-.buscar-vacio,
-.buscar-sin-resultados {
-  padding: 32px 20px;
-  text-align: center;
-  color: var(--gray-400);
-  font-size: 14px;
-}
+.buscar-sin-resultados { padding: 40px 20px; text-align: center; color: var(--gray-400); font-size: 15px; }
+.buscar-sin-resultados i { font-size: 34px; color: var(--pink-200); display: block; margin-bottom: 8px; }
 
-.buscar-vacio i,
-.buscar-sin-resultados i {
-  font-size: 32px;
-  color: var(--pink-200);
-  display: block;
-  margin-bottom: 8px;
-}
-
-/* En celular el panel se cortaba por la izquierda: estaba anclado al
-   borde derecho de la lupa, pero a su derecha todavia estan la cuenta y
-   el carrito. Quitandole el "position: relative" al wrapper, el panel se
-   ancla a la barra de navegacion (que es sticky) y ocupa todo el ancho. */
-@media (max-width: 600px) {
+/* --- Celular y tableta: lupa que abre la barra a pantalla completa --- */
+@media (max-width: 1024px) {
   .buscar-wrapper { position: static; }
-  .buscar-panel {
-    top: calc(100% + 6px);
-    left: 12px;
-    right: 12px;
-    width: auto;
-    max-width: none;
+  .buscar-abrir { display: inline-flex; }
+  .buscar-barra {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0;
+    width: auto; height: 64px;
+    padding: 0 12px 0 18px;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    z-index: 10010;   /* por encima del botón flotante de WhatsApp */
   }
+  .buscar-wrapper.abierto .buscar-barra { display: flex; }
+  .buscar-cerrar { display: inline-flex; }
+  .buscar-input { font-size: 16px; }   /* 16px evita el zoom automático en iPhone */
+  .buscar-panel {
+    position: fixed; top: 64px; left: 0; right: 0; bottom: 0;
+    width: auto; border-radius: 0;
+    z-index: 10005;
+    overflow-y: auto;
+  }
+  .buscar-resultados { max-height: none; }
+  .buscar-sugerencias { grid-template-columns: 1fr; }
+  .buscar-tendencias { border-right: none; border-bottom: 1px solid var(--gray-100); flex-direction: row; flex-wrap: wrap; gap: 8px; padding: 20px 16px; }
+  .buscar-tendencias h4 { width: 100%; margin-bottom: 4px; }
+  .buscar-tendencia { border: 1px solid var(--gray-200); border-radius: 999px; padding: 7px 14px; font-size: 14px; }
+  .buscar-tendencia i { display: none; }
+  .buscar-populares { padding: 20px 16px 28px; }
+  .buscar-populares-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .buscar-lista { grid-template-columns: 1fr; padding: 8px; }
+  body.buscando { overflow: hidden; }
+  body.buscando .pr-wa-flotante { display: none; }   /* no tapar el buscador abierto */
 }

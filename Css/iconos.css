@@ -1,6 +1,6 @@
 /* ===========================
    PRETTY ROOM - ICONOS.CSS  (archivo GENERADO, no editar a mano)
-   Subconjunto de Tabler Icons v2.47.0 con SOLO los 89 íconos que usa
+   Subconjunto de Tabler Icons v2.47.0 con SOLO los 95 íconos que usa
    el sitio (la fuente completa trae más de 5.000 y pesa 760 KB).
    Para agregar íconos: _herramientas/iconos/regenerar_iconos.py
    =========================== */
@@ -9,9 +9,10 @@
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("../Fonts/tabler-icons-subset.woff2?v=7a9f38c6") format("woff2");
+  src: url("../Fonts/tabler-icons-subset.woff2?v=04f92b89") format("woff2");
 }
 .ti{font-family:"tabler-icons" !important;speak:none;font-style:normal;font-weight:normal;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.ti-adjustments-horizontal:before{content:"\ec38"}
 .ti-alert-circle:before{content:"\ea05"}
 .ti-alert-triangle:before{content:"\ea06"}
 .ti-arrow-down-left:before{content:"\ea13"}
@@ -20,6 +21,7 @@
 .ti-arrow-up-right:before{content:"\ea24"}
 .ti-award:before{content:"\ea2c"}
 .ti-barcode:before{content:"\ebc6"}
+.ti-bath:before{content:"\ef48"}
 .ti-box:before{content:"\ea45"}
 .ti-brand-facebook:before{content:"\ec1a"}
 .ti-brand-instagram:before{content:"\ec20"}
@@ -41,11 +43,13 @@
 .ti-device-floppy:before{content:"\eb62"}
 .ti-dots:before{content:"\ea95"}
 .ti-download:before{content:"\ea96"}
+.ti-droplet:before{content:"\ea97"}
 .ti-edit:before{content:"\ea98"}
 .ti-external-link:before{content:"\ea99"}
 .ti-eye:before{content:"\ea9a"}
 .ti-eye-off:before{content:"\ecf0"}
 .ti-file-text:before{content:"\eaa2"}
+.ti-flask:before{content:"\ebd2"}
 .ti-gift:before{content:"\eb68"}
 .ti-hand-finger:before{content:"\ee94"}
 .ti-heart:before{content:"\eabe"}
@@ -66,6 +70,7 @@
 .ti-mail-forward:before{content:"\eeac"}
 .ti-menu-2:before{content:"\ec42"}
 .ti-message-circle-heart:before{content:"\f978"}
+.ti-message-heart:before{content:"\f987"}
 .ti-minus:before{content:"\eaf2"}
 .ti-mood-empty:before{content:"\eeb5"}
 .ti-mood-sad:before{content:"\eaf6"}
@@ -89,6 +94,7 @@
 .ti-star:before{content:"\eb2e"}
 .ti-star-filled:before{content:"\f6a6"}
 .ti-star-half-filled:before{content:"\f6a7"}
+.ti-sun:before{content:"\eb30"}
 .ti-tag:before{content:"\eb34"}
 .ti-trash:before{content:"\eb41"}
 .ti-truck:before{content:"\ebc4"}
