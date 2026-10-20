@@ -20,15 +20,15 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
 
   <!-- Estilos -->
-  <link rel="stylesheet" href="Css/styles.css?v=20261030" />
-  <link rel="stylesheet" href="Css/cart.css?v=20261030" />
-  <link rel="stylesheet" href="Css/product-img.css?v=20261030" />
-  <link rel="stylesheet" href="Css/favoritos.css?v=20261030" />
-  <link rel="stylesheet" href="Css/skeleton.css?v=20261030"/>
-  <link rel="stylesheet" href="Css/buscar.css?v=20261030" />
-  <link rel="stylesheet" href="Css/tienda.css?v=20261030" />
+  <link rel="stylesheet" href="Css/styles.css?v=20261031" />
+  <link rel="stylesheet" href="Css/cart.css?v=20261031" />
+  <link rel="stylesheet" href="Css/product-img.css?v=20261031" />
+  <link rel="stylesheet" href="Css/favoritos.css?v=20261031" />
+  <link rel="stylesheet" href="Css/skeleton.css?v=20261031"/>
+  <link rel="stylesheet" href="Css/buscar.css?v=20261031" />
+  <link rel="stylesheet" href="Css/tienda.css?v=20261031" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="Css/iconos.css?v=20261030"/>
+  <link rel="stylesheet" href="Css/iconos.css?v=20261031"/>
 
   <!-- Vista previa al compartir el enlace (Open Graph) -->
   <meta property="og:type" content="website" />
@@ -48,9 +48,6 @@
 </head>
 <body>
 
-  <div class="topbar">
-    <span>🌸 Envío disponible en La Vega, Rep. Dom. &nbsp;|&nbsp; Pedidos por WhatsApp y web</span>
-  </div>
 
   <header class="navbar">
     <div class="navbar-left">
@@ -98,39 +95,6 @@
   <!-- CARRUSELES POR CATEGORÍA (los llena tienda.js) -->
   <main class="inicio-carruseles" id="inicioCarruseles" aria-label="Productos"></main>
 
-  <!-- MARCAS DESTACADAS -->
-  <section class="brands-showcase">
-    <div class="section-header">
-      <h2>Nuestras marcas</h2>
-    </div>
-    <div class="brand-grid">
-      <a href="catalogo.html?marca=La%20Roche-Posay" class="brand-card">
-        <div class="brand-circle"><span>La Roche-Posay</span></div>
-      </a>
-      <a href="catalogo.html?marca=Eucerin" class="brand-card">
-        <div class="brand-circle"><span>Eucerin</span></div>
-      </a>
-      <a href="catalogo.html?marca=CeraVe" class="brand-card">
-        <div class="brand-circle"><span>CeraVe</span></div>
-      </a>
-      <a href="catalogo.html?marca=Bioderma" class="brand-card">
-        <div class="brand-circle"><span>Bioderma</span></div>
-      </a>
-      <a href="catalogo.html?marca=Avène" class="brand-card">
-        <div class="brand-circle"><span>Avène</span></div>
-      </a>
-      <a href="catalogo.html?marca=Martiderm" class="brand-card">
-        <div class="brand-circle"><span>Martiderm</span></div>
-      </a>
-      <a href="catalogo.html?marca=Heliocare" class="brand-card">
-        <div class="brand-circle"><span>Heliocare</span></div>
-      </a>
-      <a href="catalogo.html?marca=Uriage" class="brand-card">
-        <div class="brand-circle"><span>Uriage</span></div>
-      </a>
-    </div>
-  </section>
-
   <!-- BENEFICIOS -->
   <section class="benefits">
     <div class="benefit-item">
@@ -167,6 +131,39 @@
         <button type="submit" class="btn-primary">Suscribirme</button>
       </form>
       <p class="newsletter-note">Sin spam. Cancela cuando quieras.</p>
+    </div>
+  </section>
+
+  <!-- MARCAS DESTACADAS -->
+  <section class="brands-showcase">
+    <div class="section-header">
+      <h2>Nuestras marcas</h2>
+    </div>
+    <div class="brand-grid">
+      <a href="catalogo.html?marca=La%20Roche-Posay" class="brand-card">
+        <div class="brand-circle"><span>La Roche-Posay</span></div>
+      </a>
+      <a href="catalogo.html?marca=Eucerin" class="brand-card">
+        <div class="brand-circle"><span>Eucerin</span></div>
+      </a>
+      <a href="catalogo.html?marca=CeraVe" class="brand-card">
+        <div class="brand-circle"><span>CeraVe</span></div>
+      </a>
+      <a href="catalogo.html?marca=Bioderma" class="brand-card">
+        <div class="brand-circle"><span>Bioderma</span></div>
+      </a>
+      <a href="catalogo.html?marca=Avène" class="brand-card">
+        <div class="brand-circle"><span>Avène</span></div>
+      </a>
+      <a href="catalogo.html?marca=Martiderm" class="brand-card">
+        <div class="brand-circle"><span>Martiderm</span></div>
+      </a>
+      <a href="catalogo.html?marca=Heliocare" class="brand-card">
+        <div class="brand-circle"><span>Heliocare</span></div>
+      </a>
+      <a href="catalogo.html?marca=Uriage" class="brand-card">
+        <div class="brand-circle"><span>Uriage</span></div>
+      </a>
     </div>
   </section>
 
@@ -254,17 +251,17 @@
   </aside>
 
   
-  <script type="module" src="Js/firebase.js?v=20261030"></script>
-  <script src="Js/sesion-navbar.js?v=20261030"></script>
-  <script src="Js/productos-data.js?v=20261030"></script>
-  <script src="Js/catalogo.js?v=20261030"></script>
-  <script src="Js/cart.js?v=20261030"></script>
-  <script src="Js/tienda.js?v=20261030"></script>
-  <script src="Js/favoritos.js?v=20261030"></script>
-  <script src="Js/buscar.js?v=20261030"></script>
-  <script src="Js/main.js?v=20261030"></script>
-  <script src="Js/menu-movil.js?v=20261030"></script>
-  <script src="Js/carrito-vuelo.js?v=20261030"></script>
-  <script src="Js/whatsapp-flotante.js?v=20261030"></script>
+  <script type="module" src="Js/firebase.js?v=20261031"></script>
+  <script src="Js/sesion-navbar.js?v=20261031"></script>
+  <script src="Js/productos-data.js?v=20261031"></script>
+  <script src="Js/catalogo.js?v=20261031"></script>
+  <script src="Js/cart.js?v=20261031"></script>
+  <script src="Js/tienda.js?v=20261031"></script>
+  <script src="Js/favoritos.js?v=20261031"></script>
+  <script src="Js/buscar.js?v=20261031"></script>
+  <script src="Js/main.js?v=20261031"></script>
+  <script src="Js/menu-movil.js?v=20261031"></script>
+  <script src="Js/carrito-vuelo.js?v=20261031"></script>
+  <script src="Js/whatsapp-flotante.js?v=20261031"></script>
 </body>
 </html>
