@@ -213,3 +213,13 @@ document.addEventListener('click', (e) => {
     window.cerrarRecuperar();
   }
 });
+
+// --- ENTRAR CON GOOGLE (login o registro) ---
+window.entrarConGoogle = function(origen) {
+  hideMessages();
+  if (typeof window.firebaseGoogle === 'function') {
+    window.firebaseGoogle(origen === 'register' ? 'register' : 'login');
+  } else {
+    window.showError(origen === 'register' ? 'registerError' : 'loginError', 'Error de conexión. Recarga la página.');
+  }
+};
