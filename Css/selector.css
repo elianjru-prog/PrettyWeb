@@ -1,0 +1,78 @@
+/* ===========================
+   PRETTY ROOM - SELECTOR.CSS
+   Desplegables con diseño propio (Js/selector.js) y, en celular, el
+   selector del sistema con el campo redondeado.
+   =========================== */
+
+/* El select original queda escondido por dentro */
+.sel { position: relative; display: inline-flex; vertical-align: middle; min-width: 0; }
+.sel-ancho { display: flex; width: 100%; }
+.sel-nativo {
+  position: absolute !important; inset: 0; opacity: 0 !important;
+  pointer-events: none; width: 100% !important; height: 100% !important;
+}
+
+/* Botón (hereda las clases del select: mismo tamaño y borde) */
+.sel-boton {
+  display: inline-flex !important; align-items: center; justify-content: space-between; gap: 10px;
+  text-align: left; cursor: pointer;
+  border-radius: 14px !important;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+  -webkit-appearance: none; appearance: none;
+}
+.sel-ancho .sel-boton { width: 100%; }
+.sel-boton:hover { border-color: var(--pink-400) !important; }
+.sel-boton.sel-abierto { border-color: var(--pink-600) !important; box-shadow: 0 0 0 4px rgba(221, 177, 176, .3); }
+.sel-boton:disabled { opacity: .55; cursor: not-allowed; }
+.sel-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-flecha { font-size: 16px; color: var(--gray-400); transition: transform .25s cubic-bezier(.2, .8, .2, 1); flex-shrink: 0; }
+.sel-abierto .sel-flecha { transform: rotate(180deg); color: var(--pink-800); }
+
+/* Lista desplegada */
+.sel-lista {
+  position: fixed;
+  z-index: 20000;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--white, #fff);
+  border: 1px solid #EFE6E3;
+  border-radius: 18px;
+  box-shadow: 0 22px 50px rgba(61, 50, 48, .18), 0 4px 12px rgba(61, 50, 48, .06);
+  font-family: var(--font-body);
+  opacity: 0;
+  transform: translateY(-6px) scale(.98);
+  transform-origin: top center;
+  transition: opacity .16s ease, transform .2s cubic-bezier(.2, .8, .2, 1);
+  scrollbar-width: thin;
+}
+.sel-lista.arriba { transform-origin: bottom center; transform: translateY(6px) scale(.98); }
+.sel-lista.visible { opacity: 1; transform: none; }
+.sel-op {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px; color: var(--gray-800, #3D3230);
+  cursor: pointer; white-space: nowrap;
+  transition: background-color .12s ease;
+}
+.sel-op i { font-size: 16px; color: var(--pink-800, #A86F6A); opacity: 0; }
+.sel-op.activa { background: var(--pink-50, #FBF4F3); }
+.sel-op.elegida { font-weight: 600; color: var(--pink-text, #5A3D3A); }
+.sel-op.elegida i { opacity: 1; }
+.sel-op.deshabilitada { opacity: .45; cursor: default; }
+
+/* Celular / tableta: selector del sistema, pero con el campo redondeado */
+@media (hover: none), (pointer: coarse) {
+  select {
+    -webkit-appearance: none; appearance: none;
+    border-radius: 14px !important;
+    padding-right: 38px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A89B99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sel-lista, .sel-flecha { transition: none; }
+}

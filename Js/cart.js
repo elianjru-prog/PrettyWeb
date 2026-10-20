@@ -84,10 +84,13 @@ window.agregarAlCarrito = function(producto) {
   }
   guardarCarrito();
   renderCarrito();
-  animarBadge();   // solo anima el número, NO abre el panel
+  // Si la foto va volando a la bolsita, el número cambia y salta cuando
+  // llega (lo hace carrito-vuelo.js); si no, de una vez.
+  if (!window._vueloCarrito) animarBadge();   // solo anima el número, NO abre el panel
 };
 
 // --- ANIMACIÓN SUTIL DEL NÚMERO DE LA BOLSITA ---
+window.animarBadgeCarrito = animarBadge;
 function animarBadge() {
   document.querySelectorAll('.cart-badge').forEach(b => {
     b.classList.remove('badge-pop');   // reinicia la animación
@@ -139,6 +142,13 @@ window.cerrarCarrito = function() {
   if (overlay) overlay.classList.remove('open');
 };
 
+// Número de la bolsita (puede haber varias)
+function pintarBadges() {
+  const totalItems = contarItems();
+  document.querySelectorAll('.cart-badge').forEach(b => { b.textContent = totalItems; });
+}
+window.pintarBadgesCarrito = pintarBadges;
+
 // --- RENDERIZAR EL CARRITO ---
 function renderCarrito() {
   const itemsCont = document.getElementById('cartItems');
@@ -148,9 +158,7 @@ function renderCarrito() {
 
   // Actualizar TODOS los badges de la bolsita (puede haber varios)
   const totalItems = contarItems();
-  document.querySelectorAll('.cart-badge').forEach(b => {
-    b.textContent = totalItems;
-  });
+  if (!window._vueloCarrito) pintarBadges();
 
   if (!itemsCont) return;
 
