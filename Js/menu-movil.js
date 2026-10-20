@@ -34,12 +34,7 @@
         <button class="mobile-menu-close" aria-label="Cerrar"><i class="ti ti-x"></i></button>
       </div>
       <nav>
-        <a href="catalogo.html?categoria=solar">Protección Solar</a>
-        <a href="catalogo.html?categoria=acne">Anti-acné</a>
-        <a href="catalogo.html?categoria=hidratacion">Hidratación</a>
-        <a href="catalogo.html?categoria=serums">Sérums</a>
-        <a href="catalogo.html?categoria=limpieza">Limpieza</a>
-        <a href="catalogo.html">Ver todo el catálogo</a>
+        <a href="catalogo.html">Catálogo</a>
       </nav>
       <div class="mobile-menu-section">Mi cuenta</div>
       <nav>
