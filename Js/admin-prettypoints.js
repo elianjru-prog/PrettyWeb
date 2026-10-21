@@ -17,16 +17,56 @@ registrarVista('prettypoints', {
   }
 });
 
-async function cargarCanjeables() {
+// ===========================
+// VALOR DEL PUNTO (canje automático de productos)
+// Se guarda en canjeables/ajustes-prettypoints porque las clientas con sesión
+// pueden leer esa colección (la de config es solo del admin).
+// ===========================
+const ID_AJUSTES_PP = 'ajustes-prettypoints';
+window.VALOR_PUNTO_ADMIN = window.VALOR_PRETTYPOINT_DEFECTO || 50;
+
+window.cargarValorPunto = async function() {
   const obtener = await esperarFuncion('obtenerCanjeables');
-  canjeablesData = await obtener();
+  const lista = await obtener();
+  const ajustes = lista.find(c => c.tipo === 'ajustes');
+  if (ajustes && ajustes.valorPunto > 0) window.VALOR_PUNTO_ADMIN = ajustes.valorPunto;
+  return lista;
+};
+
+function resumenValorPunto(valor) {
+  const productos = (window.PRODUCTOS || []).filter(p => window.esCanjeable(p));
+  const pct = Math.round((valor / 1000) * 1000) / 10;
+  return `1 punto = <strong>${fmtRD(valor)}</strong> · la clienta recibe el <strong>${pct}%</strong> de lo que gasta · ` +
+    `<strong>${productos.length}</strong> productos canjeables · ejemplo: un producto de RD$1,500 cuesta <strong>${Math.max(1, Math.ceil(1500 / valor))} puntos</strong>`;
+}
+window.previsualizarValorPunto = function() {
+  const v = parseInt(document.getElementById('ppValorPunto').value) || 0;
+  if (v > 0) document.getElementById('ppResumen').innerHTML = resumenValorPunto(v);
+};
+window.guardarValorPunto = async function() {
+  const v = parseInt(document.getElementById('ppValorPunto').value) || 0;
+  if (v < 1) return alert('Escribe un valor mayor a 0.');
+  const btn = document.getElementById('ppGuardarValor');
+  btn.disabled = true;
+  const id = await window.guardarCanjeable({ id: ID_AJUSTES_PP, tipo: 'ajustes', nombre: 'Ajustes de Prettypoints', valorPunto: v });
+  btn.disabled = false;
+  if (!id) return alert('No se pudo guardar. Revisa tu conexión.');
+  window.VALOR_PUNTO_ADMIN = v;
+  document.getElementById('ppResumen').innerHTML = resumenValorPunto(v);
+  admAviso('Valor del punto guardado');
+};
+
+async function cargarCanjeables() {
+  canjeablesData = (await cargarValorPunto()).filter(c => c.tipo !== 'ajustes');
+  document.getElementById('ppValorPunto').value = window.VALOR_PUNTO_ADMIN;
+  document.getElementById('ppResumen').innerHTML = resumenValorPunto(window.VALOR_PUNTO_ADMIN);
   renderCanjeables();
 }
 
 function renderCanjeables() {
   const grid = document.getElementById('canjeablesGrid');
   if (canjeablesData.length === 0) {
-    grid.innerHTML = '<div class="adm-vacio"><i class="ti ti-gift"></i><p>Aún no hay productos canjeables. Crea el primero.</p></div>';
+    grid.innerHTML = '<div class="adm-vacio"><i class="ti ti-gift"></i><p>No hay regalos exclusivos. Los productos ya se canjean solos; aquí puedes agregar regalos (por ejemplo, un neceser) con <strong>Nuevo canjeable</strong>.</p></div>';
     return;
   }
   grid.innerHTML = canjeablesData.map(c => `
@@ -56,7 +96,7 @@ window.checkTipoCanjeable = function() {
 window.abrirFormCanjeable = function(id) {
   canjeEditandoId = id || null;
   document.getElementById('canjeableTitulo').textContent = id ? 'Editar canjeable' : 'Nuevo canjeable';
-  document.getElementById('canjeableTipo').value = 'catalogo';
+  document.getElementById('canjeableTipo').value = 'regalo';   // los productos ya se canjean solos
   document.getElementById('canjeableProducto').value = '';
   document.getElementById('canjeableNombre').value = '';
   document.getElementById('canjeableImagen').value = '';

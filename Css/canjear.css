@@ -31,3 +31,32 @@
   line-height: 1.35;
   min-height: 40px;
 }
+
+/* --- Canje: grupos, faltan puntos, botón --- */
+.canje-titulo {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 10px;
+  margin: 18px 0 2px;
+  font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--gray-800);
+}
+.canje-titulo:first-child { margin-top: 0; }
+.canje-titulo span {
+  font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--pink-100); color: var(--pink-text);
+}
+.canjeable-card .canjeable-costo { margin: 6px 0 6px; align-self: flex-start; }
+.canjeable-card h3 { min-height: 0; }
+.canje-faltan { font-size: 13px; color: var(--gray-400); margin: 0 0 10px; }
+.canje-badge-regalo { background: #6B4FA0 !important; color: #fff !important; }
+.btn-canjear {
+  align-self: flex-start; margin-top: auto;
+  padding: 12px 22px; border: none; border-radius: 999px;
+  background: var(--pink-800); color: #fff;
+  font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  cursor: pointer;
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease, background-color .22s ease;
+}
+.btn-canjear:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(168, 111, 106, .4); }
+.btn-canjear:disabled { background: var(--gray-200); color: var(--gray-600); cursor: not-allowed; }
+

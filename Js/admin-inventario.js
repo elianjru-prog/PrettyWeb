@@ -74,6 +74,7 @@ function renderProd() {
   if (filtroProd.estado === 'casi') lista = lista.filter(esCasiAgotado);
   if (filtroProd.estado === 'incompleto') lista = lista.filter(esProductoIncompleto);
   if (filtroProd.estado === 'destacado') lista = lista.filter(p => p.destacado === true);
+  if (filtroProd.estado === 'sincanje') lista = lista.filter(p => p.canjeable === false);
   if (filtroProd.buscar) lista = lista.filter(p =>
     (p.nombre || '').toLowerCase().includes(filtroProd.buscar) ||
     (p.marca || '').toLowerCase().includes(filtroProd.buscar)
@@ -91,6 +92,7 @@ function renderProd() {
     if (p.agotado) alertaStock = '<span class="stock-tag stock-agotado">AGOTADO</span>';
     else if (esCasiAgotado(p)) alertaStock = '<span class="stock-tag stock-casi">¡ÚLTIMO!</span>';
     else if (tieneStock) alertaStock = `<span class="stock-tag stock-ok">Stock: ${p.stock}</span>`;
+    const sinCanjeTag = p.canjeable === false ? '<span class="stock-tag stock-sin-canje" title="No se puede canjear con Prettypoints">Sin canje</span>' : '';
     const destacadoTag = p.destacado ? '<span class="stock-tag stock-destacado" title="Sale en Destacados de la página principal">⭐ Destacado</span>' : '';
     const incompletoTag = incompleto ? `<span class="stock-tag stock-incompleto" title="Falta: ${faltantes(p).join(', ')}">⚠ Incompleto</span>` : '';
 
@@ -108,6 +110,7 @@ function renderProd() {
           <p class="img-card-precio">${p.agotado ? 'No disponible' : fmtRD(p.precio || 0)}</p>
           ${alertaStock}
           ${destacadoTag}
+          ${sinCanjeTag}
           ${incompletoTag}
         </div>
         <div class="prod-card-actions">
@@ -137,6 +140,8 @@ window.abrirFormProducto = function(productoId) {
   campo('prodBadge').value = '';
   campo('prodStock').value = '0';
   campo('prodDestacado').checked = false;
+  campo('prodCanjeable').checked = true;      // nuevos: canjeables por defecto
+  campo('prodCostoPuntos').value = '';
   campo('prodFormMsg').style.display = 'none';
 
   if (productoId) {
@@ -157,6 +162,8 @@ window.abrirFormProducto = function(productoId) {
       campo('prodBadge').value = p.badge || '';
       campo('prodStock').value = (typeof p.stock === 'number') ? p.stock : 0;
       campo('prodDestacado').checked = p.destacado === true;
+      campo('prodCanjeable').checked = p.canjeable !== false;
+      campo('prodCostoPuntos').value = p.costoPuntos > 0 ? p.costoPuntos : '';
     }
   } else {
     titulo.textContent = 'Nuevo producto';
@@ -214,6 +221,8 @@ window.guardarFormProducto = async function() {
     descripcion: valor('prodDescripcion'),
     badge: valor('prodBadge'),
     destacado: document.getElementById('prodDestacado').checked,
+    canjeable: document.getElementById('prodCanjeable').checked,
+    costoPuntos: Math.max(0, parseInt(valor('prodCostoPuntos')) || 0),
     stock: stockNum,
     agotado: stockNum <= 0,
     estrellas: existente && typeof existente.estrellas === 'number' ? existente.estrellas : 4.5,
@@ -272,3 +281,33 @@ function renderInversion(productos) {
     `A precio de venta: ${fmtRD(valorVenta)} · ganancia posible ${fmtRD(valorVenta - inversion)}` +
     (sinCosto ? ` · ${sinCosto} con stock sin costo registrado` : '');
 }
+
+// Texto de ayuda del formulario: cuántos puntos cuesta (se actualiza al escribir)
+function ayudaPuntosProducto() {
+  const ayuda = document.getElementById('prodPuntosAyuda');
+  if (!ayuda) return;
+  const canjeable = document.getElementById('prodCanjeable').checked;
+  const propio = parseInt(document.getElementById('prodCostoPuntos').value) || 0;
+  const precio = parseInt(document.getElementById('prodPrecio').value) || 0;
+  const oferta = parseInt(document.getElementById('prodPrecioOferta').value) || 0;
+  const precioFinal = oferta > 0 && oferta < precio ? oferta : precio;
+  const auto = precioFinal > 0 ? Math.max(1, Math.ceil(precioFinal / (window.VALOR_PUNTO_ADMIN || 50))) : 0;
+  document.getElementById('prodCostoPuntos').placeholder = auto ? `Automático: ${auto} puntos` : 'Automático';
+  ayuda.textContent = !canjeable ? 'No aparecerá en "Canjear Prettypoints".'
+    : `Se canjea por ${(propio || auto) || '—'} puntos${propio ? ' (costo propio)' : ''}.`;
+}
+['prodCanjeable', 'prodCostoPuntos', 'prodPrecio', 'prodPrecioOferta'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener(id === 'prodCanjeable' ? 'change' : 'input', ayudaPuntosProducto);
+});
+const _abrirFormProductoBase = window.abrirFormProducto;
+window.abrirFormProducto = window.editarProducto = function(id) {
+  _abrirFormProductoBase(id);
+  ayudaPuntosProducto();
+  // El valor del punto puede no estar cargado todavía (si no se abrió Prettypoints)
+  if (typeof window.cargarValorPunto === 'function' && !window._valorPuntoCargado) {
+    window._valorPuntoCargado = true;
+    window.cargarValorPunto().then(ayudaPuntosProducto).catch(() => {});
+  }
+};
+
