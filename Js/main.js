@@ -17,18 +17,44 @@ const newsletterForm = document.getElementById('newsletterForm');
 if (newsletterForm) {
   newsletterForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById('newsletterEmail').value.trim();
+    const input = document.getElementById('newsletterEmail');
+    const boton = newsletterForm.querySelector('button[type="submit"]');
+    const email = input.value.trim();
     if (!email) return;
 
-    // Guardar en Firebase
-    if (typeof window.suscribirNewsletter === 'function') {
-      await window.suscribirNewsletter(email);
+    boton.disabled = true;
+    boton.textContent = 'Suscribiendo...';
+    const resultado = typeof window.suscribirNewsletter === 'function'
+      ? await window.suscribirNewsletter(email)
+      : false;
+
+    if (resultado === false) {
+      boton.disabled = false;
+      boton.textContent = 'Suscribirme';
+      let aviso = newsletterForm.parentNode.querySelector('.newsletter-error');
+      if (!aviso) {
+        aviso = document.createElement('p');
+        aviso.className = 'newsletter-error';
+        newsletterForm.after(aviso);
+      }
+      aviso.textContent = 'No pudimos guardar tu correo. Revisa tu conexión e intenta de nuevo.';
+      return;
     }
 
-    newsletterForm.innerHTML = `
-      <p style="color: var(--pink-600); font-weight: 500; font-size: 15px;">
-        🌸 ¡Gracias! Te avisaremos de todas las novedades.
-      </p>`;
+    // Tarjeta de confirmación en lugar del formulario
+    const gracias = document.createElement('div');
+    gracias.className = 'newsletter-gracias';
+    gracias.setAttribute('role', 'status');
+    gracias.innerHTML = `
+      <span class="newsletter-gracias-icono"><i class="ti ti-check"></i></span>
+      <strong>${resultado === 'existe' ? '¡Ya estabas suscrita!' : '¡Ya eres parte de la comunidad!'}</strong>
+      <p>Te enviaremos ofertas y novedades a <b></b></p>`;
+    gracias.querySelector('b').textContent = email.toLowerCase();
+    const nota = newsletterForm.parentNode.querySelector('.newsletter-note');
+    const error = newsletterForm.parentNode.querySelector('.newsletter-error');
+    if (nota) nota.remove();
+    if (error) error.remove();
+    newsletterForm.replaceWith(gracias);
   });
 }
 

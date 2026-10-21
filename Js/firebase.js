@@ -155,6 +155,9 @@ async function guardarSuscriptor(email, nombre, origen) {
     }, { merge: true });
     return true;
   } catch (e) {
+    // Si el correo ya estaba suscrito, las reglas no dejan modificarlo sin sesión:
+    // no es un error para la persona, ya está en la lista.
+    if (e.code === 'permission-denied') return 'existe';
     console.error("Error guardando suscriptor:", e);
     return false;
   }
