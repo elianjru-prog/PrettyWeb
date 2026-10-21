@@ -6,12 +6,12 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Pretty Room | Panel</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="Css/styles.css?v=20261031" />
-  <link rel="stylesheet" href="Css/admin.css?v=20261031" />
-  <link rel="stylesheet" href="Css/admin-panel.css?v=20261031" />
+  <link rel="stylesheet" href="Css/styles.css?v=20261038" />
+  <link rel="stylesheet" href="Css/admin.css?v=20261038" />
+  <link rel="stylesheet" href="Css/admin-panel.css?v=20261038" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="Css/selector.css?v=20261031" />
-  <link rel="stylesheet" href="Css/iconos.css?v=20261031"/>
+  <link rel="stylesheet" href="Css/selector.css?v=20261038" />
+  <link rel="stylesheet" href="Css/iconos.css?v=20261038"/>
 </head>
 <body class="adm-body">
 
@@ -254,6 +254,7 @@
               <option value="casi">Casi agotados</option>
               <option value="agotado">Agotados</option>
               <option value="destacado">⭐ Destacados</option>
+              <option value="sincanje">Sin canje de Prettypoints</option>
               <option value="incompleto">⚠ Información incompleta</option>
             </select>
           </div>
@@ -459,9 +460,36 @@
             </div>
           </div>
 
+          <div class="adm-card pp-ajustes">
+            <div class="pp-ajustes-texto">
+              <h3><i class="ti ti-sparkles"></i> Canje automático de productos</h3>
+              <p>Todos los productos con stock se pueden canjear con Prettypoints. Para quitar uno, edítalo en <a href="#inventario">Inventario</a> y apaga <strong>Canjeable con Prettypoints</strong>.</p>
+              <p class="pp-resumen" id="ppResumen"></p>
+            </div>
+            <div class="pp-ajustes-campos">
+              <label for="ppValorPunto">¿Cuánto vale 1 Prettypoint en productos?</label>
+              <div class="pp-valor">
+                <span>RD$</span><input type="number" id="ppValorPunto" min="1" step="1" oninput="previsualizarValorPunto()"/>
+                <button class="btn-primary" id="ppGuardarValor" onclick="guardarValorPunto()">Guardar</button>
+              </div>
+              <small class="adm-ayuda">No cambia cómo se ganan (1 punto por cada RD$1,000).</small>
+            </div>
+          </div>
+
+          <h2 class="adm-subtitulo">Regalos exclusivos y canjes especiales</h2>
           <div class="img-grid" id="canjeablesGrid"><p class="adm-vacio-mini">Cargando...</p></div>
 
           <h2 class="adm-subtitulo">Canjes solicitados</h2>
+          <div class="adm-filtros">
+            <div class="adm-buscar"><i class="ti ti-search"></i><input type="text" id="canjesBuscar" placeholder="Buscar por clienta (correo), producto o N° de canje..."/></div>
+            <select id="canjesEstado" class="select-admin">
+              <option value="">Todos los estados</option>
+              <option value="pendiente">Pendientes</option>
+              <option value="entregado">Entregados</option>
+              <option value="cancelado">Cancelados</option>
+            </select>
+            <span class="adm-tenue canjes-resumen" id="canjesResumen"></span>
+          </div>
           <div id="canjesLista"><p class="adm-vacio-mini">Cargando canjes...</p></div>
         </section>
 
@@ -1001,6 +1029,22 @@
               <small class="adm-ayuda">Si llega a 0, se marca agotado automáticamente</small>
             </div>
           </div>
+          <div class="prod-form-row">
+            <div class="form-group">
+              <label>Prettypoints</label>
+              <label class="adm-interruptor">
+                <input type="checkbox" id="prodCanjeable" checked/>
+                <span class="adm-interruptor-pista"></span>
+                <span class="adm-interruptor-texto"><i class="ti ti-sparkles"></i> Canjeable con Prettypoints</span>
+              </label>
+              <small class="adm-ayuda" id="prodPuntosAyuda">Se puede canjear en "Canjear Prettypoints".</small>
+            </div>
+            <div class="form-group">
+              <label>Costo en Prettypoints (opcional)</label>
+              <input type="number" id="prodCostoPuntos" min="1" step="1" placeholder="Automático"/>
+              <small class="adm-ayuda">Vacío = se calcula solo con el precio.</small>
+            </div>
+          </div>
           <div id="prodFormMsg" style="display:none;"></div>
           <div class="prod-form-actions">
             <button class="btn-outline" onclick="cerrarFormProducto()">Cancelar</button>
@@ -1012,27 +1056,27 @@
 
   </div>
 
-  <script type="module" src="Js/firebase.js?v=20261031"></script>
-  <script src="Js/productos-data.js?v=20261031"></script>
-  <script src="Js/catalogo.js?v=20261031"></script>
-  <script src="Js/admin-ui.js?v=20261031"></script>
-  <script src="Js/admin-inicio.js?v=20261031"></script>
-  <script src="Js/admin-suscriptores.js?v=20261031"></script>
-  <script src="Js/admin-inventario.js?v=20261031"></script>
-  <script src="Js/admin-pedidos.js?v=20261031"></script>
-  <script src="Js/admin-prettypoints.js?v=20261031"></script>
-  <script type="module" src="Js/firebase-admin.js?v=20261031"></script>
-  <script src="Js/documento-pdf.js?v=20261031"></script>
-  <script src="Js/clientes-treinta.js?v=20261031"></script>
-  <script src="Js/admin-contactos.js?v=20261031"></script>
-  <script src="Js/admin-cotizaciones.js?v=20261031"></script>
-  <script src="Js/costos-treinta.js?v=20261031"></script>
-  <script src="Js/admin-ventas.js?v=20261031"></script>
-  <script src="Js/admin-gastos.js?v=20261031"></script>
+  <script type="module" src="Js/firebase.js?v=20261038"></script>
+  <script src="Js/productos-data.js?v=20261038"></script>
+  <script src="Js/catalogo.js?v=20261038"></script>
+  <script src="Js/admin-ui.js?v=20261038"></script>
+  <script src="Js/admin-inicio.js?v=20261038"></script>
+  <script src="Js/admin-suscriptores.js?v=20261038"></script>
+  <script src="Js/admin-inventario.js?v=20261038"></script>
+  <script src="Js/admin-pedidos.js?v=20261038"></script>
+  <script src="Js/admin-prettypoints.js?v=20261038"></script>
+  <script type="module" src="Js/firebase-admin.js?v=20261038"></script>
+  <script src="Js/documento-pdf.js?v=20261038"></script>
+  <script src="Js/clientes-treinta.js?v=20261038"></script>
+  <script src="Js/admin-contactos.js?v=20261038"></script>
+  <script src="Js/admin-cotizaciones.js?v=20261038"></script>
+  <script src="Js/costos-treinta.js?v=20261038"></script>
+  <script src="Js/admin-ventas.js?v=20261038"></script>
+  <script src="Js/admin-gastos.js?v=20261038"></script>
   <!-- Historial de Treinta: desactivado hasta confirmar montos (ver MANTENIMIENTO.md). Para activarlo, descomentar:
-  <script src="Js/ventas-treinta.js?v=20261031"></script> -->
-  <script src="Js/admin-deudas.js?v=20261031"></script>
-  <script src="Js/admin-estadisticas.js?v=20261031"></script>
-  <script src="Js/selector.js?v=20261031"></script>
+  <script src="Js/ventas-treinta.js?v=20261038"></script> -->
+  <script src="Js/admin-deudas.js?v=20261038"></script>
+  <script src="Js/admin-estadisticas.js?v=20261038"></script>
+  <script src="Js/selector.js?v=20261038"></script>
 </body>
 </html>

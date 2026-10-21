@@ -27,6 +27,15 @@ async function renderPerfil() {
   document.getElementById('perfilTelefono').value = datos.telefono || '';
   document.getElementById('perfilDireccion').value = datos.direccion || '';
 
+  // Recién creada con Google: pedir el celular (Google no lo da)
+  if (new URLSearchParams(location.search).get('nuevo') === '1' && !datos.telefono) {
+    const msg = document.getElementById('perfilMsg');
+    msg.innerHTML = '<i class="ti ti-sparkles"></i> ¡Bienvenida a Pretty Room! Agrega tu celular para coordinar tus pedidos por WhatsApp.';
+    msg.className = 'auth-success';
+    msg.style.display = 'flex';
+    document.getElementById('perfilTelefono').focus();
+  }
+
   // Cargar Prettypoints
   if (typeof window.obtenerPuntos === 'function') {
     const puntos = await window.obtenerPuntos();

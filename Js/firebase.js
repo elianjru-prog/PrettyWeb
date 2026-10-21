@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -70,6 +70,72 @@ window.firebaseLogin = async function(email, password) {
   }
 };
 
+// --- INICIAR SESIÓN CON GOOGLE ---
+const proveedorGoogle = new GoogleAuthProvider();
+proveedorGoogle.setCustomParameters({ prompt: 'select_account' });   // deja elegir la cuenta
+
+// La primera vez que alguien entra con Google se le crea su perfil de cliente
+// (igual que en el registro con correo). Devuelve true si es cuenta nueva.
+async function asegurarPerfilGoogle(user) {
+  const ref = doc(db, "usuarios", user.uid);
+  const snap = await getDoc(ref);
+  if (snap.exists()) return false;
+  const partes = (user.displayName || '').trim().split(/\s+/).filter(Boolean);
+  await setDoc(ref, {
+    uid:       user.uid,
+    nombre:    partes[0] || (user.email || '').split('@')[0],
+    apellido:  partes.slice(1).join(' '),
+    email:     user.email || '',
+    telefono:  user.phoneNumber || '',
+    marketing: false,
+    creadoEn:  new Date().toISOString(),
+    rol:       "cliente",
+    proveedor: "google"
+  });
+  return true;
+}
+
+function despuesDeGoogle(nuevo, prefijo) {
+  if (prefijo && typeof window.showSuccess === 'function') {
+    window.showSuccess(prefijo + 'Success', nuevo
+      ? '¡Cuenta creada con Google! Bienvenida a Pretty Room 🌸'
+      : '¡Bienvenida de nuevo! Redirigiendo...');
+  }
+  // A quien es nueva se le lleva a su perfil para que agregue su celular
+  setTimeout(() => { window.location.href = nuevo ? 'perfil.html?nuevo=1' : 'index.html'; }, prefijo ? 1300 : 0);
+}
+
+window.firebaseGoogle = async function(prefijo) {
+  try {
+    const res = await signInWithPopup(auth, proveedorGoogle);
+    despuesDeGoogle(await asegurarPerfilGoogle(res.user), prefijo);
+  } catch (error) {
+    // Algunos celulares bloquean la ventanita: se usa redirección
+    if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
+      await signInWithRedirect(auth, proveedorGoogle);
+      return;
+    }
+    if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') return;
+    let msg = 'No se pudo entrar con Google. Intenta de nuevo.';
+    if (error.code === 'auth/account-exists-with-different-credential') msg = 'Ya tienes una cuenta con este correo. Entra con tu correo y contraseña.';
+    if (error.code === 'auth/unauthorized-domain') msg = 'Este dominio no está autorizado para entrar con Google (Firebase → Authentication → Settings).';
+    if (error.code === 'auth/operation-not-allowed') msg = 'El inicio con Google todavía no está activado en Firebase.';
+    if (error.code === 'auth/network-request-failed') msg = 'Sin conexión. Revisa tu internet e intenta de nuevo.';
+    console.error('Google:', error);
+    window.showError(prefijo + 'Error', msg);
+  }
+};
+
+// Vuelta de la redirección de Google (solo en la página de acceso)
+if (window.location.pathname.endsWith('auth.html')) {
+  getRedirectResult(auth).then(async res => {
+    if (res && res.user) despuesDeGoogle(await asegurarPerfilGoogle(res.user), 'login');
+  }).catch(error => {
+    console.error('Google (redirección):', error);
+    if (typeof window.showError === 'function') window.showError('loginError', 'No se pudo entrar con Google. Intenta de nuevo.');
+  });
+}
+
 // --- CERRAR SESIÓN ---
 window.cerrarSesion = async function() {
   await signOut(auth);
@@ -89,6 +155,9 @@ async function guardarSuscriptor(email, nombre, origen) {
     }, { merge: true });
     return true;
   } catch (e) {
+    // Si el correo ya estaba suscrito, las reglas no dejan modificarlo sin sesión:
+    // no es un error para la persona, ya está en la lista.
+    if (e.code === 'permission-denied') return 'existe';
     console.error("Error guardando suscriptor:", e);
     return false;
   }

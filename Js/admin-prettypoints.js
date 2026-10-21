@@ -17,16 +17,62 @@ registrarVista('prettypoints', {
   }
 });
 
-async function cargarCanjeables() {
+// ===========================
+// VALOR DEL PUNTO (canje automático de productos)
+// Se guarda en canjeables/ajustes-prettypoints porque las clientas con sesión
+// pueden leer esa colección (la de config es solo del admin).
+// ===========================
+const ID_AJUSTES_PP = 'ajustes-prettypoints';
+window.VALOR_PUNTO_ADMIN = window.VALOR_PRETTYPOINT_DEFECTO || 50;
+
+window.cargarValorPunto = async function() {
   const obtener = await esperarFuncion('obtenerCanjeables');
-  canjeablesData = await obtener();
+  const lista = await obtener();
+  const ajustes = lista.find(c => c.tipo === 'ajustes');
+  if (ajustes && ajustes.valorPunto > 0) window.VALOR_PUNTO_ADMIN = ajustes.valorPunto;
+  return lista;
+};
+
+function resumenValorPunto(valor) {
+  const productos = (window.PRODUCTOS || []).filter(p => window.esCanjeable(p));
+  const pct = Math.round((valor / 1000) * 1000) / 10;          // % de lo gastado que vuelve a la clienta
+  const puntos1500 = Math.max(1, Math.ceil(1500 / valor));
+  const aviso = pct >= 20
+    ? `<span class="pp-aviso"><i class="ti ti-alert-triangle"></i> Con este valor regalas el ${pct}% de cada venta: es mucho para un programa de puntos.</span>`
+    : '';
+  return `<span><strong>Ganar:</strong> cada RD$1,000 que gasta = 1 punto.</span>` +
+    `<span><strong>Canjear:</strong> cada punto vale ${fmtRD(valor)} en productos, o sea, recupera el <strong>${pct}%</strong> de lo que gasta.</span>` +
+    `<span><strong>Ejemplo:</strong> un producto de RD$1,500 cuesta ${puntos1500} ${puntos1500 === 1 ? 'punto' : 'puntos'} (tiene que haber gastado ${fmtRD(puntos1500 * 1000)}). ${productos.length} productos canjeables.</span>` +
+    aviso;
+}
+window.previsualizarValorPunto = function() {
+  const v = parseInt(document.getElementById('ppValorPunto').value) || 0;
+  if (v > 0) document.getElementById('ppResumen').innerHTML = resumenValorPunto(v);
+};
+window.guardarValorPunto = async function() {
+  const v = parseInt(document.getElementById('ppValorPunto').value) || 0;
+  if (v < 1) return alert('Escribe un valor mayor a 0.');
+  const btn = document.getElementById('ppGuardarValor');
+  btn.disabled = true;
+  const id = await window.guardarCanjeable({ id: ID_AJUSTES_PP, tipo: 'ajustes', nombre: 'Ajustes de Prettypoints', valorPunto: v });
+  btn.disabled = false;
+  if (!id) return alert('No se pudo guardar. Revisa tu conexión.');
+  window.VALOR_PUNTO_ADMIN = v;
+  document.getElementById('ppResumen').innerHTML = resumenValorPunto(v);
+  admAviso('Valor del punto guardado');
+};
+
+async function cargarCanjeables() {
+  canjeablesData = (await cargarValorPunto()).filter(c => c.tipo !== 'ajustes');
+  document.getElementById('ppValorPunto').value = window.VALOR_PUNTO_ADMIN;
+  document.getElementById('ppResumen').innerHTML = resumenValorPunto(window.VALOR_PUNTO_ADMIN);
   renderCanjeables();
 }
 
 function renderCanjeables() {
   const grid = document.getElementById('canjeablesGrid');
   if (canjeablesData.length === 0) {
-    grid.innerHTML = '<div class="adm-vacio"><i class="ti ti-gift"></i><p>Aún no hay productos canjeables. Crea el primero.</p></div>';
+    grid.innerHTML = '<div class="adm-vacio"><i class="ti ti-gift"></i><p>No hay regalos exclusivos. Los productos ya se canjean solos; aquí puedes agregar regalos (por ejemplo, un neceser) con <strong>Nuevo canjeable</strong>.</p></div>';
     return;
   }
   grid.innerHTML = canjeablesData.map(c => `
@@ -56,7 +102,7 @@ window.checkTipoCanjeable = function() {
 window.abrirFormCanjeable = function(id) {
   canjeEditandoId = id || null;
   document.getElementById('canjeableTitulo').textContent = id ? 'Editar canjeable' : 'Nuevo canjeable';
-  document.getElementById('canjeableTipo').value = 'catalogo';
+  document.getElementById('canjeableTipo').value = 'regalo';   // los productos ya se canjean solos
   document.getElementById('canjeableProducto').value = '';
   document.getElementById('canjeableNombre').value = '';
   document.getElementById('canjeableImagen').value = '';
@@ -129,15 +175,44 @@ window.eliminarCanjeableAdmin = async function(id) {
 };
 
 // --- CANJES SOLICITADOS ---
+// Historial de canjes con búsqueda (clienta, producto o N° de canje) y filtro por estado
+let canjesData = [];
 async function cargarCanjes() {
   const obtener = await esperarFuncion('obtenerTodosCanjes');
-  const canjes = await obtener();
+  canjesData = await obtener();
+  if (!cargarCanjes.listo) {
+    cargarCanjes.listo = true;
+    document.getElementById('canjesBuscar').addEventListener('input', renderCanjes);
+    document.getElementById('canjesEstado').addEventListener('change', renderCanjes);
+  }
+  renderCanjes();
+}
+
+function renderCanjes() {
   const cont = document.getElementById('canjesLista');
-  if (canjes.length === 0) {
+  const q = document.getElementById('canjesBuscar').value.trim().toLowerCase();
+  const estado = document.getElementById('canjesEstado').value;
+  let lista = canjesData;
+  if (estado) lista = lista.filter(c => (c.estado || 'pendiente') === estado);
+  if (q) lista = lista.filter(c =>
+    (c.email || '').toLowerCase().includes(q) ||
+    (c.producto || '').toLowerCase().includes(q) ||
+    (c.id || '').toLowerCase().includes(q));
+
+  const puntos = lista.filter(c => c.estado !== 'cancelado').reduce((t, c) => t + (Number(c.costoPuntos) || 0), 0);
+  document.getElementById('canjesResumen').textContent = canjesData.length
+    ? `${lista.length} ${lista.length === 1 ? 'canje' : 'canjes'} · ${puntos.toLocaleString('es-DO')} puntos canjeados`
+    : '';
+
+  if (canjesData.length === 0) {
     cont.innerHTML = '<div class="adm-vacio"><i class="ti ti-sparkles"></i><p>Aún no hay canjes solicitados.</p></div>';
     return;
   }
-  cont.innerHTML = canjes.map(c => {
+  if (lista.length === 0) {
+    cont.innerHTML = '<div class="adm-vacio"><i class="ti ti-search"></i><p>No hay canjes con esa búsqueda.</p></div>';
+    return;
+  }
+  cont.innerHTML = lista.map(c => {
     const est = ESTADOS_ADMIN[c.estado] || ESTADOS_ADMIN.pendiente;
     return `
       <div class="ped-admin-card-compact">
@@ -159,8 +234,7 @@ async function cargarCanjes() {
           </div>
         </div>
         <div class="ped-admin-canje-prod">Producto: <strong>${escHTML(c.producto)}</strong></div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 }
 

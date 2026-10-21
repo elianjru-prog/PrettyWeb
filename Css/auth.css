@@ -507,3 +507,27 @@
 }
 
 .reset-invalido.hidden { display: none; }
+
+/* --- ENTRAR CON GOOGLE --- */
+.btn-google {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 14px 18px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: 14px;
+  background: var(--white);
+  font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--gray-800);
+  cursor: pointer;
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease, border-color .22s ease;
+}
+.btn-google:hover { transform: translateY(-2px); border-color: var(--pink-200); box-shadow: 0 10px 24px rgba(168, 111, 106, .16); }
+.btn-google:active { transform: scale(.98); }
+.btn-google .g-logo { width: 22px; height: 22px; flex-shrink: 0; }
+.auth-google-legal { margin-top: 8px; font-size: 12px; color: var(--gray-400); text-align: center; }
+.auth-google-legal a { color: var(--gray-600); text-decoration: underline; }
+.auth-divider {
+  display: flex; align-items: center; gap: 14px;
+  margin: 18px 0 6px;
+  font-size: 13px; color: var(--gray-400);
+}
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--gray-200); }

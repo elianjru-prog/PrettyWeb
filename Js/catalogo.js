@@ -72,6 +72,21 @@ window.noDisponible = function(p) {
   return !!p.agotado || window.sinPrecioValido(p);
 };
 
+// --- PRETTYPOINTS: CANJE ---
+// Todo producto disponible se puede canjear, salvo que en el panel se le
+// apague "Canjeable con Prettypoints" (canjeable: false). Su costo en puntos
+// sale del precio y del valor del punto (lo fija el panel; por defecto RD$50),
+// o del costo propio que se le ponga al producto (costoPuntos).
+window.VALOR_PRETTYPOINT_DEFECTO = 50;
+window.esCanjeable = function(p) {
+  return p.canjeable !== false && !window.noDisponible(p);
+};
+window.puntosDeProducto = function(p, valorPunto) {
+  if (typeof p.costoPuntos === 'number' && p.costoPuntos > 0) return p.costoPuntos;
+  const valor = valorPunto > 0 ? valorPunto : window.VALOR_PRETTYPOINT_DEFECTO;
+  return Math.max(1, Math.ceil(window.precioFinal(p) / valor));
+};
+
 // --- OFERTAS ---
 // Un producto está en oferta si tiene precioOferta > 0 y menor al precio normal.
 // Estos helpers son globales para que los usen index-destacados, producto,
