@@ -175,15 +175,44 @@ window.eliminarCanjeableAdmin = async function(id) {
 };
 
 // --- CANJES SOLICITADOS ---
+// Historial de canjes con búsqueda (clienta, producto o N° de canje) y filtro por estado
+let canjesData = [];
 async function cargarCanjes() {
   const obtener = await esperarFuncion('obtenerTodosCanjes');
-  const canjes = await obtener();
+  canjesData = await obtener();
+  if (!cargarCanjes.listo) {
+    cargarCanjes.listo = true;
+    document.getElementById('canjesBuscar').addEventListener('input', renderCanjes);
+    document.getElementById('canjesEstado').addEventListener('change', renderCanjes);
+  }
+  renderCanjes();
+}
+
+function renderCanjes() {
   const cont = document.getElementById('canjesLista');
-  if (canjes.length === 0) {
+  const q = document.getElementById('canjesBuscar').value.trim().toLowerCase();
+  const estado = document.getElementById('canjesEstado').value;
+  let lista = canjesData;
+  if (estado) lista = lista.filter(c => (c.estado || 'pendiente') === estado);
+  if (q) lista = lista.filter(c =>
+    (c.email || '').toLowerCase().includes(q) ||
+    (c.producto || '').toLowerCase().includes(q) ||
+    (c.id || '').toLowerCase().includes(q));
+
+  const puntos = lista.filter(c => c.estado !== 'cancelado').reduce((t, c) => t + (Number(c.costoPuntos) || 0), 0);
+  document.getElementById('canjesResumen').textContent = canjesData.length
+    ? `${lista.length} ${lista.length === 1 ? 'canje' : 'canjes'} · ${puntos.toLocaleString('es-DO')} puntos canjeados`
+    : '';
+
+  if (canjesData.length === 0) {
     cont.innerHTML = '<div class="adm-vacio"><i class="ti ti-sparkles"></i><p>Aún no hay canjes solicitados.</p></div>';
     return;
   }
-  cont.innerHTML = canjes.map(c => {
+  if (lista.length === 0) {
+    cont.innerHTML = '<div class="adm-vacio"><i class="ti ti-search"></i><p>No hay canjes con esa búsqueda.</p></div>';
+    return;
+  }
+  cont.innerHTML = lista.map(c => {
     const est = ESTADOS_ADMIN[c.estado] || ESTADOS_ADMIN.pendiente;
     return `
       <div class="ped-admin-card-compact">
@@ -205,8 +234,7 @@ async function cargarCanjes() {
           </div>
         </div>
         <div class="ped-admin-canje-prod">Producto: <strong>${escHTML(c.producto)}</strong></div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 }
 
