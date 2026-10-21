@@ -1310,7 +1310,8 @@ a.adm-fila:hover { background: var(--pink-50); border-radius: 10px; }
 .pp-ajustes h3 i { color: var(--pink-800); }
 .pp-ajustes-texto p { font-size: 14px; color: var(--gray-600); line-height: 1.55; }
 .pp-ajustes-texto a { color: var(--pink-800); text-decoration: underline; }
-.pp-resumen { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: var(--pink-50); font-size: 13.5px !important; }
+.pp-resumen { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--pink-50); font-size: 13.5px !important; display: flex; flex-direction: column; gap: 4px; }
+.pp-aviso { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: #B4532A; font-weight: 600; }
 .pp-ajustes-campos label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px; }
 .pp-valor { display: flex; align-items: center; gap: 8px; }
 .pp-valor span { font-weight: 600; color: var(--gray-600); }

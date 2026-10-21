@@ -35,9 +35,15 @@ window.cargarValorPunto = async function() {
 
 function resumenValorPunto(valor) {
   const productos = (window.PRODUCTOS || []).filter(p => window.esCanjeable(p));
-  const pct = Math.round((valor / 1000) * 1000) / 10;
-  return `1 punto = <strong>${fmtRD(valor)}</strong> · la clienta recibe el <strong>${pct}%</strong> de lo que gasta · ` +
-    `<strong>${productos.length}</strong> productos canjeables · ejemplo: un producto de RD$1,500 cuesta <strong>${Math.max(1, Math.ceil(1500 / valor))} puntos</strong>`;
+  const pct = Math.round((valor / 1000) * 1000) / 10;          // % de lo gastado que vuelve a la clienta
+  const puntos1500 = Math.max(1, Math.ceil(1500 / valor));
+  const aviso = pct >= 20
+    ? `<span class="pp-aviso"><i class="ti ti-alert-triangle"></i> Con este valor regalas el ${pct}% de cada venta: es mucho para un programa de puntos.</span>`
+    : '';
+  return `<span><strong>Ganar:</strong> cada RD$1,000 que gasta = 1 punto.</span>` +
+    `<span><strong>Canjear:</strong> cada punto vale ${fmtRD(valor)} en productos, o sea, recupera el <strong>${pct}%</strong> de lo que gasta.</span>` +
+    `<span><strong>Ejemplo:</strong> un producto de RD$1,500 cuesta ${puntos1500} ${puntos1500 === 1 ? 'punto' : 'puntos'} (tiene que haber gastado ${fmtRD(puntos1500 * 1000)}). ${productos.length} productos canjeables.</span>` +
+    aviso;
 }
 window.previsualizarValorPunto = function() {
   const v = parseInt(document.getElementById('ppValorPunto').value) || 0;
