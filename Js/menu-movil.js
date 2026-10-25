@@ -30,7 +30,7 @@
     menu.className = 'mobile-menu';
     menu.innerHTML = `
       <div class="mobile-menu-header">
-        <a href="index.html" class="logo">Pretty<span>Room</span></a>
+        <a href="index.html" class="logo"><img src="Img/logo-pretty-room.svg" alt="Pretty Room" width="173" height="34"/></a>
         <button class="mobile-menu-close" aria-label="Cerrar"><i class="ti ti-x"></i></button>
       </div>
       <nav>

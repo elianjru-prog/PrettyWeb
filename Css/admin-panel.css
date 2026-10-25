@@ -1339,3 +1339,8 @@ a.adm-fila:hover { background: var(--pink-50); border-radius: 10px; }
   white-space: nowrap;
 }
 .adm .pedido-estado i { font-size: 13px; }
+
+/* Logo oficial en el panel */
+img.adm-logo-grande { display: block; height: 40px; width: auto; }
+.adm-logo { display: block; line-height: 0; }
+.adm-logo img { height: 30px; width: auto; }

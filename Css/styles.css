@@ -1143,3 +1143,13 @@ input:focus-visible {
 @media (max-width: 480px) {
   .toast-container { bottom: 12px; }
 }
+
+/* Logo oficial (SVG del PDF de marca) */
+.logo { line-height: 0; }
+.logo img { display: block; height: 34px; width: auto; }
+.mobile-menu-header .logo img { height: 28px; }
+.footer-brand .logo img { height: 48px; }
+@media (max-width: 600px) {
+  .logo img { height: 27px; }
+  .footer-brand .logo img { height: 42px; }
+}
