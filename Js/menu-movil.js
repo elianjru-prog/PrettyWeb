@@ -36,6 +36,8 @@
       <nav>
         <a href="catalogo.html">Catálogo</a>
       </nav>
+      <div class="mobile-menu-section">Marcas</div>
+      <nav class="mobile-menu-marcas" id="menuMarcas"></nav>
       <div class="mobile-menu-section">Mi cuenta</div>
       <nav>
         <a href="perfil.html">Mi perfil</a>
@@ -46,8 +48,27 @@
     `;
     document.body.appendChild(menu);
 
+    // Marcas de los productos disponibles (se arma al abrir, con la lista ya cargada)
+    function marcasDisponibles() {
+      let lista = typeof window.productosRecomendados === 'function' ? window.productosRecomendados() : window.PRODUCTOS;
+      if (!lista || !lista.length) {
+        try { lista = (JSON.parse(localStorage.getItem('pr_productos_v1') || 'null') || {}).lista || []; } catch (e) { lista = []; }
+      }
+      return [...new Set(lista.map(p => p.marca).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+    }
+    function pintarMarcas() {
+      const cont = menu.querySelector('#menuMarcas');
+      const marcas = marcasDisponibles();
+      const actual = new URLSearchParams(location.search).get('marca');
+      const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      cont.innerHTML = marcas.length
+        ? marcas.map(m => `<a href="catalogo.html?marca=${encodeURIComponent(m)}"${m === actual ? ' class="activo"' : ''}>${esc(m)}</a>`).join('')
+        : '<a href="catalogo.html">Ver todas en el catálogo</a>';
+    }
+
     // 4. Funciones abrir/cerrar
     function abrir() {
+      pintarMarcas();
       menu.classList.add('open');
       overlay.classList.add('open');
       document.body.style.overflow = 'hidden';

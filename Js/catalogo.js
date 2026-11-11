@@ -41,7 +41,7 @@ window.firmaProductos = function() {
 
 // --- ESTADO DE LOS FILTROS ---
 // marcas: las elegidas (varias a la vez); precio: '' | 'h1000' | '1000-2000' | '2000-3000' | 'm3000'
-let filtroActivo = { categoria: "todos", marcas: [], oferta: false, precio: "", q: "", orden: "recomendados" };
+let filtroActivo = { categorias: [], marcas: [], oferta: false, precio: "", q: "", orden: "recomendados" };
 
 // --- GENERAR ESTRELLAS ---
 function generarEstrellas(cantidad) {
@@ -282,11 +282,14 @@ const RANGOS_PRECIO = {
 const nombreCat = c => (window.CATEGORIAS_TIENDA && window.CATEGORIAS_TIENDA[c]) ? window.CATEGORIAS_TIENDA[c].nombre : c;
 
 // Productos que pasan los filtros, ya ordenados
+// (varias categorías y varias marcas a la vez: lista vacía = todas)
+const enCategorias = p => !filtroActivo.categorias.length || filtroActivo.categorias.includes(p.categoria);
+const enMarcas = p => !filtroActivo.marcas.length || filtroActivo.marcas.includes(p.marca);
 function productosFiltrados(ignorar) {
   const f = filtroActivo;
   let lista = window.productosRecomendados(p =>
-    (f.categoria === 'todos' || p.categoria === f.categoria) &&
-    (ignorar === 'marcas' || !f.marcas.length || f.marcas.includes(p.marca)) &&
+    enCategorias(p) &&
+    (ignorar === 'marcas' || enMarcas(p)) &&
     (!f.oferta || window.tieneOferta(p)) &&
     (!f.precio || RANGOS_PRECIO[f.precio].ok(window.precioFinal(p))) &&
     (!f.q || (typeof window.coincideBusqueda === 'function' ? window.coincideBusqueda(p, f.q) : (p.nombre + ' ' + p.marca).toLowerCase().includes(f.q.toLowerCase())))
@@ -299,45 +302,69 @@ function productosFiltrados(ignorar) {
 
 function numFiltros() {
   const f = filtroActivo;
-  return f.marcas.length + (f.oferta ? 1 : 0) + (f.precio ? 1 : 0);
+  return f.marcas.length + f.categorias.length + (f.oferta ? 1 : 0) + (f.precio ? 1 : 0);
 }
+
+// "Eucerin", "Eucerin y Avène", "3 marcas"
+const juntarNombres = (lista, plural) => lista.length <= 2 ? lista.join(' y ') : `${lista.length} ${plural}`;
 
 // Cabecera: título, migas y carrusel de recomendados
 function renderCabeceraCatalogo() {
   const f = filtroActivo;
-  const titulo = f.q ? `Resultados para “${f.q}”` : f.categoria !== 'todos' ? nombreCat(f.categoria) : 'Todos los productos';
+  const marca = f.marcas.length === 1 ? f.marcas[0] : '';
+  const cat1 = f.categorias.length === 1 ? f.categorias[0] : '';
+  const marcasTxt = juntarNombres(f.marcas, 'marcas');
+  const catsTxt = juntarNombres(f.categorias.map(nombreCat), 'categorías');
+  const titulo = f.q ? `Resultados para “${f.q}”` : [marcasTxt, catsTxt].filter(Boolean).join(' · ') || 'Todos los productos';
   document.getElementById('catTitulo').textContent = titulo;
-  document.getElementById('catMiga').textContent = f.q ? 'Búsqueda' : f.categoria !== 'todos' ? nombreCat(f.categoria) : 'Catálogo';
+  document.getElementById('catMiga').textContent = f.q ? 'Búsqueda' : marcasTxt ? `Marcas / ${marcasTxt}` : catsTxt || 'Catálogo';
   document.title = `Pretty Room | ${titulo.replace(/[“”]/g, '"')}`;
-  document.getElementById('catSub').textContent = f.categoria !== 'todos' && window.CATEGORIAS_TIENDA[f.categoria]
-    ? window.CATEGORIAS_TIENDA[f.categoria].frase
+  document.getElementById('catSub').textContent = cat1 && !f.marcas.length && window.CATEGORIAS_TIENDA[cat1]
+    ? window.CATEGORIAS_TIENDA[cat1].frase
     : 'Skincare dermatológico de las mejores marcas, en La Vega.';
+
+  // Página de marca (como en Ulta): título + "Ver todo" + banner con el nombre, sin la frase de abajo
+  const banner = document.getElementById('catMarcaBanner');
+  const conMarca = !!marca && !f.q;
+  document.getElementById('catSub').hidden = conMarca;
+  document.getElementById('catVerTodo').hidden = !conMarca;
+  banner.hidden = !conMarca;
+  if (conMarca) {
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    banner.innerHTML = `<strong class="cmb-nombre">${esc(marca)}</strong>
+      <span class="cmb-pie">Disponible en Pretty Room</span>`;
+  }
 
   const reco = document.getElementById('catRecomendados');
   if (f.q) { reco.innerHTML = ''; return; }
-  const lista = window.productosRecomendados(p => f.categoria === 'todos' || p.categoria === f.categoria).slice(0, 12);
+  const sinFiltro = !f.categorias.length && !f.marcas.length;
+  const lista = window.productosRecomendados(p => enCategorias(p) && enMarcas(p)).slice(0, 12);
   reco.innerHTML = lista.length >= 4 ? window.htmlCarrusel({
-    titulo: f.categoria === 'todos' ? 'Los más vendidos' : 'Creemos que te puede gustar',
-    subtitulo: f.categoria === 'todos' ? 'Lo que más se llevan nuestras clientas' : `${lista.length} productos elegidos para ti`,
+    titulo: marca ? `Lo más vendido de ${marca}` : sinFiltro ? 'Los más vendidos' : 'Creemos que te puede gustar',
+    subtitulo: marca ? 'Las favoritas de nuestras clientas' : sinFiltro ? 'Lo que más se llevan nuestras clientas' : 'Elegidos para ti',
     productos: lista, clase: 'carrusel-reco'
   }) : '';
   window.activarCarruseles(reco);
+}
+
+// El desvanecido de la derecha solo se ve si quedan chips escondidos por ver
+function desvanecerChips() {
+  const c = document.getElementById('catChips');
+  if (c) c.classList.toggle('hay-mas', c.scrollLeft + c.clientWidth < c.scrollWidth - 4);
 }
 
 // Fila de chips en línea (no uno debajo de otro)
 function renderChipsCatalogo() {
   const f = filtroActivo;
   const cont = document.getElementById('catChips');
-  const chips = [];
-  if (f.categoria === 'todos' && !f.q) {
-    Object.keys(window.CATEGORIAS_TIENDA).forEach(c =>
-      chips.push(`<a class="cat-chip" href="catalogo.html?categoria=${c}">${nombreCat(c)}</a>`));
-  }
-  chips.push(`<button class="cat-chip ${f.oferta ? 'activo' : ''}" data-chip="oferta"><i class="ti ti-tag"></i> En oferta</button>`);
-  const marcas = [...new Set(productosFiltrados('marcas').map(p => p.marca))].sort((a, b) => a.localeCompare(b, 'es'));
-  f.marcas.filter(m => !marcas.includes(m)).forEach(m => marcas.unshift(m));
-  marcas.forEach(m => chips.push(`<button class="cat-chip ${f.marcas.includes(m) ? 'activo' : ''}" data-chip="marca" data-valor="${m}">${m}</button>`));
+  // Solo categorías (se pueden marcar varias); las marcas están en el panel y en el menú ☰
+  const chips = [`<button class="cat-chip ${!f.categorias.length ? 'activo' : ''}" data-chip="cat" data-valor="">Todos</button>`];
+  Object.keys(window.CATEGORIAS_TIENDA).forEach(c =>
+    chips.push(`<button class="cat-chip ${f.categorias.includes(c) ? 'activo' : ''}" data-chip="cat" data-valor="${c}">${nombreCat(c)}</button>`));
+  const scroll = cont.scrollLeft;
   cont.innerHTML = chips.join('');
+  cont.scrollLeft = scroll;
+  desvanecerChips();
   document.getElementById('catNumFiltros').textContent = `(${numFiltros()})`;
 }
 
@@ -357,13 +384,13 @@ function renderProductos() {
 
   // Anuncios: una tarjeta de otra categoría tras el 7.º producto y un banner ancho tras el 16.º
   const f = filtroActivo;
-  const otras = Object.keys(window.CATEGORIAS_TIENDA).filter(c => c !== f.categoria);
-  const cruzada = f.categoria === 'solar' ? 'hidratacion' : 'solar';
+  const otras = Object.keys(window.CATEGORIAS_TIENDA).filter(c => !f.categorias.includes(c));
+  const cruzada = f.categorias.includes('solar') ? 'hidratacion' : 'solar';
   const html = [];
   lista.forEach((p, i) => {
     html.push(crearTarjeta(p, i));
-    if (i === 6 && lista.length > 9) html.push(window.htmlAnuncioTarjeta(otras.includes(cruzada) ? cruzada : otras[0]));
-    if (i === 15 && lista.length > 20) html.push(`<div class="cat-anuncio-ancho">${window.htmlAnuncio(f.categoria === 'serums' ? 'acne' : 'serums')}</div>`);
+    if (i === 6 && lista.length > 9 && otras.length) html.push(window.htmlAnuncioTarjeta(otras.includes(cruzada) ? cruzada : otras[0]));
+    if (i === 15 && lista.length > 20) html.push(`<div class="cat-anuncio-ancho">${window.htmlAnuncio(f.categorias.includes('serums') ? 'acne' : 'serums')}</div>`);
   });
   grid.innerHTML = html.join("");
 
@@ -385,14 +412,20 @@ window.renderCatalogo = renderCatalogo;
 function renderPanelFiltros() {
   const f = filtroActivo;
   const base = window.productosRecomendados();
-  const cuenta = fn => base.filter(fn).length;
-  const enCat = p => f.categoria === 'todos' || p.categoria === f.categoria;
-  const marcas = [...new Set(base.filter(enCat).map(p => p.marca))].sort((a, b) => a.localeCompare(b, 'es'));
-  document.getElementById('catFiltrosCuerpo').innerHTML = `
+  const marcas = [...new Set(base.filter(enCategorias).map(p => p.marca))].sort((a, b) => a.localeCompare(b, 'es'));
+  f.marcas.filter(m => !marcas.includes(m)).forEach(m => marcas.unshift(m));
+  const cuerpo = document.getElementById('catFiltrosCuerpo');
+  const scroll = cuerpo.scrollTop;
+  cuerpo.innerHTML = `
+    <div class="cf-grupo">
+      <h4>Marca</h4>
+      <label class="cf-opcion"><input type="checkbox" name="cfMarca" value="" ${!f.marcas.length ? 'checked' : ''}> Todas las marcas</label>
+      ${marcas.map(m => `<label class="cf-opcion"><input type="checkbox" name="cfMarca" value="${m}" ${f.marcas.includes(m) ? 'checked' : ''}> ${m}</label>`).join('')}
+    </div>
     <div class="cf-grupo">
       <h4>Categoría</h4>
-      <label class="cf-opcion"><input type="radio" name="cfCat" value="todos" ${f.categoria === 'todos' ? 'checked' : ''}> Todas <span>${base.length}</span></label>
-      ${Object.keys(window.CATEGORIAS_TIENDA).map(c => `<label class="cf-opcion"><input type="radio" name="cfCat" value="${c}" ${f.categoria === c ? 'checked' : ''}> ${nombreCat(c)} <span>${cuenta(p => p.categoria === c)}</span></label>`).join('')}
+      <label class="cf-opcion"><input type="checkbox" name="cfCat" value="" ${!f.categorias.length ? 'checked' : ''}> Todas</label>
+      ${Object.keys(window.CATEGORIAS_TIENDA).map(c => `<label class="cf-opcion"><input type="checkbox" name="cfCat" value="${c}" ${f.categorias.includes(c) ? 'checked' : ''}> ${nombreCat(c)}</label>`).join('')}
     </div>
     <div class="cf-grupo">
       <h4>Precio</h4>
@@ -401,14 +434,10 @@ function renderPanelFiltros() {
     </div>
     <div class="cf-grupo">
       <h4>Ofertas</h4>
-      <label class="cf-opcion"><input type="checkbox" id="cfOferta" ${f.oferta ? 'checked' : ''}> Solo productos en oferta <span>${cuenta(p => enCat(p) && window.tieneOferta(p))}</span></label>
-    </div>
-    <div class="cf-grupo">
-      <h4>Marca</h4>
-      ${marcas.map(m => `<label class="cf-opcion"><input type="checkbox" name="cfMarca" value="${m}" ${f.marcas.includes(m) ? 'checked' : ''}> ${m} <span>${cuenta(p => p.marca === m && enCat(p))}</span></label>`).join('')}
+      <label class="cf-opcion"><input type="checkbox" id="cfOferta" ${f.oferta ? 'checked' : ''}> Solo productos en oferta</label>
     </div>`;
-  const n = productosFiltrados().length;
-  document.getElementById('catFiltrosVer').textContent = n === 1 ? 'Ver 1 producto' : `Ver ${n} productos`;
+  cuerpo.scrollTop = scroll;
+  document.getElementById('catFiltrosVer').textContent = numFiltros() ? 'Ver resultados' : 'Ver todos los productos';
 }
 
 window.abrirFiltros = function() {
@@ -421,38 +450,46 @@ window.cerrarFiltros = function() {
   document.body.classList.remove('filtros-abiertos');
 };
 window.resetFiltros = function() {
-  filtroActivo = { ...filtroActivo, marcas: [], oferta: false, precio: "", q: "" };
-  if (window.history.replaceState) history.replaceState(null, '', filtroActivo.categoria !== 'todos' ? `catalogo.html?categoria=${filtroActivo.categoria}` : 'catalogo.html');
+  filtroActivo = { ...filtroActivo, categorias: [], marcas: [], oferta: false, precio: "", q: "" };
+  actualizarURLCatalogo();
   renderCatalogo();
 };
 
+// La dirección refleja las categorías y las marcas (para compartir o volver atrás)
+function actualizarURLCatalogo() {
+  if (!window.history.replaceState) return;
+  const q = new URLSearchParams();
+  filtroActivo.categorias.forEach(c => q.append('categoria', c));
+  filtroActivo.marcas.forEach(m => q.append('marca', m));
+  history.replaceState(null, '', 'catalogo.html' + (q.toString() ? '?' + q : ''));
+}
+
+// Marca/desmarca un valor; "" (Todas) vacía la lista
+const alternar = (lista, v) => !v ? [] : lista.includes(v) ? lista.filter(x => x !== v) : [...lista, v];
+
 function initFiltros() {
-  // Chips de la fila
+  // Chips de la fila (categorías, varias a la vez)
   document.getElementById('catChips').addEventListener('click', e => {
     const chip = e.target.closest('[data-chip]');
     if (!chip) return;
-    if (chip.dataset.chip === 'oferta') filtroActivo.oferta = !filtroActivo.oferta;
-    if (chip.dataset.chip === 'marca') {
-      const m = chip.dataset.valor;
-      filtroActivo.marcas = filtroActivo.marcas.includes(m) ? filtroActivo.marcas.filter(x => x !== m) : [...filtroActivo.marcas, m];
+    if (chip.dataset.chip === 'cat') {
+      filtroActivo.categorias = alternar(filtroActivo.categorias, chip.dataset.valor);
+      actualizarURLCatalogo();
+      renderCatalogo();
     }
-    renderChipsCatalogo();
-    renderProductos();
   });
+  document.getElementById('catChips').addEventListener('scroll', desvanecerChips, { passive: true });
+  window.addEventListener('resize', desvanecerChips);
   document.getElementById('catOrden').addEventListener('change', e => { filtroActivo.orden = e.target.value; renderProductos(); });
 
   // Panel: los cambios se aplican al instante
   document.getElementById('catFiltrosCuerpo').addEventListener('change', e => {
     const t = e.target;
-    if (t.name === 'cfCat') {
-      filtroActivo.categoria = t.value;
-      filtroActivo.marcas = [];
-      if (window.history.replaceState) history.replaceState(null, '', t.value === 'todos' ? 'catalogo.html' : `catalogo.html?categoria=${t.value}`);
-      renderCabeceraCatalogo();
-    }
+    if (t.name === 'cfCat') filtroActivo.categorias = alternar(filtroActivo.categorias, t.value);
+    if (t.name === 'cfMarca') filtroActivo.marcas = alternar(filtroActivo.marcas, t.value);
     if (t.name === 'cfPrecio') filtroActivo.precio = t.value;
     if (t.id === 'cfOferta') filtroActivo.oferta = t.checked;
-    if (t.name === 'cfMarca') filtroActivo.marcas = [...document.querySelectorAll('input[name="cfMarca"]:checked')].map(x => x.value);
+    if (t.name === 'cfCat' || t.name === 'cfMarca') { actualizarURLCatalogo(); renderCabeceraCatalogo(); }
     renderChipsCatalogo();
     renderProductos();
     renderPanelFiltros();
@@ -465,10 +502,10 @@ function iniciarCatalogo() {
   if (iniciarCatalogo.hecho) return;
   iniciarCatalogo.hecho = true;
   if (document.getElementById("catalogoGrid")) {
-    // Filtros desde la URL: ?categoria=solar  ?marca=Avène  ?q=vitamina c
+    // Filtros desde la URL: ?categoria=solar&categoria=serums  ?marca=Avène&marca=Eucerin  ?q=vitamina c
     const params = new URLSearchParams(window.location.search);
-    if (params.get('categoria')) filtroActivo.categoria = params.get('categoria');
-    if (params.get('marca')) filtroActivo.marcas = [params.get('marca')];
+    filtroActivo.categorias = params.getAll('categoria').filter(c => window.CATEGORIAS_TIENDA[c]);
+    filtroActivo.marcas = params.getAll('marca').filter(Boolean);
     if (params.get('q')) {
       filtroActivo.q = params.get('q').trim();
       const input = document.getElementById('buscarInput');

@@ -118,7 +118,7 @@ function renderProducto() {
 
       <!-- Información -->
       <div class="producto-detalle">
-        <a href="catalogo.html" class="producto-marca-link">${p.marca}</a>
+        <a href="catalogo.html?marca=${encodeURIComponent(p.marca)}" class="producto-marca-link">${p.marca}</a>
         <h1>${p.nombre}</h1>
 
         <div class="producto-rating">

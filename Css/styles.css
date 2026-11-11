@@ -1143,7 +1143,6 @@ input:focus-visible {
 @media (max-width: 480px) {
   .toast-container { bottom: 12px; }
 }
-
 /* Logo oficial (SVG del PDF de marca) */
 .logo { line-height: 0; }
 .logo img { display: block; height: 34px; width: auto; }
@@ -1153,3 +1152,8 @@ input:focus-visible {
   .logo img { height: 27px; }
   .footer-brand .logo img { height: 42px; }
 }
+
+/* Menú ☰ también en computadora (con las marcas) */
+.nav-toggle { display: flex; }
+.mobile-menu-marcas a { padding: 10px 16px !important; font-size: 15px !important; }
+.mobile-menu-marcas a.activo { background: var(--pink-50); color: var(--pink-600); font-weight: 500; }

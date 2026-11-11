@@ -1,6 +1,6 @@
 /* ===========================
    PRETTY ROOM - ICONOS.CSS  (archivo GENERADO, no editar a mano)
-   Subconjunto de Tabler Icons v2.47.0 con SOLO los 95 íconos que usa
+   Subconjunto de Tabler Icons v2.47.0 con SOLO los 96 íconos que usa
    el sitio (la fuente completa trae más de 5.000 y pesa 760 KB).
    Para agregar íconos: _herramientas/iconos/regenerar_iconos.py
    =========================== */
@@ -9,12 +9,13 @@
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("../Fonts/tabler-icons-subset.woff2?v=04f92b89") format("woff2");
+  src: url("../Fonts/tabler-icons-subset.woff2?v=bf74d39e") format("woff2");
 }
 .ti{font-family:"tabler-icons" !important;speak:none;font-style:normal;font-weight:normal;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .ti-adjustments-horizontal:before{content:"\ec38"}
 .ti-alert-circle:before{content:"\ea05"}
 .ti-alert-triangle:before{content:"\ea06"}
+.ti-arrow-down:before{content:"\ea16"}
 .ti-arrow-down-left:before{content:"\ea13"}
 .ti-arrow-left:before{content:"\ea19"}
 .ti-arrow-right:before{content:"\ea1f"}
