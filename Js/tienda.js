@@ -50,7 +50,7 @@ window.htmlCarrusel = function({ titulo, subtitulo, enlace, enlaceTexto, product
     <div class="carrusel-cab">
       <div>
         <h2>${titulo}</h2>
-        <p>${subtitulo || `${productos.length} ${productos.length === 1 ? 'producto' : 'productos'}`}</p>
+        ${subtitulo ? `<p>${subtitulo}</p>` : ''}
       </div>
       ${enlace ? `<a href="${enlace}" class="carrusel-ver">${enlaceTexto || 'Ver todo'} <i class="ti ti-arrow-right"></i></a>` : ''}
     </div>
