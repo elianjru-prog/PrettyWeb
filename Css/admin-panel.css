@@ -1344,3 +1344,15 @@ a.adm-fila:hover { background: var(--pink-50); border-radius: 10px; }
 img.adm-logo-grande { display: block; height: 40px; width: auto; }
 .adm-logo { display: block; line-height: 0; }
 .adm-logo img { height: 30px; width: auto; }
+
+/* Precio de costo: etiqueta, ganancia en el formulario y aviso en la canasta */
+.stock-tag.stock-sin-costo { background: var(--adm-ambar-bg); color: var(--adm-ambar); }
+.prod-ganancia {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  min-height: 44px; padding: 10px 14px; border-radius: 12px;
+  background: var(--gray-100); color: var(--gray-600); font-size: 13.5px;
+}
+.prod-ganancia-ok { background: var(--adm-verde-bg); color: var(--adm-verde); }
+.prod-ganancia-ok strong { font-size: 15px; }
+.prod-ganancia-mal { background: var(--adm-rojo-bg); color: var(--adm-rojo); font-weight: 500; }
+.pos-item-sin-costo { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--adm-ambar); }

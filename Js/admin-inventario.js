@@ -75,6 +75,7 @@ function renderProd() {
   if (filtroProd.estado === 'incompleto') lista = lista.filter(esProductoIncompleto);
   if (filtroProd.estado === 'destacado') lista = lista.filter(p => p.destacado === true);
   if (filtroProd.estado === 'sincanje') lista = lista.filter(p => p.canjeable === false);
+  if (filtroProd.estado === 'sincosto') lista = lista.filter(p => !costoProducto(p.id));
   if (filtroProd.buscar) lista = lista.filter(p =>
     (p.nombre || '').toLowerCase().includes(filtroProd.buscar) ||
     (p.marca || '').toLowerCase().includes(filtroProd.buscar)
@@ -92,6 +93,7 @@ function renderProd() {
     if (p.agotado) alertaStock = '<span class="stock-tag stock-agotado">AGOTADO</span>';
     else if (esCasiAgotado(p)) alertaStock = '<span class="stock-tag stock-casi">¡ÚLTIMO!</span>';
     else if (tieneStock) alertaStock = `<span class="stock-tag stock-ok">Stock: ${p.stock}</span>`;
+    const sinCostoTag = !costoProducto(p.id) ? '<span class="stock-tag stock-sin-costo" title="Sin precio de costo: su ganancia no se puede calcular">Sin costo</span>' : '';
     const sinCanjeTag = p.canjeable === false ? '<span class="stock-tag stock-sin-canje" title="No se puede canjear con Prettypoints">Sin canje</span>' : '';
     const destacadoTag = p.destacado ? '<span class="stock-tag stock-destacado" title="Sale en Destacados de la página principal">⭐ Destacado</span>' : '';
     const incompletoTag = incompleto ? `<span class="stock-tag stock-incompleto" title="Falta: ${faltantes(p).join(', ')}">⚠ Incompleto</span>` : '';
@@ -110,6 +112,7 @@ function renderProd() {
           <p class="img-card-precio">${p.agotado ? 'No disponible' : fmtRD(p.precio || 0)}</p>
           ${alertaStock}
           ${destacadoTag}
+          ${sinCostoTag}
           ${sinCanjeTag}
           ${incompletoTag}
         </div>
@@ -142,6 +145,7 @@ window.abrirFormProducto = function(productoId) {
   campo('prodDestacado').checked = false;
   campo('prodCanjeable').checked = true;      // nuevos: canjeables por defecto
   campo('prodCostoPuntos').value = '';
+  campo('prodCosto').value = '';
   campo('prodFormMsg').style.display = 'none';
 
   if (productoId) {
@@ -164,6 +168,7 @@ window.abrirFormProducto = function(productoId) {
       campo('prodDestacado').checked = p.destacado === true;
       campo('prodCanjeable').checked = p.canjeable !== false;
       campo('prodCostoPuntos').value = p.costoPuntos > 0 ? p.costoPuntos : '';
+      campo('prodCosto').value = costoProducto(p.id) || '';
     }
   } else {
     titulo.textContent = 'Nuevo producto';
@@ -237,6 +242,15 @@ window.guardarFormProducto = async function() {
 
   if (!id) return mensajeForm(msg, '<i class="ti ti-alert-circle"></i> Error al guardar. Revisa la consola.');
 
+  // Precio de costo: va a la colección privada 'costos' (nunca a 'productos', que es pública)
+  const costoRaw = valor('prodCosto');
+  const costoNuevo = costoRaw === '' ? 0 : Math.max(0, parseFloat(costoRaw) || 0);
+  if (costoNuevo !== costoProducto(id)) {
+    const okCosto = await window.adminGuardar('costos', { costo: costoNuevo }, id);
+    if (!okCosto) return mensajeForm(msg, '<i class="ti ti-alert-circle"></i> El producto se guardó, pero el precio de costo no. Intenta de nuevo.');
+    window.COSTOS[id] = { ...(window.COSTOS[id] || {}), id, costo: costoNuevo };
+  }
+
   mensajeForm(msg, '<i class="ti ti-circle-check"></i> Producto guardado.', 'ok');
   producto.id = id;
   const idx = window.PRODUCTOS.findIndex(p => p.id === id);
@@ -282,6 +296,39 @@ function renderInversion(productos) {
     (sinCosto ? ` · ${sinCosto} con stock sin costo registrado` : '');
 }
 
+// Precio de costo guardado (colección privada 'costos'); 0 si no tiene
+function costoProducto(id) {
+  const c = (window.COSTOS || {})[id];
+  return c ? Number(c.costo) || 0 : 0;
+}
+
+// Ganancia por unidad en el formulario (se actualiza al escribir)
+function ayudaGananciaProducto() {
+  const caja = document.getElementById('prodGanancia');
+  if (!caja) return;
+  const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
+  const precio = parseInt(document.getElementById('prodPrecio').value) || 0;
+  const oferta = parseInt(document.getElementById('prodPrecioOferta').value) || 0;
+  const venta = oferta > 0 && oferta < precio ? oferta : precio;
+  caja.className = 'prod-ganancia';
+  if (!costo) { caja.textContent = 'Pon el precio de costo para calcularla.'; return; }
+  if (!venta) { caja.textContent = 'Pon el precio de venta para calcularla.'; return; }
+  const ganancia = Math.round((venta - costo) * 100) / 100;
+  const margen = Math.round(ganancia / venta * 100);
+  const enOferta = venta !== precio ? ' (con la oferta)' : '';
+  if (ganancia < 0) {
+    caja.classList.add('prod-ganancia-mal');
+    caja.innerHTML = `<i class="ti ti-alert-triangle"></i> Pierdes ${fmtRD(-ganancia)} por unidad${enOferta}`;
+  } else {
+    caja.classList.add('prod-ganancia-ok');
+    caja.innerHTML = `<strong>${fmtRD(ganancia)}</strong> por unidad · ${margen}%${enOferta}`;
+  }
+}
+['prodCosto', 'prodPrecio', 'prodPrecioOferta'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', ayudaGananciaProducto);
+});
+
 // Texto de ayuda del formulario: cuántos puntos cuesta (se actualiza al escribir)
 function ayudaPuntosProducto() {
   const ayuda = document.getElementById('prodPuntosAyuda');
@@ -304,6 +351,7 @@ const _abrirFormProductoBase = window.abrirFormProducto;
 window.abrirFormProducto = window.editarProducto = function(id) {
   _abrirFormProductoBase(id);
   ayudaPuntosProducto();
+  ayudaGananciaProducto();
   // El valor del punto puede no estar cargado todavía (si no se abrió Prettypoints)
   if (typeof window.cargarValorPunto === 'function' && !window._valorPuntoCargado) {
     window._valorPuntoCargado = true;

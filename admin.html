@@ -6,12 +6,12 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Pretty Room | Panel</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="Css/styles.css?v=20261039" />
-  <link rel="stylesheet" href="Css/admin.css?v=20261039" />
-  <link rel="stylesheet" href="Css/admin-panel.css?v=20261039" />
+  <link rel="stylesheet" href="Css/styles.css?v=20261046" />
+  <link rel="stylesheet" href="Css/admin.css?v=20261046" />
+  <link rel="stylesheet" href="Css/admin-panel.css?v=20261046" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="Css/selector.css?v=20261039" />
-  <link rel="stylesheet" href="Css/iconos.css?v=20261039"/>
+  <link rel="stylesheet" href="Css/selector.css?v=20261046" />
+  <link rel="stylesheet" href="Css/iconos.css?v=20261046"/>
 </head>
 <body class="adm-body">
 
@@ -255,6 +255,7 @@
               <option value="agotado">Agotados</option>
               <option value="destacado">⭐ Destacados</option>
               <option value="sincanje">Sin canje de Prettypoints</option>
+              <option value="sincosto">Sin precio de costo</option>
               <option value="incompleto">⚠ Información incompleta</option>
             </select>
           </div>
@@ -983,6 +984,17 @@
           </div>
           <div class="prod-form-row">
             <div class="form-group">
+              <label>Precio de costo (RD$)</label>
+              <input type="number" id="prodCosto" placeholder="Lo que te cuesta a ti" min="0" step="any"/>
+              <small class="adm-ayuda">Privado: las clientas no lo ven.</small>
+            </div>
+            <div class="form-group">
+              <label>Ganancia por unidad</label>
+              <div class="prod-ganancia" id="prodGanancia">Pon el precio de costo para calcularla.</div>
+            </div>
+          </div>
+          <div class="prod-form-row">
+            <div class="form-group">
               <label>Categoría *</label>
               <select id="prodCategoria" class="select-admin" style="width:100%;">
                 <option value="solar">Protección Solar</option>
@@ -1056,27 +1068,27 @@
 
   </div>
 
-  <script type="module" src="Js/firebase.js?v=20261039"></script>
-  <script src="Js/productos-data.js?v=20261039"></script>
-  <script src="Js/catalogo.js?v=20261039"></script>
-  <script src="Js/admin-ui.js?v=20261039"></script>
-  <script src="Js/admin-inicio.js?v=20261039"></script>
-  <script src="Js/admin-suscriptores.js?v=20261039"></script>
-  <script src="Js/admin-inventario.js?v=20261039"></script>
-  <script src="Js/admin-pedidos.js?v=20261039"></script>
-  <script src="Js/admin-prettypoints.js?v=20261039"></script>
-  <script type="module" src="Js/firebase-admin.js?v=20261039"></script>
-  <script src="Js/documento-pdf.js?v=20261039"></script>
-  <script src="Js/clientes-treinta.js?v=20261039"></script>
-  <script src="Js/admin-contactos.js?v=20261039"></script>
-  <script src="Js/admin-cotizaciones.js?v=20261039"></script>
-  <script src="Js/costos-treinta.js?v=20261039"></script>
-  <script src="Js/admin-ventas.js?v=20261039"></script>
-  <script src="Js/admin-gastos.js?v=20261039"></script>
+  <script type="module" src="Js/firebase.js?v=20261046"></script>
+  <script src="Js/productos-data.js?v=20261046"></script>
+  <script src="Js/catalogo.js?v=20261046"></script>
+  <script src="Js/admin-ui.js?v=20261046"></script>
+  <script src="Js/admin-inicio.js?v=20261046"></script>
+  <script src="Js/admin-suscriptores.js?v=20261046"></script>
+  <script src="Js/admin-inventario.js?v=20261046"></script>
+  <script src="Js/admin-pedidos.js?v=20261046"></script>
+  <script src="Js/admin-prettypoints.js?v=20261046"></script>
+  <script type="module" src="Js/firebase-admin.js?v=20261046"></script>
+  <script src="Js/documento-pdf.js?v=20261046"></script>
+  <script src="Js/clientes-treinta.js?v=20261046"></script>
+  <script src="Js/admin-contactos.js?v=20261046"></script>
+  <script src="Js/admin-cotizaciones.js?v=20261046"></script>
+  <script src="Js/costos-treinta.js?v=20261046"></script>
+  <script src="Js/admin-ventas.js?v=20261046"></script>
+  <script src="Js/admin-gastos.js?v=20261046"></script>
   <!-- Historial de Treinta: desactivado hasta confirmar montos (ver MANTENIMIENTO.md). Para activarlo, descomentar:
-  <script src="Js/ventas-treinta.js?v=20261039"></script> -->
-  <script src="Js/admin-deudas.js?v=20261039"></script>
-  <script src="Js/admin-estadisticas.js?v=20261039"></script>
-  <script src="Js/selector.js?v=20261039"></script>
+  <script src="Js/ventas-treinta.js?v=20261046"></script> -->
+  <script src="Js/admin-deudas.js?v=20261046"></script>
+  <script src="Js/admin-estadisticas.js?v=20261046"></script>
+  <script src="Js/selector.js?v=20261046"></script>
 </body>
 </html>

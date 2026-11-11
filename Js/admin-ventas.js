@@ -228,6 +228,7 @@ function renderCanasta() {
       <span class="pos-item-img">${c.imagen ? `<img src="${c.imagen}" alt="">` : '<i class="ti ti-photo"></i>'}</span>
       <div class="pos-item-info">
         <strong>${escHTML(c.nombre)}</strong>
+        ${costoDe(c.id) ? '' : '<span class="pos-item-sin-costo" title="Ponle el precio de costo en Inventario → Editar"><i class="ti ti-alert-triangle"></i> Sin costo: la ganancia no será exacta</span>'}
         <label class="pos-item-precio">RD$ <input type="number" min="0" step="any" value="${c.precio}" oninput="cambiarPrecioCanasta(${i}, this.value)" aria-label="Precio"></label>
       </div>
       <div class="pos-item-cant">
