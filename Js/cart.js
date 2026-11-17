@@ -244,6 +244,12 @@ window.finalizarCompra = async function() {
   if (typeof window.guardarPedido === 'function') {
     pedidoId = await window.guardarPedido(pedidoData);
   }
+  // Límite de 1 pedido por minuto (lo exige Firebase): no se abre WhatsApp
+  if (pedidoId && pedidoId.espera) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Finalizar compra'; }
+    mostrarToast('Acabas de hacer un pedido. Espera un minuto antes de enviar otro.', { tipo: 'info', duracion: 6000 });
+    return;
+  }
 
   // 2) Armar mensaje WhatsApp
   let msg = `Hola Pretty Room 🌸 quiero hacer un pedido:\n\n`;

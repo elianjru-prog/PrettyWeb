@@ -4,18 +4,13 @@ rules_version = '2';
 // PRETTY ROOM — Reglas de Firestore
 //
 // Sitio estático (HTML/CSS/JS vanilla) sin backend propio ni Cloud
-// Functions. El panel admin.html solo se oculta/muestra en el cliente
-// comparando el email (Js/firebase.js:16); estas reglas son las que
-// REALMENTE protegen los datos en el servidor.
+// Functions: estas reglas son las que REALMENTE protegen los datos.
+// Desde 2026-11-17 se publican con `firebase deploy` (firebase.json →
+// "firestore"). Si se cambian en la consola, copiarlas aquí también.
 //
-// El admin se valida comparando request.auth.token.email contra el
-// correo del administrador. Esto es seguro porque el email dentro del
-// token de Firebase Auth viene firmado por Firebase y no puede ser
-// falsificado desde el cliente (a diferencia de un campo "rol" en un
-// documento, que cualquiera podría intentar editar).
-//
-// Copia de referencia: _herramientas/firestore.rules (no se publica).
-// Las reglas que mandan son las de Firebase Console → Firestore → Reglas.
+// Pruebas: _herramientas/pruebas-reglas (ver el README de esa carpeta).
+// Todo lo que escribe una clienta se valida aquí: campos permitidos,
+// tipos, tamaños y límites de frecuencia (pedidos y canjes).
 // =====================================================================
 
 service cloud.firestore {
@@ -30,29 +25,130 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // El correo del token viene firmado por Firebase. Se exige además que
+    // esté verificado (Eliana entra con Google, que ya lo verifica).
     function esAdmin() {
       return request.auth != null &&
-             request.auth.token.email == 'prettyroomrd@gmail.com';
+             request.auth.token.email == 'prettyroomrd@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    // Campo de texto opcional con tamaño máximo
+    function textoOpc(d, campo, max) {
+      return !(campo in d) || (d[campo] is string && d[campo].size() <= max);
+    }
+
+    function correoDelToken(correo) {
+      return correo is string && request.auth.token.email is string &&
+             correo.lower() == request.auth.token.email.lower();
+    }
+
+    function rutaUsuario() {
+      return /databases/$(database)/documents/usuarios/$(request.auth.uid);
+    }
+
+    // Límite de frecuencia en el SERVIDOR: en el mismo lote la página
+    // guarda usuarios/{uid}.<campo> = serverTimestamp(). La regla exige
+    // que esa marca sea de ahora y que la anterior tenga más de N segundos.
+    function limiteOk(campo, segundos) {
+      let antes = exists(rutaUsuario()) ? get(rutaUsuario()).data : {};
+      return getAfter(rutaUsuario()).data.get(campo, null) == request.time &&
+             (!(campo in antes) || antes[campo] + duration.value(segundos, 's') < request.time);
+    }
+
+    // Una marca de tiempo propia solo se puede poner en "ahora" (no se
+    // puede retroceder ni borrar para saltarse el límite)
+    function marcaDeAhora(cambia, campo) {
+      return !cambia.hasAny([campo]) || request.resource.data.get(campo, null) == request.time;
     }
 
     // El campo "puntos" es como una moneda interna (Prettypoints).
-    // Un usuario normal SOLO puede tocarlo para bajarlo (canjear
-    // puntos, Js/firebase.js canjearPuntos -> sumarPuntos con
-    // cantidad negativa). Nunca puede subirlo por su cuenta: subirlo
-    // (otorgar puntos por pedido confirmado, ajuste manual) solo lo
-    // hace el admin desde el panel, autenticado como admin.
+    // Un usuario normal SOLO puede bajarlo (al canjear). Subirlo lo hace
+    // el admin desde el panel.
     function puntosNoSubenIndebido() {
-      let anterior = resource.data.puntos is number ? resource.data.puntos : 0;
-      let nuevo = ('puntos' in request.resource.data)
-                    ? request.resource.data.puntos
-                    : anterior;
-      return nuevo <= anterior;
+      // .get() con valor por defecto: una clienta nueva todavía no tiene "puntos"
+      let previo = resource.data.get('puntos', 0);
+      let anterior = previo is number ? previo : 0;
+      let nuevo = request.resource.data.get('puntos', anterior);
+      return nuevo is number && nuevo >= 0 && nuevo <= anterior;
+    }
+
+    // ---------- Validaciones de lo que escribe la clienta ----------
+    function perfilNuevoValido(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'nombre', 'apellido', 'email', 'telefono', 'marketing',
+                               'creadoEn', 'rol', 'proveedor', 'ultimoPedido', 'ultimoCanje']) &&
+             d.uid == uid && d.rol == 'cliente' &&            // sin "puntos": nadie nace con saldo
+             textoOpc(d, 'nombre', 80) && textoOpc(d, 'apellido', 80) &&
+             textoOpc(d, 'telefono', 30) && textoOpc(d, 'creadoEn', 40) && textoOpc(d, 'proveedor', 20) &&
+             (!('email' in d) || correoDelToken(d.email)) &&
+             (!('marketing' in d) || d.marketing is bool) &&
+             (!('ultimoPedido' in d) || d.ultimoPedido == request.time) &&
+             (!('ultimoCanje' in d) || d.ultimoCanje == request.time);
+    }
+
+    function perfilCambioValido() {
+      let d = request.resource.data;
+      let cambia = d.diff(resource.data).affectedKeys();
+      return cambia.hasOnly(['nombre', 'apellido', 'telefono', 'direccion', 'email', 'marketing',
+                             'actualizado', 'puntos', 'ultimoPedido', 'ultimoCanje']) &&
+             puntosNoSubenIndebido() &&
+             marcaDeAhora(cambia, 'ultimoPedido') && marcaDeAhora(cambia, 'ultimoCanje') &&
+             textoOpc(d, 'nombre', 80) && textoOpc(d, 'apellido', 80) &&
+             textoOpc(d, 'telefono', 30) && textoOpc(d, 'direccion', 300) &&
+             textoOpc(d, 'actualizado', 40) &&
+             (!cambia.hasAny(['email']) || correoDelToken(d.email)) &&
+             (!cambia.hasAny(['marketing']) || d.marketing is bool);
+    }
+
+    function pedidoValido(id, uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['id', 'uid', 'email', 'productos', 'total', 'estado', 'fecha']) &&
+             d.keys().hasAll(['id', 'uid', 'productos', 'total', 'estado', 'fecha']) &&
+             d.id == id && d.uid == uid && uid == request.auth.uid &&
+             (!('email' in d) || correoDelToken(d.email)) &&
+             d.estado == 'pendiente' &&
+             d.productos is list && d.productos.size() >= 1 && d.productos.size() <= 50 &&
+             d.total is number && d.total >= 0 && d.total <= 2000000 &&
+             d.fecha is string && d.fecha.size() <= 40 &&
+             limiteOk('ultimoPedido', 60);                    // 1 pedido por minuto
+    }
+
+    // El canje y el descuento de puntos van en el MISMO lote: el saldo
+    // después del lote tiene que ser exactamente el de antes menos el costo.
+    function canjeValido(id, uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['id', 'uid', 'email', 'producto', 'refId', 'costoPuntos', 'estado', 'fecha']) &&
+             d.keys().hasAll(['id', 'uid', 'producto', 'costoPuntos', 'estado', 'fecha']) &&
+             d.id == id && d.uid == uid && uid == request.auth.uid &&
+             (!('email' in d) || correoDelToken(d.email)) &&
+             d.estado == 'pendiente' &&
+             d.producto is string && d.producto.size() <= 200 &&
+             textoOpc(d, 'refId', 200) &&
+             d.costoPuntos is int && d.costoPuntos > 0 && d.costoPuntos <= 1000000 &&
+             d.fecha is string && d.fecha.size() <= 40 &&
+             exists(rutaUsuario()) &&
+             getAfter(rutaUsuario()).data.puntos == get(rutaUsuario()).data.puntos - d.costoPuntos &&
+             limiteOk('ultimoCanje', 10);                     // 1 canje cada 10 s
+    }
+
+    // Historial de puntos: la clienta solo puede anotar descuentos (canjes)
+    function movimientoPropioValido(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['id', 'cantidad', 'motivo', 'fecha']) &&
+             d.id == id && d.cantidad is int && d.cantidad < 0 &&
+             textoOpc(d, 'motivo', 200) && textoOpc(d, 'fecha', 40);
+    }
+
+    function datosSuscriptorValidos(d) {
+      return d.email is string && d.email.size() <= 120 &&
+             d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$') &&
+             textoOpc(d, 'nombre', 80) && textoOpc(d, 'telefono', 30) &&
+             textoOpc(d, 'fecha', 40) && textoOpc(d, 'actualizado', 40) &&
+             (!('origen' in d) || d.origen in ['newsletter', 'registro']);
     }
 
     // ---------- PRODUCTOS (catálogo) ----------
-    // Leído sin login por catalogo.js / producto.js / index-destacados.js
-    // al cargar cualquier página pública. Escrito solo desde el panel
-    // (guardarProducto / eliminarProducto).
     match /productos/{productoId} {
       allow read: if true;
       allow write: if esAdmin();
@@ -71,39 +167,33 @@ service cloud.firestore {
     }
 
     // ---------- SUSCRIPTORES (newsletter) ----------
-    // guardarSuscriptor() hace setDoc(..., {merge:true}) desde dos
-    // flujos: (1) registro/newsletter público, con doc ID = email
-    // saneado, posiblemente sin sesión iniciada -> requiere create
-    // público; (2) actualizarPerfil() vuelve a hacer merge pero con
-    // doc ID = uid del usuario logueado -> requiere permitir update
-    // al dueño. Solo el admin lee o borra esta colección.
+    // Se crea sin sesión desde el newsletter (ID = correo saneado) o al
+    // registrarse / editar el perfil (ID = uid). Solo campos conocidos.
     match /suscriptores/{subId} {
-      allow create: if true;
-      allow update: if esDueno(subId) || esAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['email', 'nombre', 'telefono', 'origen', 'fecha', 'actualizado']) &&
+                       datosSuscriptorValidos(request.resource.data) &&
+                       (esDueno(subId) || subId.matches('^[a-z0-9_]{3,120}$'));
+      allow update: if esAdmin() ||
+                       (esDueno(subId) &&
+                        request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['email', 'nombre', 'telefono', 'origen', 'fecha', 'actualizado']) &&
+                        datosSuscriptorValidos(request.resource.data));
       allow read:   if esAdmin();
       allow delete: if esAdmin();
     }
 
     // ---------- USUARIOS ----------
-    // El admin también los lee para pasarlos a Clientes con su celular.
     match /usuarios/{uid} {
       allow read:   if esDueno(uid) || esAdmin();
-      // Se crea una sola vez, en el registro, con rol fijo "cliente".
-      allow create: if esDueno(uid) &&
-                       request.resource.data.uid == uid &&
-                       request.resource.data.rol == 'cliente';
-      // El dueño puede actualizar su propio doc (perfil, teléfono,
-      // dirección, etc.) pero no puede inflar su propio saldo de
-      // puntos. El admin puede todo (otorgar/ajustar puntos).
-      allow update: if esAdmin() || (esDueno(uid) && puntosNoSubenIndebido());
+      allow create: if esAdmin() || (esDueno(uid) && perfilNuevoValido(uid));
+      allow update: if esAdmin() || (esDueno(uid) && perfilCambioValido());
       allow delete: if esAdmin();
 
-      // --- Subcolección: pedidos propios del usuario ---
+      // --- Pedidos propios del usuario ---
       match /pedidos/{pedidoId} {
         allow read:   if esDueno(uid) || esAdmin();
-        allow create: if esDueno(uid) && request.resource.data.uid == uid;
+        allow create: if esDueno(uid) && pedidoValido(pedidoId, uid);
         // El usuario solo puede cancelar su propio pedido pendiente.
-        // Cualquier otro cambio de estado es exclusivo del admin.
         allow update: if esAdmin() ||
                           (esDueno(uid) &&
                            resource.data.estado == 'pendiente' &&
@@ -113,22 +203,26 @@ service cloud.firestore {
         allow delete: if esAdmin();
       }
 
-      // --- Subcolección: historial de Prettypoints ---
+      // --- Historial de Prettypoints ---
       match /puntos/{movId} {
         allow read:   if esDueno(uid) || esAdmin();
-        allow create: if esDueno(uid) || esAdmin();
+        allow create: if esAdmin() || (esDueno(uid) && movimientoPropioValido(movId));
         allow update, delete: if esAdmin();
       }
 
-      // --- Subcolección: favoritos ---
+      // --- Favoritos ---
       match /favoritos/{productoId} {
-        allow read, write: if esDueno(uid);
+        allow read, delete: if esDueno(uid);
+        allow create, update: if esDueno(uid) &&
+                                 request.resource.data.keys().hasOnly(['productoId', 'fecha']) &&
+                                 request.resource.data.productoId == productoId &&
+                                 textoOpc(request.resource.data, 'fecha', 40);
       }
 
-      // --- Subcolección: canjes propios del usuario ---
+      // --- Canjes propios del usuario ---
       match /canjes/{canjeId} {
         allow read:   if esDueno(uid) || esAdmin();
-        allow create: if esDueno(uid) && request.resource.data.uid == uid;
+        allow create: if esDueno(uid) && canjeValido(canjeId, uid);
         allow update: if esAdmin();
         allow delete: if esAdmin();
       }
@@ -137,7 +231,7 @@ service cloud.firestore {
     // ---------- PEDIDOS (colección raíz — vista global del admin) ----------
     match /pedidos/{pedidoId} {
       allow read:   if esAdmin();
-      allow create: if estaAutenticado() && request.resource.data.uid == request.auth.uid;
+      allow create: if estaAutenticado() && pedidoValido(pedidoId, request.resource.data.uid);
       allow update: if esAdmin() ||
                         (estaAutenticado() &&
                          resource.data.uid == request.auth.uid &&
@@ -151,18 +245,16 @@ service cloud.firestore {
     // ---------- CANJES (colección raíz — vista global del admin) ----------
     match /canjes/{canjeId} {
       allow read:   if esAdmin();
-      allow create: if estaAutenticado() && request.resource.data.uid == request.auth.uid;
+      allow create: if estaAutenticado() && canjeValido(canjeId, request.resource.data.uid);
       allow update: if esAdmin();
       allow delete: if esAdmin();
     }
 
     // ---------- NEGOCIO (solo admin) ----------
-    // Datos privados del panel. Los clientes de la tienda nunca los ven.
-    match /clientes/{id}     { allow read, write: if esAdmin(); }   // clientes (web + Treinta + creados a mano)
+    match /clientes/{id}     { allow read, write: if esAdmin(); }
     match /proveedores/{id}  { allow read, write: if esAdmin(); }
     match /cotizaciones/{id} { allow read, write: if esAdmin(); }
-    match /config/{id}       { allow read, write: if esAdmin(); }   // contadores (COT-0001...) e importaciones
-    // Listas para las próximas secciones (ventas, facturas, deudas, gastos):
+    match /config/{id}       { allow read, write: if esAdmin(); }
     match /ventas/{id}       { allow read, write: if esAdmin(); }
     match /costos/{id}       { allow read, write: if esAdmin(); }
     match /movimientos/{id}  { allow read, write: if esAdmin(); }

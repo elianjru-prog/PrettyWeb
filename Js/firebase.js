@@ -1,6 +1,6 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, connectAuthEmulator } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, orderBy, deleteDoc, writeBatch, serverTimestamp, connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey:            "AIzaSyBty98BeyVjkFkrPNWKyaHiYYB7oZ-1K1E",
@@ -19,6 +19,34 @@ const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
 
+// --- EMULADOR (solo para pruebas en localhost: abrir con ?emulador=1) ---
+// Con esto se prueba todo (registro, pedidos, canjes) sin tocar la base real.
+// En pretty-room.web.app nunca se activa.
+let usarEmulador = false;
+try {
+  usarEmulador = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) &&
+    (new URLSearchParams(location.search).has('emulador') || sessionStorage.getItem('pr_emulador') === '1');
+  if (usarEmulador) sessionStorage.setItem('pr_emulador', '1');
+} catch (e) { /* sin sessionStorage: sin emulador */ }
+if (usarEmulador) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8187);
+  console.info('Pretty Room: usando el EMULADOR de Firebase (no la base real)');
+}
+
+// --- APP CHECK (bloquea los scripts que no vienen de la página) ---
+// Se activa al pegar aquí la clave de sitio de reCAPTCHA Enterprise
+// (pasos en _herramientas/informe-seguridad-2026-11-17.md). Vacía = apagado.
+const APP_CHECK_CLAVE = '';
+if (APP_CHECK_CLAVE && !usarEmulador) {
+  const { initializeAppCheck, ReCaptchaEnterpriseProvider } =
+    await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js");
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APP_CHECK_CLAVE), isTokenAutoRefreshEnabled: true });
+}
+
+// Recorta un texto que va a Firestore (las reglas rechazan textos muy largos)
+const recortar = (t, max) => String(t ?? '').trim().slice(0, max);
+
 // --- REGISTRO ---
 window.firebaseRegister = async function(email, password, userData) {
   try {
@@ -27,11 +55,11 @@ window.firebaseRegister = async function(email, password, userData) {
 
     await setDoc(doc(db, "usuarios", user.uid), {
       uid:       user.uid,
-      nombre:    userData.firstName,
-      apellido:  userData.lastName,
-      email:     userData.email,
-      telefono:  userData.phone || "",
-      marketing: userData.marketing,
+      nombre:    recortar(userData.firstName, 80),
+      apellido:  recortar(userData.lastName, 80),
+      email:     user.email,
+      telefono:  recortar(userData.phone, 30),
+      marketing: userData.marketing === true,
       creadoEn:  new Date().toISOString(),
       rol:       "cliente"
     });
@@ -57,15 +85,20 @@ window.firebaseRegister = async function(email, password, userData) {
 window.firebaseLogin = async function(email, password) {
   try {
     await signInWithEmailAndPassword(auth, email, password);
+    if (typeof window.limpiarFallosLogin === 'function') window.limpiarFallosLogin();
     window.showSuccess('loginSuccess', '¡Bienvenida de nuevo! Redirigiendo...');
     setTimeout(() => { window.location.href = 'index.html'; }, 1500);
 
   } catch (error) {
+    // Un solo mensaje para correo o contraseña: no revela si la cuenta existe
+    const credencial = ['auth/user-not-found', 'auth/wrong-password', 'auth/invalid-credential', 'auth/invalid-email', 'auth/invalid-login-credentials'];
     let msg = 'Ocurrió un error. Intenta de nuevo.';
-    if (error.code === 'auth/user-not-found')     msg = 'No existe una cuenta con este correo.';
-    if (error.code === 'auth/wrong-password')     msg = 'Contraseña incorrecta.';
-    if (error.code === 'auth/invalid-credential') msg = 'Correo o contraseña incorrectos.';
+    if (credencial.includes(error.code))         msg = 'Correo o contraseña incorrectos.';
     if (error.code === 'auth/too-many-requests')  msg = 'Demasiados intentos. Espera unos minutos.';
+    if (error.code === 'auth/network-request-failed') msg = 'Sin conexión. Revisa tu internet e intenta de nuevo.';
+    if (credencial.includes(error.code) && typeof window.registrarFalloLogin === 'function') {
+      if (window.registrarFalloLogin()) return;   // quedó bloqueado: ya muestra la cuenta regresiva
+    }
     window.showError('loginError', msg);
   }
 };
@@ -83,10 +116,10 @@ async function asegurarPerfilGoogle(user) {
   const partes = (user.displayName || '').trim().split(/\s+/).filter(Boolean);
   await setDoc(ref, {
     uid:       user.uid,
-    nombre:    partes[0] || (user.email || '').split('@')[0],
-    apellido:  partes.slice(1).join(' '),
+    nombre:    recortar(partes[0] || (user.email || '').split('@')[0], 80),
+    apellido:  recortar(partes.slice(1).join(' '), 80),
     email:     user.email || '',
-    telefono:  user.phoneNumber || '',
+    telefono:  recortar(user.phoneNumber, 30),
     marketing: false,
     creadoEn:  new Date().toISOString(),
     rol:       "cliente",
@@ -146,10 +179,10 @@ window.cerrarSesion = async function() {
 async function guardarSuscriptor(email, nombre, origen) {
   if (!email) return false;
   try {
-    const id = email.toLowerCase().replace(/[^a-z0-9]/g, "_");
+    const id = email.toLowerCase().replace(/[^a-z0-9]/g, "_").slice(0, 120);
     await setDoc(doc(db, "suscriptores", id), {
-      email: email.toLowerCase(),
-      nombre: nombre || "",
+      email: recortar(email.toLowerCase(), 120),
+      nombre: recortar(nombre, 80),
       origen: origen || "newsletter",
       fecha: new Date().toISOString()
     }, { merge: true });
@@ -293,21 +326,39 @@ window.guardarPedido = async function(pedido) {
   try {
     // ID = timestamp para orden cronológico
     const pedidoId = "P" + Date.now();
+    const productos = (pedido.productos || []).slice(0, 50).map(p => ({
+      id: recortar(p.id, 200),
+      nombre: recortar(p.nombre, 200),
+      marca: recortar(p.marca, 100),
+      precio: Number(p.precio) || 0,
+      cantidad: Math.max(1, parseInt(p.cantidad) || 1),
+      imagen: recortar(p.imagen, 500)
+    }));
     const dataPedido = {
       id: pedidoId,
       uid: user.uid,
       email: user.email,
-      productos: pedido.productos,  // [{id, nombre, marca, precio, cantidad, imagen}]
-      total: pedido.total,
+      productos,
+      total: Number(pedido.total) || 0,
       estado: "pendiente",  // pendiente | confirmado | enviado | entregado | cancelado
       fecha: new Date().toISOString()
     };
-    await setDoc(doc(db, "usuarios", user.uid, "pedidos", pedidoId), dataPedido);
-    // También en una colección global para que el admin los vea todos
-    await setDoc(doc(db, "pedidos", pedidoId), dataPedido);
+    // Todo en un lote: el pedido (en la cuenta y en la lista global del admin)
+    // y la marca "ultimoPedido". Las reglas solo aceptan 1 pedido por minuto.
+    const refUsuario = doc(db, "usuarios", user.uid);
+    const existe = (await getDoc(refUsuario)).exists();
+    const lote = writeBatch(db);
+    lote.set(doc(db, "usuarios", user.uid, "pedidos", pedidoId), dataPedido);
+    lote.set(doc(db, "pedidos", pedidoId), dataPedido);
+    lote.set(refUsuario, existe
+      ? { ultimoPedido: serverTimestamp() }
+      : { uid: user.uid, rol: "cliente", ultimoPedido: serverTimestamp() }, { merge: true });
+    await lote.commit();
     return pedidoId;
   } catch (e) {
     console.error("Error guardando pedido:", e);
+    // Lo más común: hizo otro pedido hace menos de un minuto
+    if (e.code === 'permission-denied') return { espera: true };
     return null;
   }
 };
@@ -345,19 +396,24 @@ window.actualizarPerfil = async function(datos) {
   const user = auth.currentUser;
   if (!user) return false;
   try {
-    // Actualizar el documento del usuario
+    // Solo los campos que la clienta puede editar (las reglas rechazan el resto)
+    const limpio = {
+      nombre: recortar(datos.nombre, 80),
+      telefono: recortar(datos.telefono, 30),
+      direccion: recortar(datos.direccion, 300)
+    };
     await setDoc(doc(db, "usuarios", user.uid), {
-      ...datos,
+      ...limpio,
       email: user.email,
       actualizado: new Date().toISOString()
     }, { merge: true });
 
     // Si tiene teléfono, también actualizar el suscriptor para que el admin lo vea
-    if (datos.telefono || datos.nombre) {
+    if (limpio.telefono || limpio.nombre) {
       await setDoc(doc(db, "suscriptores", user.uid), {
         email: user.email,
-        nombre: datos.nombre || "",
-        telefono: datos.telefono || "",
+        nombre: limpio.nombre,
+        telefono: limpio.telefono,
         origen: "registro",
         actualizado: new Date().toISOString()
       }, { merge: true });
@@ -416,7 +472,11 @@ window.adminActualizarEstadoPedido = async function(pedidoId, uid, nuevoEstado) 
     if (nuevoEstado === 'confirmado' && uid && pedidoData) {
       // Solo dar puntos si no se han dado ya por este pedido
       if (!pedidoData.puntosOtorgados) {
-        const puntos = Math.floor((pedidoData.total || 0) / 1000);
+        // El total lo escribió la clienta: se recalcula con los precios de la
+        // tienda y se usa el MENOR de los dos (nadie infla sus puntos).
+        const recalculado = await totalSegunTienda(pedidoData.productos);
+        const base = Math.min(Number(pedidoData.total) || 0, recalculado);
+        const puntos = Math.floor(base / 1000);
         if (puntos > 0) {
           await sumarPuntos(uid, puntos, `Pedido ${pedidoId}`);
         }
@@ -431,6 +491,26 @@ window.adminActualizarEstadoPedido = async function(pedidoId, uid, nuevoEstado) 
     return false;
   }
 };
+
+// Total de un pedido con los precios ACTUALES de la tienda (precio de oferta
+// si tiene). Si un producto ya no existe, se toma el precio del pedido.
+async function totalSegunTienda(productos) {
+  let total = 0;
+  for (const it of (productos || [])) {
+    const cantidad = Math.max(0, parseInt(it.cantidad) || 0);
+    let precio = Number(it.precio) || 0;
+    try {
+      const snap = it.id ? await getDoc(doc(db, "productos", String(it.id))) : null;
+      if (snap && snap.exists()) {
+        const p = snap.data();
+        precio = (p.precioOferta > 0 && p.precioOferta < p.precio) ? p.precioOferta : (Number(p.precio) || 0);
+      }
+    } catch (e) { /* sin conexión: se queda el del pedido */ }
+    total += precio * cantidad;
+  }
+  return total;
+}
+window.totalSegunTienda = totalSegunTienda;
 
 // --- PRETTYPOINTS ---
 // Suma (o resta si es negativo) puntos a un usuario
@@ -486,19 +566,45 @@ window.adminAjustarPuntos = async function(uid, cantidad, motivo) {
   return await sumarPuntos(uid, cantidad, motivo || "Ajuste manual");
 };
 
-// Canjear: descuenta puntos (devuelve true si tenía suficientes)
-window.canjearPuntos = async function(costo, motivo) {
+// Canjear: descuenta los puntos Y registra el canje en UN SOLO lote.
+// Las reglas exigen que el saldo baje exactamente el costo, así nadie puede
+// registrar un canje sin pagarlo. Devuelve { id } | { error: 'saldo' | 'espera' | 'fallo' }
+window.canjearProducto = async function({ producto, refId, costo }) {
   const user = auth.currentUser;
-  if (!user) return false;
+  if (!user) return { error: 'fallo' };
+  costo = parseInt(costo) || 0;
+  if (costo <= 0) return { error: 'fallo' };
   try {
-    const snap = await getDoc(doc(db, "usuarios", user.uid));
+    const refUsuario = doc(db, "usuarios", user.uid);
+    const snap = await getDoc(refUsuario);
     const actual = (snap.exists() && typeof snap.data().puntos === 'number') ? snap.data().puntos : 0;
-    if (actual < costo) return false;
-    await sumarPuntos(user.uid, -costo, motivo || "Canje");
-    return true;
+    if (actual < costo) return { error: 'saldo' };
+
+    const ahora = Date.now();
+    const canjeId = "CJ" + ahora;
+    const movId = "M" + ahora;
+    const data = {
+      id: canjeId,
+      uid: user.uid,
+      email: user.email,
+      producto: recortar(producto, 200),
+      refId: recortar(refId, 200),
+      costoPuntos: costo,
+      estado: "pendiente",
+      fecha: new Date(ahora).toISOString()
+    };
+    const lote = writeBatch(db);
+    lote.set(refUsuario, { puntos: actual - costo, ultimoCanje: serverTimestamp() }, { merge: true });
+    lote.set(doc(db, "usuarios", user.uid, "puntos", movId),
+      { id: movId, cantidad: -costo, motivo: recortar(`Canje: ${producto}`, 200), fecha: data.fecha });
+    lote.set(doc(db, "canjes", canjeId), data);
+    lote.set(doc(db, "usuarios", user.uid, "canjes", canjeId), data);
+    await lote.commit();
+    return { id: canjeId };
   } catch (e) {
     console.error("Error canjeando:", e);
-    return false;
+    // Lo más común: otro canje hace menos de 10 segundos (o el saldo cambió)
+    return { error: e.code === 'permission-denied' ? 'espera' : 'fallo' };
   }
 };
 
@@ -532,30 +638,6 @@ window.eliminarCanjeable = async function(id) {
   } catch (e) {
     console.error("Error eliminando canjeable:", e);
     return false;
-  }
-};
-
-// Registrar un canje hecho por un cliente (para que el admin lo vea)
-window.registrarCanje = async function(canje) {
-  const user = auth.currentUser;
-  if (!user) return null;
-  try {
-    const canjeId = "CJ" + Date.now();
-    const data = {
-      id: canjeId,
-      uid: user.uid,
-      email: user.email,
-      producto: canje.producto,
-      costoPuntos: canje.costoPuntos,
-      estado: "pendiente",
-      fecha: new Date().toISOString()
-    };
-    await setDoc(doc(db, "canjes", canjeId), data);
-    await setDoc(doc(db, "usuarios", user.uid, "canjes", canjeId), data);
-    return canjeId;
-  } catch (e) {
-    console.error("Error registrando canje:", e);
-    return null;
   }
 };
 
@@ -660,8 +742,9 @@ window.firebaseRecuperarPass = async function(email) {
     await sendPasswordResetEmail(auth, email);
     return { ok: true };
   } catch (error) {
+    // Si la cuenta no existe se responde igual que si existiera (no revela correos)
+    if (error.code === 'auth/user-not-found') return { ok: true };
     let msg = 'Ocurrió un error. Intenta de nuevo.';
-    if (error.code === 'auth/user-not-found')  msg = 'No existe una cuenta con este correo.';
     if (error.code === 'auth/invalid-email')   msg = 'El correo electrónico no es válido.';
     if (error.code === 'auth/too-many-requests') msg = 'Demasiados intentos. Espera unos minutos.';
     return { ok: false, msg };

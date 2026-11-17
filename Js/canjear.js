@@ -123,18 +123,23 @@ window.canjear = async function(canjeableId) {
 
   if (!confirm(`¿Canjear "${c.nombre}" por ${c.costo} Prettypoints?\n\nTe quedarán ${saldoPuntos - c.costo} puntos.`)) return;
 
-  // Descontar puntos
-  const ok = await window.canjearPuntos(c.costo, `Canje: ${c.nombre}`);
-  if (!ok) {
-    alert('No se pudo completar el canje. Intenta de nuevo.');
+  // Descontar los puntos y registrar el canje (un solo paso: si algo falla, no se descuenta nada)
+  if (typeof window.canjearProducto !== 'function') {
+    alert('Error de conexión. Recarga la página.');
     return;
   }
-
-  // Registrar el canje
-  let canjeId = null;
-  if (typeof window.registrarCanje === 'function') {
-    canjeId = await window.registrarCanje({ producto: c.marca ? `${c.marca} - ${c.nombre}` : c.nombre, costoPuntos: c.costo });
+  const res = await window.canjearProducto({
+    producto: c.marca ? `${c.marca} - ${c.nombre}` : c.nombre,
+    refId: c.regalo ? c.id : 'prod:' + c.productoId,
+    costo: c.costo
+  });
+  if (!res.id) {
+    alert(res.error === 'saldo' ? 'No tienes suficientes Prettypoints para este canje.'
+      : res.error === 'espera' ? 'Acabas de hacer un canje. Espera unos segundos e intenta de nuevo.'
+      : 'No se pudo completar el canje. Intenta de nuevo.');
+    return;
   }
+  const canjeId = res.id;
 
   // Actualizar saldo local
   saldoPuntos -= c.costo;

@@ -1,0 +1,12 @@
+{
+  "name": "pruebas-reglas-pretty-room",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prueba": "firebase emulators:exec --only firestore --project demo-pretty-room \"node prueba-reglas.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0"
+  }
+}

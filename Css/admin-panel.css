@@ -1356,3 +1356,12 @@ img.adm-logo-grande { display: block; height: 40px; width: auto; }
 .prod-ganancia-ok strong { font-size: 15px; }
 .prod-ganancia-mal { background: var(--adm-rojo-bg); color: var(--adm-rojo); font-weight: 500; }
 .pos-item-sin-costo { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--adm-ambar); }
+
+/* Aviso de seguridad en una tarjeta de pedido o canje (total o puntos que no cuadran) */
+.ped-admin-aviso {
+  display: flex; align-items: flex-start; gap: 6px;
+  margin: 8px 0 2px; padding: 8px 12px; border-radius: 10px;
+  background: var(--adm-ambar-bg); color: var(--adm-ambar);
+  font-size: 12.5px; line-height: 1.4;
+}
+.ped-admin-aviso i { font-size: 15px; margin-top: 1px; }

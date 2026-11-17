@@ -90,5 +90,25 @@
         ]
       }
     ]
+  },
+  "firestore": {
+    "rules": "_herramientas/firestore.rules"
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8187
+    },
+    "hub": {
+      "port": 4410
+    },
+    "logging": {
+      "port": 4510
+    },
+    "ui": {
+      "enabled": false
+    }
   }
 }

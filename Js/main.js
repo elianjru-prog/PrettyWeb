@@ -22,6 +22,21 @@ if (newsletterForm) {
     const email = input.value.trim();
     if (!email) return;
 
+    // Límite en el navegador: máximo 3 intentos por hora (Firebase valida el resto)
+    let envios = [];
+    try { envios = (JSON.parse(localStorage.getItem('pr_newsletter_envios')) || []).filter(t => Date.now() - t < 3600000); } catch (err) { /* sin localStorage */ }
+    if (envios.length >= 3) {
+      let aviso = newsletterForm.parentNode.querySelector('.newsletter-error');
+      if (!aviso) {
+        aviso = document.createElement('p');
+        aviso.className = 'newsletter-error';
+        newsletterForm.after(aviso);
+      }
+      aviso.textContent = 'Ya intentaste varias veces. Intenta de nuevo en un rato.';
+      return;
+    }
+    try { localStorage.setItem('pr_newsletter_envios', JSON.stringify([...envios, Date.now()])); } catch (err) { /* sin localStorage */ }
+
     boton.disabled = true;
     boton.textContent = 'Suscribiendo...';
     const resultado = typeof window.suscribirNewsletter === 'function'

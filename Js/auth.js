@@ -63,6 +63,64 @@ function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// --- LÍMITE DE INTENTOS (primera capa; Firebase también frena en su servidor) ---
+// Desde el 5.º fallo seguido hay que esperar: 30 s, 1, 2, 4, 8 min… hasta 15 min.
+const CLAVE_FALLOS = 'pr_login_fallos';
+function leerLocal(clave, porDefecto) {
+  try { return JSON.parse(localStorage.getItem(clave)) || porDefecto; } catch (e) { return porDefecto; }
+}
+function guardarLocal(clave, valor) {
+  try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) { /* bloqueado: sin límite local */ }
+}
+const esperaLogin = () => Math.max(0, (leerLocal(CLAVE_FALLOS, {}).hasta || 0) - Date.now());
+const textoEspera = ms => { const s = Math.ceil(ms / 1000); return s >= 60 ? `${Math.ceil(s / 60)} min` : `${s} s`; };
+
+// Devuelve true si con este fallo quedó bloqueado
+window.registrarFalloLogin = function() {
+  const f = leerLocal(CLAVE_FALLOS, { n: 0, hasta: 0 });
+  f.n = (f.n || 0) + 1;
+  if (f.n >= 5) f.hasta = Date.now() + Math.min(30000 * 2 ** (f.n - 5), 15 * 60000);
+  guardarLocal(CLAVE_FALLOS, f);
+  if (esperaLogin() > 0) { mostrarBloqueoLogin(); return true; }
+  return false;
+};
+window.limpiarFallosLogin = () => guardarLocal(CLAVE_FALLOS, { n: 0, hasta: 0 });
+
+let relojLogin = null;
+function mostrarBloqueoLogin() {
+  const btn = document.querySelector('[onclick="loginUser()"]');
+  clearInterval(relojLogin);
+  const tick = () => {
+    const ms = esperaLogin();
+    if (ms <= 0) {
+      clearInterval(relojLogin);
+      if (btn) btn.disabled = false;
+      const el = document.getElementById('loginError');
+      if (el) el.style.display = 'none';
+      return;
+    }
+    if (btn) btn.disabled = true;
+    window.showError('loginError', `Demasiados intentos. Espera ${textoEspera(ms)} para volver a intentar.`);
+  };
+  tick();
+  relojLogin = setInterval(tick, 1000);
+}
+if (esperaLogin() > 0) document.addEventListener('DOMContentLoaded', mostrarBloqueoLogin);
+
+// "Olvidé mi contraseña": máximo 1 envío por minuto y 5 por hora
+const CLAVE_RECUPERAR = 'pr_recuperar_envios';
+function puedeRecuperar() {
+  const ahora = Date.now();
+  const envios = leerLocal(CLAVE_RECUPERAR, []).filter(t => ahora - t < 3600000);
+  if (envios.length && ahora - envios[envios.length - 1] < 60000) return 'Ya te enviamos un enlace. Espera un minuto antes de pedir otro.';
+  if (envios.length >= 5) return 'Ya pediste varios enlaces. Revisa tu correo (y spam) o intenta en una hora.';
+  return '';
+}
+function anotarRecuperar() {
+  const ahora = Date.now();
+  guardarLocal(CLAVE_RECUPERAR, [...leerLocal(CLAVE_RECUPERAR, []).filter(t => ahora - t < 3600000), ahora]);
+}
+
 // --- LOGIN ---
 window.loginUser = function() {
   hideMessages();
@@ -75,6 +133,10 @@ window.loginUser = function() {
   }
   if (!validateEmail(email)) {
     window.showError('loginError', 'Ingresa un correo electrónico válido.');
+    return;
+  }
+  if (esperaLogin() > 0) {
+    mostrarBloqueoLogin();
     return;
   }
 
@@ -192,6 +254,11 @@ window.enviarRecuperar = async function() {
     window.showError('recError', 'Error de conexión. Recarga la página.');
     return;
   }
+  const limite = puedeRecuperar();
+  if (limite) {
+    window.showError('recError', limite);
+    return;
+  }
 
   const btn = document.getElementById('btnEnviarRec');
   if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
@@ -201,7 +268,8 @@ window.enviarRecuperar = async function() {
   if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-send"></i> Enviar enlace'; }
 
   if (res.ok) {
-    window.showSuccess('recSuccess', 'Te enviamos un correo con el enlace para restablecer tu contraseña. Revisa tu bandeja de entrada y spam.');
+    anotarRecuperar();
+    window.showSuccess('recSuccess', 'Si existe una cuenta con ese correo, te enviamos un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada y spam.');
   } else {
     window.showError('recError', res.msg);
   }

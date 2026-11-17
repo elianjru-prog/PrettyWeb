@@ -51,10 +51,23 @@ registrarVista('pedidos', {
     });
   },
   async mostrar() {
-    await cargarPedidosAdminDatos();
+    // Los precios de la tienda sirven para avisar si un pedido trae otro total
+    await Promise.all([cargarPedidosAdminDatos(), cargarProductosAdmin().catch(() => {})]);
     renderPedidosAdmin();
   }
 });
+
+// Total con los precios ACTUALES de la tienda: si el pedido trae otro total
+// (precio cambiado o pedido alterado), se avisa. Los puntos se dan con el menor.
+function totalSegunTiendaLocal(p) {
+  const lista = window.PRODUCTOS || [];
+  if (!lista.length) return null;
+  return (p.productos || []).reduce((s, it) => {
+    const prod = lista.find(x => x.id === it.id);
+    const precio = prod ? window.precioFinal(prod) : numSeguro(it.precio);
+    return s + precio * numSeguro(it.cantidad);
+  }, 0);
+}
 
 function renderPedidosAdmin() {
   const cont = document.getElementById('pedidosAdminLista');
@@ -79,6 +92,10 @@ function renderPedidosAdmin() {
     const est = ESTADOS_ADMIN[p.estado] || ESTADOS_ADMIN.pendiente;
     // Todo lo de un pedido lo escribe la clienta: se limpia antes de mostrarlo
     const totalItems = p.productos.reduce((s, x) => s + numSeguro(x.cantidad), 0);
+    const tienda = totalSegunTiendaLocal(p);
+    const avisoTotal = tienda !== null && Math.abs(tienda - numSeguro(p.total)) > 1
+      ? `<div class="ped-admin-aviso"><i class="ti ti-alert-triangle"></i> El total no coincide con los precios actuales de la tienda (${fmtRD(tienda)}). Revísalo antes de confirmar: los puntos se dan con el menor.</div>`
+      : '';
     return `
       <div class="ped-admin-card-compact" data-id="${escHTML(p.id)}">
         <div class="ped-admin-row">
@@ -115,6 +132,7 @@ function renderPedidosAdmin() {
             </button>
           </div>
         </div>
+        ${avisoTotal}
 
         <div class="ped-admin-detalle" id="ped-detalle-${escHTML(p.id)}" style="display:none;">
           ${p.productos.map(pr => `

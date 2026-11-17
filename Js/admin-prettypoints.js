@@ -188,6 +188,21 @@ async function cargarCanjes() {
   renderCanjes();
 }
 
+// Cuántos puntos debía costar el canje (igual que Js/canjear.js). null = no se sabe
+function costoEsperadoCanje(c) {
+  const ref = String(c.refId || '');
+  if (!ref) return null;                                   // canjes viejos, sin referencia
+  if (ref.startsWith('prod:')) {
+    const id = ref.slice(5);
+    const manual = canjeablesData.find(x => x.tipo === 'catalogo' && x.productoId === id);
+    if (manual && manual.costo > 0) return manual.costo;
+    const p = (window.PRODUCTOS || []).find(x => x.id === id);
+    return p ? window.puntosDeProducto(p, window.VALOR_PUNTO_ADMIN) : null;
+  }
+  const regalo = canjeablesData.find(x => x.id === ref);
+  return regalo && regalo.costo > 0 ? regalo.costo : null;
+}
+
 function renderCanjes() {
   const cont = document.getElementById('canjesLista');
   const q = document.getElementById('canjesBuscar').value.trim().toLowerCase();
@@ -234,6 +249,12 @@ function renderCanjes() {
           </div>
         </div>
         <div class="ped-admin-canje-prod">Producto: <strong>${escHTML(c.producto)}</strong></div>
+        ${(() => {
+          const esperado = costoEsperadoCanje(c);
+          return esperado !== null && numSeguro(c.costoPuntos) < esperado
+            ? `<div class="ped-admin-aviso"><i class="ti ti-alert-triangle"></i> Pagó ${numSeguro(c.costoPuntos)} puntos, pero hoy cuesta ${esperado}. Revísalo antes de entregar.</div>`
+            : '';
+        })()}
       </div>`;
   }).join('');
 }

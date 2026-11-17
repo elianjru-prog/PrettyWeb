@@ -4,8 +4,8 @@
 // en admin.html, así el JS de la tienda pública no crece. Usa la misma app
 // que ya inició firebase.js.
 // ===========================
-import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, collection, getDocs, setDoc, deleteDoc, runTransaction, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getFirestore, doc, collection, getDocs, setDoc, deleteDoc, runTransaction, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const db = getFirestore(getApp());
 
