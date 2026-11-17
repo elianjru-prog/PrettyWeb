@@ -218,14 +218,14 @@ function renderCanjes() {
       <div class="ped-admin-card-compact">
         <div class="ped-admin-row ped-admin-row-canje">
           <div class="ped-admin-col-id">
-            <span class="ped-admin-id">${c.id}</span>
+            <span class="ped-admin-id">${escHTML(c.id)}</span>
             <span class="ped-admin-fecha">${fmtFecha(c.fecha, true)}</span>
           </div>
           <div class="ped-admin-col-cliente"><i class="ti ti-user"></i><span>${escHTML(c.email)}</span></div>
-          <div><span class="puntos-tag"><i class="ti ti-sparkles"></i> ${c.costoPuntos}</span></div>
+          <div><span class="puntos-tag"><i class="ti ti-sparkles"></i> ${numSeguro(c.costoPuntos)}</span></div>
           <span class="pedido-estado" style="background:${est.bg};color:${est.color};"><i class="ti ${est.icono}"></i> ${est.label}</span>
           <div class="ped-admin-col-acciones">
-            <select class="select-admin select-estado" onchange="cambiarEstadoCanje('${c.id}','${c.uid||''}',this.value)">
+            <select class="select-admin select-estado" onchange="cambiarEstadoCanje(${jsArg(c.id)},${jsArg(c.uid)},this.value)">
               <option value="pendiente" ${c.estado==='pendiente'?'selected':''}>Pendiente</option>
               <option value="entregado" ${c.estado==='entregado'?'selected':''}>Entregado</option>
               <option value="cancelado" ${c.estado==='cancelado'?'selected':''}>Cancelado</option>

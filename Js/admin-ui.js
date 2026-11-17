@@ -85,6 +85,17 @@ window.fmtFecha = function(valor, conHora) {
 window.escHTML = function(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 };
+// Para pasar un dato como argumento dentro de onclick="f(...)": JSON escapa
+// comillas y barras para JavaScript, y escHTML lo protege para el atributo.
+// (escHTML solo NO basta: el navegador convierte &#39; otra vez en ' antes de ejecutar.)
+window.jsArg = function(v) { return escHTML(JSON.stringify(String(v ?? ''))); };
+// Enlace de imagen que viene de una clienta: solo https:// o fotos propias (Img/)
+window.urlImagen = function(u) {
+  u = String(u ?? '').trim();
+  return /^(https:\/\/|Img\/)/i.test(u) ? escHTML(u) : '';
+};
+// Número que viene de una clienta: si no es número, 0
+window.numSeguro = function(n) { const v = Number(n); return isFinite(v) ? v : 0; };
 
 // Aviso flotante breve (usa los toasts de styles.css si existen)
 window.admAviso = function(texto, tipo) {

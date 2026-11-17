@@ -31,13 +31,13 @@ function renderTablaSuscriptores(lista) {
       <td>${s.telefono ? `<a href="https://wa.me/${s.telefono.replace(/\D/g,'')}" target="_blank" class="tel-link"><i class="ti ti-brand-whatsapp"></i> ${escHTML(s.telefono)}</a>` : '-'}</td>
       <td>
         ${s.uid
-          ? `<span class="puntos-tag"><i class="ti ti-sparkles"></i> ${s.puntos || 0}</span>
-             <button class="btn-ajustar-puntos" onclick="abrirAjustePuntos('${s.uid}','${escHTML((s.nombre||s.email).replace(/'/g,""))}',${s.puntos||0})" title="Ajustar puntos"><i class="ti ti-edit"></i></button>`
+          ? `<span class="puntos-tag"><i class="ti ti-sparkles"></i> ${numSeguro(s.puntos)}</span>
+             <button class="btn-ajustar-puntos" onclick="abrirAjustePuntos(${jsArg(s.uid)},${jsArg(s.nombre || s.email)},${numSeguro(s.puntos)})" title="Ajustar puntos"><i class="ti ti-edit"></i></button>`
           : '<span style="color:var(--gray-400);font-size:12px;">N/A</span>'}
       </td>
-      <td><span class="origen-tag origen-${s.origen}">${s.origen === 'registro' ? 'Registro' : 'Newsletter'}</span></td>
+      <td><span class="origen-tag origen-${s.origen === 'registro' ? 'registro' : 'newsletter'}">${s.origen === 'registro' ? 'Registro' : 'Newsletter'}</span></td>
       <td>${fmtFecha(s.fecha)}</td>
-      <td class="adm-td-accion"><button class="adm-icono-btn adm-icono-borrar" onclick="eliminarSuscriptor('${escHTML(s.docId)}')" title="Eliminar suscriptor" aria-label="Eliminar"><i class="ti ti-trash"></i></button></td>
+      <td class="adm-td-accion"><button class="adm-icono-btn adm-icono-borrar" onclick="eliminarSuscriptor(${jsArg(s.docId)})" title="Eliminar suscriptor" aria-label="Eliminar"><i class="ti ti-trash"></i></button></td>
     </tr>
   `).join('');
 }

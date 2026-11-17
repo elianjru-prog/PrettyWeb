@@ -77,12 +77,13 @@ function renderPedidosAdmin() {
 
   cont.innerHTML = lista.map(p => {
     const est = ESTADOS_ADMIN[p.estado] || ESTADOS_ADMIN.pendiente;
-    const totalItems = p.productos.reduce((s, x) => s + x.cantidad, 0);
+    // Todo lo de un pedido lo escribe la clienta: se limpia antes de mostrarlo
+    const totalItems = p.productos.reduce((s, x) => s + numSeguro(x.cantidad), 0);
     return `
-      <div class="ped-admin-card-compact" data-id="${p.id}">
+      <div class="ped-admin-card-compact" data-id="${escHTML(p.id)}">
         <div class="ped-admin-row">
           <div class="ped-admin-col-id">
-            <span class="ped-admin-id">${p.id}</span>
+            <span class="ped-admin-id">${escHTML(p.id)}</span>
             <span class="ped-admin-fecha">${fmtFecha(p.fecha, true)}</span>
           </div>
           <div class="ped-admin-col-cliente">
@@ -98,10 +99,10 @@ function renderPedidosAdmin() {
             <i class="ti ${est.icono}"></i> ${est.label}
           </span>
           <div class="ped-admin-col-acciones">
-            <button class="btn-ped-toggle" onclick="togglePedidoDetalle('${p.id}')" title="Ver detalle">
+            <button class="btn-ped-toggle" onclick="togglePedidoDetalle(${jsArg(p.id)})" title="Ver detalle">
               <i class="ti ti-chevron-down"></i>
             </button>
-            <select class="select-admin select-estado" onchange="cambiarEstadoAdmin('${p.id}','${p.uid || ''}',this.value)">
+            <select class="select-admin select-estado" onchange="cambiarEstadoAdmin(${jsArg(p.id)},${jsArg(p.uid)},this.value)">
               <option value="pendiente"  ${p.estado==='pendiente'?'selected':''}>Pendiente</option>
               <option value="confirmado" ${p.estado==='confirmado'?'selected':''}>Confirmado</option>
               <option value="enviado"    ${p.estado==='enviado'?'selected':''}>En camino</option>
@@ -109,24 +110,24 @@ function renderPedidosAdmin() {
               <option value="cancelado"  ${p.estado==='cancelado'?'selected':''}>Cancelado</option>
             </select>
             ${p.email ? `<a class="btn-ped-ws-small" href="https://wa.me/18096305624?text=${encodeURIComponent('Hola, sobre tu pedido ' + p.id + '...')}" target="_blank" title="WhatsApp"><i class="ti ti-brand-whatsapp"></i></a>` : ''}
-            <button class="btn-ped-del" onclick="eliminarPedidoAdmin('${p.id}','${p.uid || ''}')" title="Eliminar">
+            <button class="btn-ped-del" onclick="eliminarPedidoAdmin(${jsArg(p.id)},${jsArg(p.uid)})" title="Eliminar">
               <i class="ti ti-trash"></i>
             </button>
           </div>
         </div>
 
-        <div class="ped-admin-detalle" id="ped-detalle-${p.id}" style="display:none;">
+        <div class="ped-admin-detalle" id="ped-detalle-${escHTML(p.id)}" style="display:none;">
           ${p.productos.map(pr => `
             <div class="ped-admin-prod">
               <div class="pedido-prod-img">
-                ${pr.imagen ? `<img src="${pr.imagen}" alt="${escHTML(pr.nombre)}"/>` : `<i class="ti ti-photo"></i>`}
+                ${urlImagen(pr.imagen) ? `<img src="${urlImagen(pr.imagen)}" alt="${escHTML(pr.nombre)}"/>` : `<i class="ti ti-photo"></i>`}
               </div>
               <div class="pedido-prod-info">
                 <span class="pedido-prod-marca">${escHTML(pr.marca)}</span>
                 <span class="pedido-prod-nombre">${escHTML(pr.nombre)}</span>
-                <span class="pedido-prod-cant">x${pr.cantidad}</span>
+                <span class="pedido-prod-cant">x${numSeguro(pr.cantidad)}</span>
               </div>
-              <span class="pedido-prod-precio">${fmtRD(pr.precio * pr.cantidad)}</span>
+              <span class="pedido-prod-precio">${fmtRD(numSeguro(pr.precio) * numSeguro(pr.cantidad))}</span>
             </div>
           `).join('')}
         </div>
